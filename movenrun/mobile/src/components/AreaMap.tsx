@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { MovenMap, type MovenMapHandle } from "./map/MovenMap";
 import { Button } from "./Button";
 import { useMapArea } from "@/hooks/useMapArea";
@@ -40,7 +40,12 @@ export function AreaMap({ cells = EMPTY_CELLS, onPressCell, style }: {
     <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} cells={overlay} onPressCell={onPressCell} live={!!area.point} showStartMarker={false} style={styles.map} accessibilityLabel="Map of your area and preview zones" />
     <View style={styles.controls}>
       <Text style={styles.status} accessibilityLiveRegion="polite">{area.status}</Text>
-      <Button label="Locate me" icon="locate-outline" variant="ghost" loading={area.busy} onPress={() => void area.locate()} accessibilityHint="Uses one foreground location fix to center this map. Does not start a workout." />
+      {/* After a permanent refusal the system prompt never shows again, so a
+          "Locate me" that only re-asks would do nothing. Offer the one path
+          that still works: the app's own page in system Settings. */}
+      {area.blocked
+        ? <Button label="Open settings" icon="settings-outline" variant="ghost" onPress={() => { Linking.openSettings().catch(() => {}); }} accessibilityHint="Opens MovenRun in your phone settings so you can allow location." />
+        : <Button label="Locate me" icon="locate-outline" variant="ghost" loading={area.busy} onPress={() => void area.locate()} accessibilityHint="Uses one foreground location fix to center this map. Does not start a workout." />}
     </View>
   </View>;
 }

@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Constants from "expo-constants";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
@@ -30,18 +31,14 @@ import { buildSeasonObjectives } from "@/lib/seasonObjectives";
 import { buildCityDistricts } from "@/lib/cityDistricts";
 import { buildProfileIdentity } from "@/lib/profileView";
 import { tapFeedback } from "@/lib/haptics";
-import { getLocalDateKey } from "@/lib/date";
+import { activityTimeLabel, getLocalDateKey } from "@/lib/date";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
+/** Public support inbox. Shown in Settings so help is one tap away. */
+const SUPPORT_EMAIL = "info@movenrun.xyz";
+
+/** The installed app version, for support conversations. */
+const APP_VERSION = Constants.expoConfig?.version ?? null;
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -130,13 +127,32 @@ export default function ProfileScreen() {
     tapFeedback();
     router.navigate(path);
   };
-  const onReset = async () => {
-    tapFeedback();
+  const runReset = async () => {
     try {
       await reset();
     } catch {
       Alert.alert("Reset incomplete", "Saved route data could not be cleared. Please try again.");
     }
+  };
+  /* Reset wipes every move, zone and badge on this phone and cannot be undone,
+     so it asks first. Cancel is the default, safe answer. */
+  const onReset = () => {
+    tapFeedback();
+    Alert.alert(
+      "Reset all progress?",
+      "This clears your moves, zones, badges and streak on this phone. It can't be undone. Your account stays signed in.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Reset progress", style: "destructive", onPress: () => { void runReset(); } },
+      ],
+    );
+  };
+  const contactSupport = () => {
+    tapFeedback();
+    const subject = encodeURIComponent(APP_VERSION ? `MovenRun support (v${APP_VERSION})` : "MovenRun support");
+    Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}`).catch(() => {
+      Alert.alert("Contact support", `Email us at ${SUPPORT_EMAIL}`);
+    });
   };
 
   return (
@@ -289,6 +305,7 @@ export default function ProfileScreen() {
             onPress={() => go("/settings/technical")}
           /> : null}
           <NavRow icon="help-circle-outline" title="Help" subtitle="Quick guides" onPress={() => go("/help")} />
+          <NavRow icon="mail-outline" title="Contact support" subtitle={SUPPORT_EMAIL} onPress={contactSupport} />
           <NavRow icon="document-text-outline" title="Legal" subtitle="Terms of Use · Privacy Policy" onPress={() => go("/legal")} />
         </NavGroup>
 
@@ -303,9 +320,9 @@ export default function ProfileScreen() {
           <EmptyState
             icon="walk-outline"
             title="No moves yet"
-            message="Complete your first quest to earn XP and start a daily streak."
-            actionLabel="Browse quests"
-            onAction={() => router.navigate("/")}
+            message="Your first move earns XP and starts your daily streak."
+            actionLabel="Start Move"
+            onAction={() => go("/move")}
           />
         ) : (
           <View style={styles.list}>
@@ -316,7 +333,7 @@ export default function ProfileScreen() {
                 </View>
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{rec.questTitle}</Text>
-                  <Text style={styles.rowTime}>{timeAgo(rec.completedAt)}</Text>
+                  <Text style={styles.rowTime}>{activityTimeLabel(rec.completedAt)}</Text>
                 </View>
                 <Text style={styles.rowXp}>+{rec.xp} XP</Text>
               </View>
@@ -346,9 +363,22 @@ export default function ProfileScreen() {
           <Text style={styles.replayText}>How MovenRun works</Text>
         </Pressable>
 
+        {/* Destructive, so it sits last, apart, in red, and confirms first. */}
         {history.length > 0 ? (
-          <Button label="Reset progress" variant="ghost" icon="refresh-outline" onPress={onReset} style={styles.resetBtn} />
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Reset progress"
+            accessibilityHint="Asks for confirmation, then clears all progress on this phone."
+            onPress={onReset}
+            style={pressFade(styles.resetLink)}
+          >
+            <Ionicons name="trash-outline" size={15} color={ink.coral} />
+            <Text style={styles.resetText}>Reset progress</Text>
+          </Pressable>
         ) : null}
+
+        {APP_VERSION ? <Text style={styles.version}>MovenRun v{APP_VERSION}</Text> : null}
       </ScrollView>
     </Screen>
   );
@@ -411,7 +441,17 @@ const styles = StyleSheet.create({
   rowTitle: { ...type.heading, fontSize: 14.5 },
   rowTime: { ...type.caption, fontSize: 12, color: colors.textFaint },
   rowXp: { ...type.mono, fontSize: 13, color: ink.gold, fontWeight: "700" },
-  resetBtn: { marginTop: spacing.xs, alignSelf: "center" },
+  resetLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    alignSelf: "center",
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.md,
+  },
+  resetText: { ...type.caption, fontSize: 13, fontWeight: "700", color: ink.coral },
+  version: { ...type.caption, fontSize: 11.5, color: colors.textFaint, textAlign: "center" },
   replayLink: { marginTop: spacing.lg, alignSelf: "center", paddingVertical: spacing.xs },
   replayText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
 });

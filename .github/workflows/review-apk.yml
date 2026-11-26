@@ -1,0 +1,89 @@
+name: review-apk
+
+# Builds an installable review APK for the mobile checklist branch on this
+# runner: `expo prebuild` + `gradlew assembleRelease`, signed with the template
+# debug key. No EAS, no Expo token, no build quota and no secrets of any kind.
+#
+# What this APK is NOT: not the EAS preview build, not a Play artifact, not
+# signed with the app's release key. It has no backend settings (guest play
+# only) and no Google Maps key (the map shows its "unavailable" card). It
+# exists so the owner can see the UI changes on a phone.
+#
+# Runs only on pushes to the one branch below that touch the mobile app.
+on:
+  push:
+    branches:
+      - "mobile/checklist-fixes-26nov"
+    paths:
+      - "movenrun/mobile/**"
+      - "movenrun/shared/**"
+      - "movenrun/yarn.lock"
+      - ".github/workflows/review-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Review APK (runner build, debug-signed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: movenrun
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies (immutable)
+        run: yarn install --immutable
+
+      - name: Type check and tests
+        working-directory: movenrun/mobile
+        run: |
+          yarn lint
+          yarn test
+
+      - name: Prebuild Android project (no EAS)
+        working-directory: movenrun/mobile
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Gradle assembleRelease (debug-signed)
+        working-directory: movenrun/mobile/android
+        env:
+          NODE_ENV: production
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace -q
+          short="$(git rev-parse --short=7 HEAD)"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/MovenRun-review-${short}.apk"
+          cd "$RUNNER_TEMP/out"
+          sha256sum "MovenRun-review-${short}.apk" | tee "MovenRun-review-${short}.apk.sha256"
+          echo "Review APK SHA-256: \`$(cut -d' ' -f1 "MovenRun-review-${short}.apk.sha256")\` (commit ${GITHUB_SHA})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload review APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: movenrun-review-apk
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 30

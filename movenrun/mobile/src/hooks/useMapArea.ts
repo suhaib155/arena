@@ -64,6 +64,11 @@ export function useMapArea() {
   const [status, setStatus] = useState("Find your area");
   const [busy, setBusy] = useState(false);
   const [viewportGeneration, setViewportGeneration] = useState(0);
+  /* True only after an explicit tap was refused for good (the system will not
+     show its prompt again). The map then offers the way to Settings instead of
+     a button that can no longer do anything. Declared last: the hook tests
+     read state by declaration order. */
+  const [blocked, setBlocked] = useState(false);
   const generation = useRef(0);
   const inFlight = useRef(false);
   /* What is on the map right now, readable from inside an async attempt. The
@@ -114,10 +119,14 @@ export function useMapArea() {
           if (permission.status !== "granted") {
             // Silent on the automatic path: a screen the player merely opened
             // does not get to explain a permission they were never asked for.
-            if (prompt) setStatus("Location permission needed");
-            else setStatus("Find your area");
+            if (prompt) {
+              const permanent = (permission as { canAskAgain?: boolean }).canAskAgain === false;
+              setBlocked(permanent);
+              setStatus(permanent ? "Location is off for MovenRun · turn it on in Settings" : "Location permission needed");
+            } else setStatus("Find your area");
             return;
           }
+          setBlocked(false);
           /* A cached fix first, so an already-permitted screen shows the
              player's own area immediately instead of a world view held for the
              length of a cold GPS acquisition. It is replaced, not kept, by the
@@ -182,5 +191,5 @@ export function useMapArea() {
     return () => subscription.remove();
   }, [acquire, clear]);
 
-  return { point, status, busy, locate, viewportGeneration };
+  return { point, status, busy, locate, viewportGeneration, blocked };
 }

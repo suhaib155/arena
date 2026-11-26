@@ -4,7 +4,7 @@ import { Sora_700Bold } from "@expo-google-fonts/sora/700Bold";
 import { Sora_800ExtraBold } from "@expo-google-fonts/sora/800ExtraBold";
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
-import { AppState, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 import { Stack, usePathname, useRootNavigationState, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,13 +31,27 @@ installExpoSecureSessionStore();
 // than throwing (see services/verificationQueue.ts).
 installAsyncVerificationQueueStore();
 
+/** How long the branded cover waits before it shows a loading indicator. */
+const SPLASH_SPINNER_DELAY_MS = 1000;
+
 /** Branded loading view shown until persisted state has hydrated. */
 function SplashView() {
+  /* Most launches finish well inside a second and never see a spinner. A
+     startup that waits longer (restoring a session while the free server
+     wakes up) shows one, so a still screen never reads as a frozen app. */
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SPLASH_SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <View style={styles.splash}>
       <Hexagon size={44} color={palette.pulseGreen} coreColor={colors.surface} />
       <Text style={styles.splashText}>MovenRun</Text>
       <Text style={styles.splashLoop}>Walk · Run · Make your mark</Text>
+      <View style={styles.splashSpinner}>
+        {slow ? <ActivityIndicator color={palette.pulseGreen} accessibilityLabel="Loading MovenRun" /> : null}
+      </View>
     </View>
   );
 }
@@ -254,6 +268,8 @@ const styles = StyleSheet.create({
   },
   splashText: { ...type.title, fontSize: 24 },
   splashLoop: { ...type.mono, fontSize: 12, color: colors.textFaint },
+  /* Fixed height, so the wordmark does not jump when the indicator appears. */
+  splashSpinner: { height: 28, justifyContent: "center", marginTop: spacing.sm },
   errorTitle: { ...type.title, fontSize: 22, textAlign: "center" },
   errorBody: {
     ...type.body,

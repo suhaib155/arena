@@ -164,6 +164,13 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
             placeholderTextColor={colors.textFaint}
             autoCapitalize="characters"
             autoCorrect={false}
+            /* The system keyboard can offer the code, and its action key
+               finishes sign-in, so no extra reach for the button is needed. */
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            returnKeyType="go"
+            enablesReturnKeyAutomatically
+            onSubmitEditing={() => { if (normalizeHandoffCode(code) !== null) void finish(); }}
             accessibilityLabel="Wallet sign-in code"
             editable={!locked}
           />
