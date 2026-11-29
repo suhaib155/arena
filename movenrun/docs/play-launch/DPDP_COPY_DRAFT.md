@@ -30,18 +30,18 @@ promotion. Not legal advice. Bracketed text is a decision placeholder.
 > do not resolve your complaint, you can complain to the Data Protection
 > Board of India.
 >
-> Accounts are for people [18] and older. You can play as a guest without an
+> Accounts are for people 18 and older. You can play as a guest without an
 > account.
 
 ## 2. Children (replaces the "under 13" paragraph)
 
 > **Children**
 >
-> MovenRun accounts are for people aged [18] and older. Under Indian law
+> MovenRun accounts are for people aged 18 and older. Under Indian law
 > anyone under 18 is a child, and a game that records where you move is not
-> something we offer to children. If you are under [18], you can play as a
+> something we offer to children. If you are under 18, you can play as a
 > guest: your progress and routes stay on your phone and are not sent to us.
-> If you believe someone under [18] has created an account, write to
+> If you believe someone under 18 has created an account, write to
 > info@movenrun.xyz and we will delete it.
 
 ## 3. Your rights (replaces "Your choices and rights" last bullet)

@@ -30,7 +30,7 @@ with the trigger that would change that).
 | 7 | Technical and organisational measures (s.8(4), r.6(1)(g)) | Partly | One operator; dashboards behind owner accounts; secrets never in the repo | Write down who has access to what and review it every 6 months | `BREACH_RESPONSE_RUNBOOK.md` §6 (access register) |
 | 8 | Breach notification (s.8(6), r.7) | Applies | Incident handling done once (X-26 key revocation), no written breach procedure | Runbook: notify affected players without delay, notify the Board without delay and give the detailed report within 72 hours; templates; breach log | `BREACH_RESPONSE_RUNBOOK.md` |
 | 9 | Retention and purpose (s.8(7), r.8) | Partly | Retention per table in `DATA_INVENTORY.md`; account deletion erases DB rows and the Supabase user; cleanup jobs; the r.8 Third Schedule 3-year inactivity rule covers only gaming platforms with 50 lakh+ users | Confirm the one-year log minimum in r.8(3) against "deleted with the account" (D-3). Website "30-day manual deletion" wording is not used on the live site and stays out until operationally verified | `DATA_RIGHTS_AND_RETENTION.md` §4 |
-| 10 | Children's data (s.9, r.10, r.12) | **Applies, biggest gap** | Privacy policy says "not directed at children under 13". The Act treats everyone under **18** as a child. No age question anywhere | A GPS route game is tracking; s.9(3) bars tracking and behavioural monitoring of children, and r.12 exemptions do not cover games. Recommended: accounts 18+ only, age declaration before sign-in, guest play stays on the phone. Owner decision D-1 | `DPDP_AGE_CONSENT_NOMINEE_SPEC.md` §1, copy §2 |
+| 10 | Children's data (s.9, r.10, r.12) | **Applies, biggest gap** | Privacy policy says "not directed at children under 13". The Act treats everyone under **18** as a child. No age question anywhere | A GPS route game is tracking; s.9(3) bars tracking and behavioural monitoring of children, and r.12 exemptions do not cover games. Owner decided 29 Nov (D-1): accounts 18+ only, age declaration before sign-in, guest play stays on the phone | `DPDP_AGE_CONSENT_NOMINEE_SPEC.md` §1, copy §2 |
 | 11 | Right to access (s.11) | Partly → code PR | Email request only ("ask us for a copy") | New `GET /identity/account/data`: all DB data for the account, the providers it is shared with, and what is held elsewhere. App and website buttons later (UI frozen) | Code PR #197 (privacy/dpdp-access-report-29nov), procedure in `DATA_RIGHTS_AND_RETENTION.md` §2 |
 | 12 | Grievance redressal (s.13, r.9, r.14(3)) | Applies | info@movenrun.xyz published; website deliberately promises no response time | The Rules require a **published** response period, at most 90 days. This conflicts with the owner's website rule "no fixed support response promises" for privacy requests only. Owner decision D-2 | `DATA_RIGHTS_AND_RETENTION.md` §1, copy §3 |
 | 13 | Right to nominate (s.14, r.14) | Applies | Nothing | v1: nominate by email from the account's sign-in email, kept in an off-database register, deleted with the account. Later: in-app nominee (spec) | `DATA_RIGHTS_AND_RETENTION.md` §6, spec §3 |
@@ -55,8 +55,8 @@ Count: 7 Applies, 7 Partly, 6 N/A, 0 fully Done (item 11 moves to Done when the 
 
 ## Owner decisions
 
-- **D-1 Minimum age.** Recommended: 18+ for accounts (self-declared), no
-  child accounts in v1. The alternative (13–17 with verifiable parental
+- **D-1 Minimum age. DECIDED 29 Nov 2026 by the owner: accounts 18+
+  (self-declared), guests any age, no child accounts in v1.** The alternative (13–17 with verifiable parental
   consent through DigiLocker-style tokens, and no tracking) is incompatible
   with a GPS route game. Also sets the Play "target audience" to 18+.
 - **D-2 Published response period** for privacy requests and grievances.

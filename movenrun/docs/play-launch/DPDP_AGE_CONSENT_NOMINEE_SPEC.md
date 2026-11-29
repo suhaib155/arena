@@ -2,11 +2,11 @@
 
 **Spec only.** The mobile UI is frozen; no screen in `mobile/` changes in this
 round. This describes what to build once the owner lifts the freeze for it and
-decides D-1 (minimum age). Not legal advice.
+has decided D-1 (minimum age: 18+, decided 29 Nov 2026). Not legal advice.
 
 ## 1. Age gate (s.9, r.10)
 
-Recommended policy (D-1): **accounts are 18+**. Guest play stays available
+Policy (D-1, decided by the owner 29 Nov 2026): **accounts are 18+**. Guest play stays available
 and keeps every route on the phone.
 
 Flow, before the sign-in buttons:
