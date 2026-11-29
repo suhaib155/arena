@@ -36,6 +36,7 @@ function rows(userId: string, overrides: Partial<AccountDataRows> = {}): Account
     account: { id: userId, status: "active", createdAt: T0 },
     signInMethods: [{ provider: "supabase", normalizedEmail: "player@example.com", createdAt: T0, lastAuthenticatedAt: T0 }],
     sessions: [{ deviceLabel: "Android device", status: "active", issuedAt: T0, lastUsedAt: null, expiresAt: new Date(T0.getTime() + 86_400_000), revokedAt: null }],
+    wallets: [{ addressChecksum: "0xAbC0000000000000000000000000000000000001", addressCanonical: "0xabc0000000000000000000000000000000000001", walletType: "external_eoa", ownershipStatus: "verified", createdAt: T0 }],
     movementSessions: [{
       clientSessionId: "c-1", status: "verified", distanceMeters: 1200, durationSeconds: 900, movementMode: "walk",
       startTime: T0.getTime(), endTime: T0.getTime() + 900_000, pausedMs: 0, traversedHexIds: ["882a100d25fffff"], sealed: false, createdAt: T0,
@@ -53,6 +54,7 @@ test("report lists every kind of held data, the processors and the contact", () 
   assert.equal(report.account.id, "u-1");
   assert.equal(report.signInMethods[0]!.email, "player@example.com");
   assert.equal(report.sessions[0]!.deviceLabel, "Android device");
+  assert.equal(report.wallets[0]!.address, "0xAbC0000000000000000000000000000000000001");
   assert.deepEqual(report.movementSessions[0]!.mapCellsCrossed, ["882a100d25fffff"]);
   assert.equal(report.movementSessions[0]!.startTime, T0.toISOString());
   assert.equal(report.securityEvents[0]!.eventType, "login_success");
@@ -63,8 +65,15 @@ test("report lists every kind of held data, the processors and the contact", () 
   assert.ok(report.contact.maxResponseDays <= 90);
 });
 
-test("report never carries token material, hashes or audit metadata", () => {
-  const blob = JSON.stringify(buildAccountDataReport(rows("u-1"), T0));
+test("report never carries token material, hashes or audit metadata, even if a store over-selects", () => {
+  // A store that returned extra secret columns must not leak them: the builder copies named fields only.
+  const leaky = rows("u-1") as any;
+  leaky.sessions[0].refreshTokenHash = "hash-secret";
+  leaky.sessions[0].familyId = "family-secret";
+  leaky.signInMethods[0].providerSubject = "sub-secret";
+  leaky.securityEvents[0].metadata = { secret: "meta-secret" };
+  const blob = JSON.stringify(buildAccountDataReport(leaky, T0));
+  for (const leak of ["hash-secret", "family-secret", "sub-secret", "meta-secret"]) assert.ok(!blob.includes(leak), `report must not include ${leak}`);
   for (const bad of FORBIDDEN) assert.ok(!blob.includes(bad), `report must not include ${bad}`);
 });
 

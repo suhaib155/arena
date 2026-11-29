@@ -3,7 +3,7 @@
  *
  * One list, used by the account data report (accountData.ts) and mirrored by
  * docs/play-launch/PROCESSOR_REGISTER.md and the privacy policy's "Service
- * providers" section. `processorRegister.test.ts` fails if the doc and this
+ * providers" section. `accountData.test.ts` fails if the doc and this
  * list name different providers, so a new vendor cannot be added to one and
  * forgotten in the other.
  *
@@ -80,7 +80,7 @@ export const DATA_PROCESSORS: readonly DataProcessor[] = Object.freeze([
     name: "650 Industries, Inc. (Expo)",
     role: "processor",
     purpose: "Builds the Android app (EAS Build); receives no player data from the app",
-    data: "None about players. Build configuration only",
+    data: "None about players. Build configuration and the app signing keystore (EAS-managed credentials)",
     location: "United States",
   },
 ]);

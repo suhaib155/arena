@@ -13,6 +13,8 @@
  *  - the account row (id, status, created);
  *  - each sign-in method, with the email address held for it;
  *  - sign-in sessions (device label and times; never a token or its hash);
+ *  - wallets linked to the account (none are created in Play v1; a wallet
+ *    sign-in's address is held by the sign-in provider, see heldElsewhere);
  *  - verified movement session summaries, including the map cells crossed;
  *  - security events (type and time; the internal metadata is not exposed,
  *    it is already redacted and only meaningful to operators);
@@ -21,14 +23,14 @@
  *    sign-in provider), so the report does not imply it is everything.
  *
  * What it never contains: refresh-token hashes, security versions, user-agent
- * hashes, provider subject ids' secrets (there are none), or another account's
- * rows. Every query is keyed by the user id resolved from the bearer session.
+ * hashes, the sign-in provider's internal user id, audit metadata, or another
+ * account's rows. Every query is keyed by the user id resolved from the bearer session.
  *
  * Read-only. No migration, no new table.
  */
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { authIdentities, authSessions, securityAuditEvents, users } from "../db/identity.schema.js";
+import { authIdentities, authSessions, securityAuditEvents, users, wallets } from "../db/identity.schema.js";
 import { movementVerifications } from "../db/movement.schema.js";
 import { DATA_PROCESSORS, DATA_HELD_ELSEWHERE, PRIVACY_CONTACT, type DataProcessor } from "./privacy/processors.js";
 
@@ -65,6 +67,13 @@ export interface AccountDataMovementSession {
   createdAt: string;
 }
 
+export interface AccountDataWallet {
+  address: string | null;
+  walletType: string;
+  ownershipStatus: string;
+  createdAt: string;
+}
+
 export interface AccountDataSecurityEvent {
   eventType: string;
   createdAt: string;
@@ -75,6 +84,7 @@ export interface AccountDataRows {
   account: { id: string; status: string; createdAt: Date } | null;
   signInMethods: { provider: string; normalizedEmail: string | null; createdAt: Date; lastAuthenticatedAt: Date | null }[];
   sessions: { deviceLabel: string | null; status: string; issuedAt: Date; lastUsedAt: Date | null; expiresAt: Date; revokedAt: Date | null }[];
+  wallets: { addressChecksum: string | null; addressCanonical: string | null; walletType: string; ownershipStatus: string; createdAt: Date }[];
   movementSessions: {
     clientSessionId: string;
     status: string;
@@ -101,6 +111,7 @@ export interface AccountDataReport {
   account: { id: string; status: string; createdAt: string };
   signInMethods: AccountDataSignInMethod[];
   sessions: AccountDataSession[];
+  wallets: AccountDataWallet[];
   movementSessions: AccountDataMovementSession[];
   securityEvents: AccountDataSecurityEvent[];
   /** True for a list that had more than ACCOUNT_DATA_ROW_LIMIT rows; email the privacy contact for the rest. */
@@ -141,6 +152,12 @@ export function buildAccountDataReport(rows: AccountDataRows, now: Date = new Da
       expiresAt: s.expiresAt.toISOString(),
       revokedAt: iso(s.revokedAt),
     })),
+    wallets: rows.wallets.map((w) => ({
+      address: w.addressChecksum ?? w.addressCanonical,
+      walletType: w.walletType,
+      ownershipStatus: w.ownershipStatus,
+      createdAt: w.createdAt.toISOString(),
+    })),
     movementSessions: movement.rows.map((m) => ({
       clientSessionId: m.clientSessionId,
       status: m.status,
@@ -166,12 +183,15 @@ export function createDrizzleAccountDataStore(db: Db): AccountDataStore {
   const limit = ACCOUNT_DATA_ROW_LIMIT + 1;
   return {
     async collect(userId) {
-      const [account] = await db
+      // One snapshot: a deletion or sign-in committing mid-report cannot leave
+      // it half old, half new.
+      return db.transaction(async (tx) => {
+      const [account] = await tx
         .select({ id: users.id, status: users.status, createdAt: users.createdAt })
         .from(users)
         .where(eq(users.id, userId));
-      if (!account) return { account: null, signInMethods: [], sessions: [], movementSessions: [], securityEvents: [] };
-      const signInMethods = await db
+      if (!account) return { account: null, signInMethods: [], sessions: [], wallets: [], movementSessions: [], securityEvents: [] };
+      const signInMethods = await tx
         .select({
           provider: authIdentities.provider,
           normalizedEmail: authIdentities.normalizedEmail,
@@ -181,7 +201,7 @@ export function createDrizzleAccountDataStore(db: Db): AccountDataStore {
         .from(authIdentities)
         .where(eq(authIdentities.userId, userId))
         .orderBy(authIdentities.createdAt);
-      const sessions = await db
+      const sessions = await tx
         .select({
           deviceLabel: authSessions.deviceLabel,
           status: authSessions.status,
@@ -194,7 +214,18 @@ export function createDrizzleAccountDataStore(db: Db): AccountDataStore {
         .where(eq(authSessions.userId, userId))
         .orderBy(desc(authSessions.issuedAt))
         .limit(limit);
-      const movementSessions = await db
+      const walletRows = await tx
+        .select({
+          addressChecksum: wallets.addressChecksum,
+          addressCanonical: wallets.addressCanonical,
+          walletType: wallets.walletType,
+          ownershipStatus: wallets.ownershipStatus,
+          createdAt: wallets.createdAt,
+        })
+        .from(wallets)
+        .where(eq(wallets.userId, userId))
+        .orderBy(wallets.createdAt);
+      const movementSessions = await tx
         .select({
           clientSessionId: movementVerifications.clientSessionId,
           status: movementVerifications.status,
@@ -212,13 +243,14 @@ export function createDrizzleAccountDataStore(db: Db): AccountDataStore {
         .where(eq(movementVerifications.userId, userId))
         .orderBy(desc(movementVerifications.createdAt))
         .limit(limit);
-      const securityEvents = await db
+      const securityEvents = await tx
         .select({ eventType: securityAuditEvents.eventType, createdAt: securityAuditEvents.createdAt })
         .from(securityAuditEvents)
         .where(eq(securityAuditEvents.userId, userId))
         .orderBy(desc(securityAuditEvents.createdAt))
         .limit(limit);
-      return { account, signInMethods, sessions, movementSessions, securityEvents };
+      return { account, signInMethods, sessions, wallets: walletRows, movementSessions, securityEvents };
+      }, { isolationLevel: "repeatable read", accessMode: "read only" });
     },
   };
 }

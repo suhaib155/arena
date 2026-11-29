@@ -22,7 +22,7 @@ under its own terms. MovenRun discloses it but cannot direct its processing.
 | `google-sign-in` | Google LLC (Sign-In through Supabase) | independent | Google account email, name, picture link, Google id | US and global | Google Terms of Service and Google API Services User Data Policy, accepted with the OAuth client | OWNER: OAuth consent screen app name, support email and privacy link must match the website |
 | `google-maps` | Google LLC (Maps SDK for Android) | independent | Map area, device and SDK details, IP, SDK crash data, Maps SDK id, map interactions | US and global | Google Maps Platform Terms + Google Maps Platform Data Processing Terms (cloud.google.com/terms/maps-platform/data-processing-terms) | OWNER: accept the data processing terms in the Cloud console if offered; legal: confirm role |
 | `google-play` | Google LLC (Google Play) | independent | Install and Android vitals data | US and global | Google Play Developer Distribution Agreement | Pending: no Play developer account yet |
-| `expo` | 650 Industries, Inc. (Expo, EAS Build) | processor | No player data. Build configuration and the signing keystore only | United States | Expo Terms of Service and Expo data processing terms (find on expo.dev legal pages) | OWNER: save a copy |
+| `expo` | 650 Industries, Inc. (Expo, EAS Build) | processor | No player data. Build configuration and the app signing keystore (EAS-managed credentials) | United States | Expo Terms of Service and Expo data processing terms (find on expo.dev legal pages) | OWNER: save a copy |
 
 ## Not processors
 

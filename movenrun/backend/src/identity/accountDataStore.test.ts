@@ -64,6 +64,10 @@ async function seed(p: pg.Pool, userId: string, email: string) {
     [`m-${userId}`, userId, [`cell-${userId}`]],
   );
   await p.query(
+    "insert into wallets (id, user_id, address_canonical, address_checksum, wallet_type, source_provider) values ($1, $2, $3, $3, 'external_eoa', 'test')",
+    [`w-${userId}`, userId, `0xwallet-${userId}`],
+  );
+  await p.query(
     "insert into security_audit_events (id, user_id, event_type, metadata) values ($1, $2, 'login_success', $3)",
     [`e-${userId}`, userId, JSON.stringify({ secret: `meta-${userId}` })],
   );
@@ -77,6 +81,7 @@ test("Drizzle store returns one account's rows and none of another's", { skip: D
   assert.equal(report.account.id, "user-a");
   assert.deepEqual(report.signInMethods.map((m) => m.email), ["a@example.com"]);
   assert.equal(report.sessions.length, 1);
+  assert.deepEqual(report.wallets.map((w) => w.address), ["0xwallet-user-a"]);
   assert.deepEqual(report.movementSessions[0]!.mapCellsCrossed, ["cell-user-a"]);
   assert.equal(report.movementSessions[0]!.distanceMeters, 1500);
   assert.deepEqual(report.securityEvents.map((e) => e.eventType), ["login_success"]);
