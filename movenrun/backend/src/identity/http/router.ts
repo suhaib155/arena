@@ -35,6 +35,7 @@ import {
 } from "./validation.js";
 import { sanitizeDeviceLabel } from "../domain/deviceLabel.js";
 import { ACCOUNT_DELETION_CONFIRMATION, type AccountDeletionStore } from "../accountDeletion.js";
+import { buildAccountDataReport, type AccountDataStore } from "../accountData.js";
 import { PKCE_CHALLENGE_RE, SUPABASE_PROVIDER, type SupabaseSignInService, type VerifiedSignIn } from "../services/supabaseSignIn.service.js";
 import type { SignupOrLoginResult } from "../services/authOrchestrator.service.js";
 import {
@@ -73,6 +74,8 @@ function handle(fn: (req: Request, res: Response) => Promise<void>) {
 export interface IdentityRouterOptions {
   /** Account erasure. Absent → the delete route fails closed. */
   accountDeletion?: AccountDeletionStore | null;
+  /** Account data report (right of access). Absent → the route fails closed. */
+  accountData?: AccountDataStore | null;
   /** Google and wallet sign-in through Supabase Auth. Absent → those routes fail closed. */
   supabaseSignIn?: SupabaseSignInService | null;
   /** Email one-time codes. Off unless a delivery provider is configured; off in Play v1. */
@@ -361,6 +364,21 @@ export function createIdentityRouter(services: IdentityServices, options: Identi
     authed(async (_req, res, session) => {
       const count = await services.sessions.revokeAll(session.userId, "revoke_all");
       res.json({ revoked: count });
+    })
+  );
+
+  // ---- authenticated: account data (right of access) ---------------------
+  // Everything the database holds for the signed-in account, plus who
+  // processes it and where (DPDP Act s.11). Read-only; keyed by the session's
+  // user id only, so no request field can select another account. Never
+  // includes a token, a hash or internal audit metadata (see accountData.ts).
+  router.get(
+    "/account/data",
+    authed(async (_req, res, session) => {
+      if (!options.accountData) throw new IdentityError("provider_not_configured", "account data report is not available");
+      const report = buildAccountDataReport(await options.accountData.collect(session.userId));
+      if (!report) throw new IdentityError("not_found");
+      res.json(report);
     })
   );
 
