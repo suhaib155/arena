@@ -11,6 +11,7 @@ import { createIdentityServices } from "../identity/http/wiring.js";
 import { createIdentityRouter } from "../identity/http/router.js";
 import { createProductionMovementRouter } from "../movement/http/productionRouter.js";
 import { createDrizzleAccountDeletionStore } from "../identity/accountDeletion.js";
+import { createDrizzleAccountDataStore } from "../identity/accountData.js";
 import { SupabaseAuthClient, SupabaseTokenVerifier } from "../identity/providers/supabaseAuth.js";
 import { EoaSignatureVerifier } from "../identity/providers/eoaVerifier.js";
 import { createDrizzleSignInStores } from "../identity/repositories/signInStores.js";
@@ -96,6 +97,7 @@ export function createApiApp(config: ApiConfig) {
   app.use("/movement", express.json({ limit: "2mb" }));
   app.use("/identity", createIdentityRouter(identity, {
     accountDeletion: createDrizzleAccountDeletionStore(db),
+    accountData: createDrizzleAccountDataStore(db),
     supabaseSignIn,
     emailOtpEnabled: false,
   }));
