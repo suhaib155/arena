@@ -22,8 +22,8 @@ Flow, before the sign-in buttons:
    new account can be created. Deletion of an existing account is never
    blocked by the gate.
 
-Backend (later, needs a migration, owner approval and a numbered slot after
-0011):
+Backend (later, needs a new migration, owner approval and a numbered slot after
+the pending 0011):
 
 - `users.age_attested_at timestamptz null`, set when the sign-in request
   carries `ageAttested: true`. A new account without it is refused with a
@@ -49,7 +49,7 @@ without needing the full policy. Text: `DPDP_COPY_DRAFT.md` §1. Buttons:
 notice version and time accepted are kept on the phone only; the server
 learns nothing new.
 
-## 3. Nominee (s.14, r.14(4))
+## 3. Nominee (s.14, r.14; LAWYER: confirm the sub-rule)
 
 Account → Account security → **Nominee**:
 

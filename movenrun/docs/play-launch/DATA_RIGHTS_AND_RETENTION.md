@@ -85,7 +85,7 @@ for the Seventh Schedule purposes. Today:
 Options are in `DPDP_COMPLIANCE.md` D-3. LAWYER question 1. Nothing changes
 until the owner decides.
 
-## 6. Nominee (s.14, r.14(4))
+## 6. Nominee (s.14, r.14)
 
 v1 procedure (no app change):
 

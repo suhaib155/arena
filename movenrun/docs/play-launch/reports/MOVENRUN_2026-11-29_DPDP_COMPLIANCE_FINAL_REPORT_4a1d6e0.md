@@ -7,7 +7,7 @@ builds ahead of that and does not claim every duty applies today.
 
 | Branch | Contents | Checks |
 |---|---|---|
-| `privacy/dpdp-access-report-29nov` (4a1d6e0, base `integration/backend-compat-5nov`) | `GET /identity/account/data` right-of-access report (`backend/src/identity/accountData.ts`), processor list in code (`identity/privacy/processors.ts`), `docs/play-launch/PROCESSOR_REGISTER.md`; no migration | Backend strict 544/544 (unit 470, db 74, PostgreSQL), typecheck and API build clean |
+| `privacy/dpdp-access-report-29nov` (4a1d6e0 + review fixes, base `integration/backend-compat-5nov`) | `GET /identity/account/data` right-of-access report (`backend/src/identity/accountData.ts`), processor list in code (`identity/privacy/processors.ts`), `docs/play-launch/PROCESSOR_REGISTER.md`; no migration | Backend strict 544/544 (unit 470, db 74, PostgreSQL), typecheck and API build clean |
 | `privacy/dpdp-docs-29nov` (base `integration/backend-compat-5nov`) | `DPDP_COMPLIANCE.md` (20-item gap table), `BREACH_RESPONSE_RUNBOOK.md`, `DATA_RIGHTS_AND_RETENTION.md`, `DPDP_AGE_CONSENT_NOMINEE_SPEC.md` (spec only, UI frozen), `DPDP_COPY_DRAFT.md` (unpublished copy), `APP_HARDENING_GAP.md`, this report | Docs only |
 
 ## Gap table summary
@@ -33,9 +33,10 @@ filing (costs money) and when to enable R8.
 
 See `DPDP_COMPLIANCE.md` "Needs a lawyer" (6 items).
 
-## Process log
+## Handoff log
 
-| Step | Agent / model | Result |
+| Step | Role | Result |
 |---|---|---|
-| Read guides, map repo, build and test | Lead | Done; 1 retry (test file split so unit tests run without a database) |
-| Independent review | Separate reviewer | See PR notes |
+| Read both guides, map the repo, build and test | Builder | Done. One retry: the database test moved to its own file so unit tests run without a database |
+| Independent review of both branches | Reviewer (did not build) | ACCEPT WITH NOTES, confidence 0.8. Fixed: wallets added to the report, one read-only snapshot, stronger no-leak test, Expo row aligned, migration slot wording, nominee rule citation, wording in the hardening map |
+| Re-test after fixes | Builder | Changed test files pass (10 unit, 1 PostgreSQL); typecheck clean |
