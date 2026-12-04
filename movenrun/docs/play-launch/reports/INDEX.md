@@ -8,6 +8,7 @@ Newest first.
 
 | Date | Milestone | Code commit | Report |
 |---|---|---|---|
+| 2026-12-05 | Pre-ship audit against the 103-item production checklist: 23 pass, 44 partial, 11 fail, 25 not applicable; 10 launch blockers; API found not answering on 5 Dec | 4e957f9 | [MOVENRUN_2026-12-05_PRE_SHIP_103_AUDIT_FINAL_REPORT_4e957f9.md](MOVENRUN_2026-12-05_PRE_SHIP_103_AUDIT_FINAL_REPORT_4e957f9.md) |
 | 2026-11-29 | DPDP compliance gap table, right-of-access report, breach runbook, rights and retention, age/nominee spec, app hardening map | 4a1d6e0 | [MOVENRUN_2026-11-29_DPDP_COMPLIANCE_FINAL_REPORT_4a1d6e0.md](MOVENRUN_2026-11-29_DPDP_COMPLIANCE_FINAL_REPORT_4a1d6e0.md) |
 | 2026-10-17 | Owner review answered: #112 claim after admission and once per Supabase session, X-24 preflight, decision records (X-24 still not granted) | 7e3a9c9 | [MOVENRUN_2026-10-17_X24_PREFLIGHT_GOOGLE_EXCHANGE_HOLD_FINAL_REPORT_7e3a9c9.md](MOVENRUN_2026-10-17_X24_PREFLIGHT_GOOGLE_EXCHANGE_HOLD_FINAL_REPORT_7e3a9c9.md) |
 | 2026-10-17 | Security reconciliation after X-26 closed: admission race and client-address fixes, X-24 candidate, strict CSP, single-use Google exchange, G2 holding model | 5b4170c | [MOVENRUN_2026-10-17_SECURITY_RECONCILIATION_X24_CANDIDATE_FINAL_REPORT_5b4170c.md](MOVENRUN_2026-10-17_SECURITY_RECONCILIATION_X24_CANDIDATE_FINAL_REPORT_5b4170c.md) |
