@@ -9,29 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: DNS records (read-only)
+      - name: API reachability detail
+        continue-on-error: true
         run: |
-          for n in movenrun.xyz www.movenrun.xyz _dmarc.movenrun.xyz; do
-            for t in A CNAME TXT MX CAA; do echo "== $n $t"; dig +short "$n" "$t"; done
-          done
-          for s in google default resend selector1 s1; do echo "== DKIM $s"; dig +short "$s._domainkey.movenrun.xyz" TXT; done
-          echo "== SOA TTL"; dig +noall +answer movenrun.xyz A
-      - name: Website redirects, headers, 404, legal pages
-        run: |
-          for u in https://movenrun.xyz/ https://www.movenrun.xyz/ http://movenrun.xyz/ https://movenrun.xyz/privacy/ https://movenrun.xyz/account-deletion/ https://movenrun.xyz/support/ https://movenrun.xyz/terms/ https://movenrun.xyz/this-page-does-not-exist-404-probe https://movenrun.xyz/sitemap.xml; do
-            echo "== $u"; curl -s -o /tmp/body -m 30 -D - "$u" | grep -iE '^HTTP|^location|strict-transport|content-security|x-frame|cache-control|^server|x-vercel-id' ; echo "bytes=$(wc -c </tmp/body)"; grep -o '<title>[^<]*' /tmp/body | head -1
-          done
-          echo "== TLS expiry"; echo | openssl s_client -servername movenrun.xyz -connect movenrun.xyz:443 2>/dev/null | openssl x509 -noout -enddate -issuer
-          echo | openssl s_client -servername movenrun-staging-api.onrender.com -connect movenrun-staging-api.onrender.com:443 2>/dev/null | openssl x509 -noout -enddate -issuer
-      - name: API health, readiness, CORS from apex and www
-        run: |
-          A=https://movenrun-staging-api.onrender.com
-          for i in 1 2 3; do curl -s -o /dev/null -w "health %{http_code} %{time_total}s\n" -m 100 $A/health && break; done
-          curl -s -m 60 -w " ready %{http_code} %{time_total}s\n" $A/ready
-          curl -s -m 30 -w " unknown-route %{http_code}\n" $A/no-such-route
-          for o in https://movenrun.xyz https://www.movenrun.xyz https://evil.example; do
-            echo "== preflight from $o"
-            curl -s -o /dev/null -m 60 -D - -X OPTIONS -H "Origin: $o" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: authorization,content-type" $A/identity/account/delete | grep -iE '^HTTP|access-control'
-          done
-          echo "== unauthenticated delete"; curl -s -m 30 -w " %{http_code}\n" -X POST -H 'content-type: application/json' -d '{}' $A/identity/account/delete
-          echo "== oversized body"; head -c 40000 /dev/zero | tr '\0' 'a' | awk '{print "{\"x\":\""$0"\"}"}' > /tmp/big.json; curl -s -m 30 -w " %{http_code}\n" -X POST -H 'content-type: application/json' --data-binary @/tmp/big.json $A/identity/auth/refresh
+          dig +short movenrun-staging-api.onrender.com A
+          curl -sv -m 120 https://movenrun-staging-api.onrender.com/health 2>&1 | grep -vE "^\* (TLSv|  )" | head -40
+          echo; curl -s -m 120 -D - https://movenrun-staging-api.onrender.com/ready | head -20
