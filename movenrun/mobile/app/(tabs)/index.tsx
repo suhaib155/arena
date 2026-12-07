@@ -10,6 +10,8 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { NotificationBell } from "@/components/NotificationBell";
 import { PlayerHud } from "@/components/PlayerHud";
+import { streakWeek } from "@/lib/streakWeek";
+import { getLocalDateKey } from "@/lib/date";
 import { MissionCard } from "@/components/MissionCard";
 import { MeterRow } from "@/components/MeterRow";
 import { DisplayHeading } from "@/components/DisplayHeading";
@@ -44,6 +46,8 @@ export default function TodayScreen() {
   const { dailyQuest, dailyCompletedToday } = useSessionStart();
 
   const streak = useGameStore((s) => s.streak);
+  const lastActiveDay = useGameStore((s) => s.lastActiveDay);
+  const week = useMemo(() => streakWeek(streak, lastActiveDay, getLocalDateKey()), [streak, lastActiveDay]);
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
@@ -86,7 +90,7 @@ export default function TodayScreen() {
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <PlayerHud totalXp={totalXp} streak={streak} trailing={<NotificationBell
+        <PlayerHud totalXp={totalXp} streak={streak} week={week} trailing={<NotificationBell
             unread={atRiskCount > 0}
             onPress={() => {
               tapFeedback();

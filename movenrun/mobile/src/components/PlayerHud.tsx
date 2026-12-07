@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { GameBadge } from "./GameBadge";
 import { XPBar } from "./XPBar";
+import { StreakWeek } from "./StreakWeek";
+import type { StreakDay } from "@/lib/streakWeek";
 import { getLevelInfo } from "@/lib/leveling";
 import { colors, ink, spacing, type } from "@/theme";
 
-export function PlayerHud({ totalXp, name = "Mover", streak, trailing, compact = false }: {
-  totalXp: number; name?: string; streak?: number; trailing?: ReactNode; compact?: boolean;
+export function PlayerHud({ totalXp, name = "Mover", streak, week, trailing, compact = false }: {
+  totalXp: number; name?: string; streak?: number;
+  /** This week's streak days. Shown under the XP bar when given. */
+  week?: readonly StreakDay[];
+  trailing?: ReactNode; compact?: boolean;
 }) {
   const level = getLevelInfo(totalXp);
   const { fontScale } = useWindowDimensions();
@@ -23,6 +28,7 @@ export function PlayerHud({ totalXp, name = "Mover", streak, trailing, compact =
     {!compact ? <View style={styles.progress}>
       <XPBar progress={level.progress} />
       <Text style={styles.next}>{level.xpForLevel - level.xpIntoLevel} XP to level {level.level + 1}</Text>
+      {week ? <StreakWeek days={week} /> : null}
     </View> : null}
   </View>;
 }

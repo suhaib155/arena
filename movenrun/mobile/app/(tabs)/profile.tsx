@@ -14,6 +14,7 @@ import { Hexagon } from "@/components/Hexagon";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { Button } from "@/components/Button";
 import { PlayerHud } from "@/components/PlayerHud";
+import { streakWeek } from "@/lib/streakWeek";
 import { GameBadge } from "@/components/GameBadge";
 import { GroundPanel } from "@/components/GroundPanel";
 import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -48,6 +49,8 @@ export default function ProfileScreen() {
 
   const totalXp = useGameStore((s) => s.totalXp);
   const streak = useGameStore((s) => s.streak);
+  const lastActiveDay = useGameStore((s) => s.lastActiveDay);
+  const week = useMemo(() => streakWeek(streak, lastActiveDay, getLocalDateKey()), [streak, lastActiveDay]);
   const questsCompleted = useGameStore((s) => s.questsCompleted);
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
@@ -161,7 +164,7 @@ export default function ProfileScreen() {
         {/* Identity header */}
         <FadeSlideIn>
           <View style={styles.hero}>
-            <PlayerHud name="Mover" totalXp={totalXp} streak={streak} />
+            <PlayerHud name="Mover" totalXp={totalXp} streak={streak} week={week} />
             <View style={styles.pillRow}>
               <StatusPill icon="ribbon-outline" label={`${collections.unlocked} badges unlocked`} tone="primary" />
               <StatusPill icon="flag-outline" label={`${zones.length} zones`} tone="success" />
