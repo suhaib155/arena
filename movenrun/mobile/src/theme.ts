@@ -76,6 +76,43 @@ export const gradients = {
   cta: [palette.baseBlue, palette.deedViolet],
   xp: [palette.pulseGreen, palette.voltMint],
   reward: [palette.moveGold, palette.heatCoral],
+  /** Onboarding and "how it works" backdrop: pale sky fading into the page. */
+  sky: [palette.paleSky, palette.morningWhite],
+} as const;
+
+/**
+ * Who owns a piece of ground, as a colour.
+ *
+ * The player is always Pulse Green. Everyone else takes the next slot in a
+ * fixed order, so a map reads the same on every phone. Rival Red is never a
+ * player colour: red is reserved for alerts. Fill alphas are low because the
+ * street map underneath has to stay readable.
+ */
+export const playerColors = {
+  you: { color: palette.pulseGreen, fillAlpha: 0.4, edgeWidth: 3 },
+  slots: [
+    { color: palette.baseBlue, fillAlpha: 0.35, edgeWidth: 2 },
+    { color: palette.heatCoral, fillAlpha: 0.35, edgeWidth: 2 },
+    { color: palette.moveGold, fillAlpha: 0.4, edgeWidth: 2 },
+    { color: palette.deedViolet, fillAlpha: 0.35, edgeWidth: 2 },
+  ],
+} as const;
+
+/** Dark surfaces for night sessions and reward moments. */
+export const night = {
+  bg: "#060D10",
+  surface: "#0F1A1F",
+  line: "#22313A",
+  text: palette.morningWhite,
+  textDim: "rgba(255,255,255,0.62)",
+} as const;
+
+/** Basemap colours for a muted real map (light). */
+export const mapColors = {
+  land: "#F4F6F3",
+  road: "#CBD4CE",
+  roadActive: "#0E9F69",
+  water: "#DCEBF5",
 } as const;
 
 export const spacing = {
@@ -85,6 +122,8 @@ export const spacing = {
   lg: 16,
   xl: 24,
   xxl: 32,
+  /** Air above a single hero number. */
+  xxxl: 48,
 } as const;
 
 export const radius = {
@@ -240,6 +279,34 @@ export const type = {
     textTransform: "uppercase",
     color: colors.textFaint,
   } satisfies TextStyle,
+  /** The one big number on a screen ("2.47 km", "9 days"). */
+  hero: {
+    fontFamily: "Sora_800ExtraBold",
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: "800",
+    letterSpacing: -1.6,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  } satisfies TextStyle,
+  /** Distance, area, XP and scores. Tabular, so count-ups do not jitter. */
+  stat: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  } satisfies TextStyle,
+  /** Uppercase eyebrow in the numeric face ("HOW LOOPS WORK", "REPLAY"). */
+  label: {
+    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 1.3,
+    textTransform: "uppercase",
+    color: colors.textDim,
+  } satisfies TextStyle,
   /** Route stats, coordinates, counts. (Space Grotesk target) */
   mono: {
     fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
@@ -259,4 +326,30 @@ export const motion = {
   slow: 700,
   /** Soft-overshoot spring for pops and presses (Animated.spring config). */
   spring: { friction: 7, tension: 65, useNativeDriver: true },
+  /**
+   * Named durations, in ms. One set for the whole app, so every screen moves
+   * with the same rhythm.
+   */
+  duration: {
+    instant: 100,
+    quick: 200,
+    base: 350,
+    calm: 600,
+    count: 1400,
+    draw: 2200,
+  },
+  /**
+   * Cubic-bezier control points. Feed them to `Easing.bezier(...)`; they are
+   * numbers here so this file stays free of animation imports.
+   */
+  easing: {
+    /** Default for anything entering. */
+    out: [0.33, 1, 0.68, 1],
+    /** Camera moves, page pushes. */
+    inOut: [0.65, 0, 0.35, 1],
+    /** Fast settle: counters, sheet snaps. */
+    outExpo: [0.16, 1, 0.3, 1],
+    /** Chips, badges, XP pop: a small overshoot. */
+    back: [0.34, 1.45, 0.64, 1],
+  },
 } as const;
