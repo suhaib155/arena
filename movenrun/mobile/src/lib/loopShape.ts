@@ -190,7 +190,9 @@ export function teachingPath(shape: TeachingShape, size: number, pad = 10): { pa
     const ys = [0, 0, 0.7, 0.7, 1, 1];
     return { path: pathFromPlane(xs, ys, size, pad, true), closed: true };
   }
-  const xs = [0, 0.35, 0.5, 0.8, 1, 0.8, 0.5, 0.35, 0.02];
-  const ys = [1, 0.75, 0.55, 0.35, 0, 0.36, 0.56, 0.76, 0.98];
+  /* Out along a street and back along the same one, a lane apart so both
+     legs show. It never crosses itself and never returns near enough. */
+  const xs = [0, 0.3, 0.45, 0.75, 1, 0.86, 0.6, 0.45, 0.17];
+  const ys = [1, 0.72, 0.5, 0.3, 0, 0.42, 0.62, 0.84, 1];
   return { path: pathFromPlane(xs, ys, size, pad, false), closed: false };
 }

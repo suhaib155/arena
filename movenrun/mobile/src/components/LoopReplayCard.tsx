@@ -120,7 +120,9 @@ const styles = StyleSheet.create({
   stage: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.sm,
+    /* Room under the shape for the chip, so it never covers the loop. */
+    paddingBottom: spacing.xxxl,
     backgroundColor: tints.greenWash,
     borderRadius: radius.xl,
   },
