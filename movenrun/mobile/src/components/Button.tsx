@@ -81,9 +81,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     // Minimum practical touch target, preserved at large font sizes.
-    minHeight: 48,
+    minHeight: 52,
   },
   label: {
     fontFamily: "PlusJakartaSans_700Bold",

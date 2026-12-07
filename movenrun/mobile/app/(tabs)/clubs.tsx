@@ -8,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { canvas, colors, hairline, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";

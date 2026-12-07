@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { avatar, colors, glow, radius, shadows, spacing, type } from "@/theme";
+import { avatar, colors, glow, ink, radius, shadows, softTint, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 import { tapFeedback } from "@/lib/haptics";
@@ -105,12 +105,12 @@ function TabButton({
   onPress: () => void;
   isTab?: boolean;
 }) {
-  const color = active ? colors.primary : colors.textDim;
+  const color = active ? ink.blue : colors.textDim;
   return (
     <ScalePress
       to={0.9}
       onPress={onPress}
-      style={styles.tab}
+      style={[styles.tab, active && styles.tabActive]}
       accessibilityRole={isTab ? "tab" : "button"}
       selected={isTab ? active : undefined}
       accessibilityLabel={label}
@@ -131,7 +131,7 @@ function MoveButton({ onPress }: { onPress: () => void }) {
         accessibilityRole="button"
         accessibilityLabel="Move — start a movement session"
       >
-        <Ionicons name="play" size={26} color={colors.surface} />
+        <Ionicons name="navigate" size={24} color={colors.surface} />
       </ScalePress>
       <Text style={styles.moveLabel}>Move</Text>
     </View>
@@ -151,10 +151,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 64,
+    minHeight: 66,
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.xl,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     ...shadows.float,
   },
   tab: {
@@ -164,15 +167,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 3,
     paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
   },
+  tabActive: { backgroundColor: softTint(colors.primary) },
   tabLabel: { ...type.caption, fontSize: 10.5, textAlign: "center", flexShrink: 1 },
   moveSlot: { flex: 1, minWidth: 56, alignItems: "center", justifyContent: "center" },
-  moveButton: { ...avatar(56), marginTop: -22, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg, ...glow(colors.primary) },
+  moveButton: { ...avatar(58), marginTop: -26, backgroundColor: ink.green, borderWidth: 4, borderColor: colors.surface, ...glow(colors.accent) },
   moveLabel: {
     ...type.caption,
     fontSize: 10.5,
     fontWeight: "700",
-    color: colors.primary,
+    color: ink.green,
     marginTop: 2,
   },
 });

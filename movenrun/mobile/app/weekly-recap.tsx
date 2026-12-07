@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { MovementMetric } from "@/components/MovementMetric";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
@@ -164,7 +164,7 @@ export default function WeeklyRecapScreen() {
                   </View>
                   {recap.clubName ? (
                     <View style={styles.clubPill}>
-                      <Hexagon size={16} color={tints.green} coreColor={palette.pulseGreen} />
+                      <Emblem size={16} color={tints.green} coreColor={palette.pulseGreen} />
                       <Text style={styles.clubPillText} numberOfLines={1}>
                         {recap.clubName}
                       </Text>

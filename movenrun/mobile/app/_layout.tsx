@@ -10,7 +10,7 @@ import { Stack, usePathname, useRootNavigationState, useRouter } from "expo-rout
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors, palette, radius, spacing, type } from "@/theme";
-import { Hexagon } from "@/components/Hexagon";
+import { PinMark } from "@/components/Logo";
 import { Button } from "@/components/Button";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAppBootstrap } from "@/hooks/useAppBootstrap";
@@ -47,7 +47,7 @@ function SplashView() {
   }, []);
   return (
     <View style={styles.splash}>
-      <Hexagon size={44} color={palette.pulseGreen} coreColor={colors.surface} />
+      <PinMark size={56} />
       <Text style={styles.splashText}>MovenRun</Text>
       <Text style={styles.splashLoop}>Walk · Run · Make your mark</Text>
       <View style={styles.splashSpinner}>
@@ -73,7 +73,7 @@ function StartupErrorView({
 }) {
   return (
     <View style={styles.splash}>
-      <Hexagon size={40} color={palette.baseBlue} coreColor={colors.surface} />
+      <PinMark size={44} color={palette.baseBlue} />
       <Text style={styles.errorTitle} accessibilityRole="header">
         Can&apos;t reach MovenRun
       </Text>

@@ -3,14 +3,14 @@ import { Animated, BackHandler, Easing, ScrollView, StyleSheet, Text, View } fro
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { canvas, colors, glow, ink, palette, radius, shadows, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { clearLastSession } from "@/services/moveSession";
 import { successFeedback } from "@/lib/haptics";
 
 const HEX = 120;
-/** Flat-to-flat hexagon vertex angles (matches the 3-rect Hexagon). */
+/** Six marker angles around the tile. */
 const VERTEX_ANGLES = [30, 90, 150, 210, 270, 330];
 
 /**
@@ -141,14 +141,14 @@ export default function ZoneCapturedScreen() {
 
           {/* hex fills dust → pulse green */}
           <View style={styles.hexWrap}>
-            <Hexagon size={HEX} color={tints.neutral} />
+            <Emblem size={HEX} color={tints.neutral} />
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fill }]}>
-              <Hexagon size={HEX} color={tints.green} coreColor={palette.pulseGreen} />
+              <Emblem size={HEX} color={tints.green} coreColor={palette.pulseGreen} />
             </Animated.View>
             {/* six vertices light clockwise */}
             {VERTEX_ANGLES.map((deg, i) => {
               const rad = (deg * Math.PI) / 180;
-              const R = (HEX * 1.1547) / 2;
+              const R = HEX / 2;
               return (
                 <Animated.View
                   key={deg}
@@ -156,7 +156,7 @@ export default function ZoneCapturedScreen() {
                     styles.vertex,
                     {
                       left: HEX / 2 + Math.cos(rad) * (HEX / 2) - 5,
-                      top: (HEX * 1.1547) / 2 + Math.sin(rad) * R * 0.86 - 5,
+                      top: HEX / 2 + Math.sin(rad) * R - 5,
                       opacity: vertices[i],
                       transform: [{ scale: vertices[i] }],
                     },
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: canvas.ring,
   },
-  hexWrap: { width: HEX, height: HEX * 1.1547 },
+  hexWrap: { width: HEX, height: HEX },
   vertex: {
     position: "absolute",
     width: 10,

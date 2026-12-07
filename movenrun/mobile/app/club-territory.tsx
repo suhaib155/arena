@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { ScalePress } from "@/components/ScalePress";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
@@ -196,7 +196,7 @@ export default function ClubTerritoryScreen() {
               style={styles.clubPrompt}
               onPress={() => go("clubs")}
             >
-              <Hexagon size={30} color={tints.neutral} coreColor={palette.dustGray} />
+              <Emblem size={30} color={tints.neutral} coreColor={palette.dustGray} />
               <View style={styles.clubPromptBody}>
                 <Text style={styles.clubPromptName}>Choose your club</Text>
                 <Text style={styles.clubPromptNote}>Give your movement a home</Text>
@@ -345,7 +345,7 @@ function DistrictRow({ district, onPress }: { district: ClubDistrictPresence; on
 function ZoneRow({ zone, onPress }: { zone: ClubZoneContribution; onPress: () => void }) {
   return (
     <ScalePress to={0.99} style={styles.zone} onPress={onPress}>
-      <Hexagon size={26} color={tints.green} coreColor={palette.pulseGreen} />
+      <Emblem size={26} color={tints.green} coreColor={palette.pulseGreen} />
       <View style={styles.zoneBody}>
         <Text style={styles.zoneName} numberOfLines={1}>{zone.name}</Text>
         <Text style={styles.zoneMeta}>

@@ -8,7 +8,7 @@ import { GameBadge } from "@/components/GameBadge";
 import { CountUpText } from "@/components/CountUpText";
 import { RoutePath } from "@/components/RoutePath";
 import { ShareCard } from "@/components/ShareCard";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { avatar, colors, glow, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import { resolveQuestResult } from "@/lib/questResult";
 import { formatDuration } from "@/lib/geo";

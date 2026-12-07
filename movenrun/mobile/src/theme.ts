@@ -78,6 +78,9 @@ export const gradients = {
   reward: [palette.moveGold, palette.heatCoral],
   /** Onboarding and "how it works" backdrop: pale sky fading into the page. */
   sky: [palette.paleSky, palette.morningWhite],
+  /** Page washes from the reels: lavender for rewards, mint for movement. */
+  lavender: ["#EEEAFF", palette.morningWhite],
+  mint: ["#E3F7EE", palette.morningWhite],
 } as const;
 
 /**
@@ -129,8 +132,8 @@ export const spacing = {
 export const radius = {
   sm: 10,
   md: 16,
-  lg: 22,
-  xl: 28,
+  lg: 24,
+  xl: 30,
   pill: 999,
 } as const;
 

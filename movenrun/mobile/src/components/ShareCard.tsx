@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
-import { Hexagon } from "./Hexagon";
+import { Emblem } from "./Emblem";
 
 interface ShareCardProps {
   questTitle: string;
@@ -18,7 +18,7 @@ export function ShareCard({ questTitle, xpGained, level, streak }: ShareCardProp
   return (
     <View style={styles.card}>
       <View style={styles.brandRow}>
-        <Hexagon size={14} color={palette.pulseGreen} />
+        <Emblem size={14} color={palette.pulseGreen} />
         <Text style={styles.brand}>MovenRun</Text>
         <View style={styles.spacer} />
         <Text style={styles.loop}>Move → Explore → Progress</Text>

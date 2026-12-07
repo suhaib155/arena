@@ -3,7 +3,7 @@ import { colors, ink, palette, radius, shadows, softTint, spacing, tints, tones,
 import type { ToneName } from "@/theme";
 import type { Zone, ZoneState } from "@/types";
 import { HEALTH_LABEL, zoneStatus, type ZoneHealth } from "@/lib/territory";
-import { Hexagon } from "./Hexagon";
+import { Emblem } from "./Emblem";
 import { ScalePress } from "./ScalePress";
 
 /** Solid pastel fills per state (pre-blended for the 3-rect hexagon). */
@@ -67,7 +67,7 @@ export function ZoneCard({ zone, onPress }: ZoneCardProps) {
   return (
     <ScalePress onPress={onPress} to={0.98} style={styles.card}>
       <View style={styles.emblem}>
-        <Hexagon size={40} color={visual.fill} coreColor={visual.core} />
+        <Emblem size={40} color={visual.fill} coreColor={visual.core} />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>

@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { colors, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import { formatPace } from "@/lib/geo";
 import { MovenMap, type MovenMapHandle } from "@/components/map/MovenMap";
@@ -188,7 +188,7 @@ export default function RouteProofScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body} removeClippedSubviews={false}>
           <View ref={cardRef} collapsable={false} style={styles.card}>
             <View style={styles.brandRow}>
-              <Hexagon size={15} color={tints.green} coreColor={palette.pulseGreen} />
+              <Emblem size={15} color={tints.green} coreColor={palette.pulseGreen} />
               <Text style={styles.brand}>MovenRun</Text>
               <View style={{ flex: 1 }} />
               <Text style={styles.previewTag}>Your move</Text>

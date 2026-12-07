@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { canvas, colors, glow, palette, radius, type } from "@/theme";
 import { downsample, projectToBox, type TrackPoint } from "@/lib/geo";
-import { Hexagon } from "./Hexagon";
+import { Emblem } from "./Emblem";
 
 interface RouteCanvasProps {
   points: TrackPoint[];
@@ -38,10 +38,10 @@ function RouteCanvasView({ points, height = 240, live = false }: RouteCanvasProp
       <View style={[styles.roadV, { left: "74%" }]} />
       {/* hex accents */}
       <View style={styles.hexTL}>
-        <Hexagon size={34} color={canvas.cell} />
+        <Emblem size={34} color={canvas.cell} />
       </View>
       <View style={styles.hexBR}>
-        <Hexagon size={46} color={canvas.cellHeld} />
+        <Emblem size={46} color={canvas.cellHeld} />
       </View>
 
       {dots.length < 2 ? (

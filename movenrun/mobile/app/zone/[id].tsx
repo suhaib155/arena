@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { healthVisual } from "@/components/ZoneCard";
 import { colors, glow, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
@@ -135,7 +135,7 @@ export default function ZoneDetailScreen() {
                 },
               ]}
             />
-            <Hexagon size={88} color={visual.fill} coreColor={visual.core} />
+            <Emblem size={88} color={visual.fill} coreColor={visual.core} />
             {EDGE_ANGLES.map((deg, i) => (
               <Animated.View
                 key={deg}

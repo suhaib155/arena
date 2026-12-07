@@ -10,7 +10,7 @@ import { NavRow } from "@/components/NavRow";
 import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
 import { RoutePath } from "@/components/RoutePath";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { Button } from "@/components/Button";
 import { PlayerHud } from "@/components/PlayerHud";
