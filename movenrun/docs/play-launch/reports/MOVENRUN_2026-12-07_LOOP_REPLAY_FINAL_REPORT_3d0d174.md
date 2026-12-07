@@ -1,10 +1,10 @@
-# INTVL research and loop replay (7 Dec 2026)
+# Loop replay and streak week (7 Dec 2026)
 
 Code commit: `3d0d174` on `claude/project-thread-3amlgm` (base `875f309`, `mobile/checklist-fixes-26nov`). Not merged, not built with EAS, not deployed.
 
 ## Outcome
 
-- Research: findings and adoption plan for the territory-game competitor, kept as a shared doc. Borrowed patterns only (no name, art, map style, colours, layouts or copy). Paid prize boosts and on-screen hexes rejected.
+- Research: market research and adoption plan kept as a shared doc; patterns only, no outside names, art or copy. Paid prize boosts and on-screen hexes rejected.
 - App: a closed loop now replays on the summary (trail draws, inside fills, "Loop closed" chip, distance and km² count up, labelled Preview); the session loop chip pops on state change; a seven-day streak row sits under the player HUD; a "How loops work" card on Help and Territory teaches the rule with three drawn shapes.
 - Tokens: player colour slots (player always Pulse Green), night surfaces, map colours, sky gradient, hero/stat/label type, named durations and easings. Space Grotesk 600 for numbers.
 - New dependencies: `react-native-svg` 15.12.1 (Expo SDK 54 pin) and `@expo-google-fonts/space-grotesk` 0.4.1.
