@@ -460,6 +460,15 @@ export default function MoveSummaryScreen() {
           </View>
         ) : null}
 
+        {/* The replay: the loop draws itself, fills, and its area counts up.
+            Only for a route that closed; an open route gets no card, because
+            an open route is an ordinary route, not a missed one. */}
+        {loop ? (
+          <FadeSlideIn>
+            <LoopReplayCard loop={loop} distanceKm={km} />
+          </FadeSlideIn>
+        ) : null}
+
         {/* What the session measured. Ahead of the map now: for a session with
             no route the numbers are the result, and a map slot explaining its
             own emptiness is a poor thing to lead with. */}
@@ -475,15 +484,6 @@ export default function MoveSummaryScreen() {
             <MovementMetric value={pace ?? "—"} label="pace /km" />
           </View>
         </FadeSlideIn>
-
-        {/* The replay: the loop draws itself, fills, and its area counts up.
-            Only for a route that closed; an open route gets no card, because
-            an open route is an ordinary route, not a missed one. */}
-        {loop ? (
-          <FadeSlideIn delay={STAGGER_MS}>
-            <LoopReplayCard loop={loop} distanceKm={km} />
-          </FadeSlideIn>
-        ) : null}
 
         {/* The ground. A route where there is one, the player's own area where
             there is a position but no route, and a panel that says so where

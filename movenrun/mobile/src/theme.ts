@@ -81,7 +81,7 @@ export const gradients = {
 } as const;
 
 /**
- * Who owns a piece of ground, as a colour.
+ * One colour per player for the coloured-areas map (not used by any screen yet).
  *
  * The player is always Pulse Green. Everyone else takes the next slot in a
  * fixed order, so a map reads the same on every phone. Rival Red is never a
@@ -98,7 +98,7 @@ export const playerColors = {
   ],
 } as const;
 
-/** Dark surfaces for night sessions and reward moments. */
+/** Dark surfaces for night sessions and reward moments (next round). */
 export const night = {
   bg: "#060D10",
   surface: "#0F1A1F",
@@ -107,7 +107,7 @@ export const night = {
   textDim: "rgba(255,255,255,0.62)",
 } as const;
 
-/** Basemap colours for a muted real map (light). */
+/** Basemap colours for a muted real map (light). Used by the next map round. */
 export const mapColors = {
   land: "#F4F6F3",
   road: "#CBD4CE",

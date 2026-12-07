@@ -73,19 +73,40 @@ export function formatAreaKm2(km2: number): string {
  */
 export function ringToPath(ring: readonly LatLon[], size: number, pad = 8): string {
   if (ring.length < 2) return "";
-  const lat0 = ring.reduce((sum, p) => sum + p.latitude, 0) / ring.length;
+  const drawn = thinRing(ring, MAX_DRAWN_POINTS);
+  const lat0 = drawn.reduce((sum, p) => sum + p.latitude, 0) / drawn.length;
   const cos0 = Math.cos((lat0 * Math.PI) / 180);
-  const xs = ring.map((p) => p.longitude * cos0);
-  const ys = ring.map((p) => -p.latitude);
+  const xs = drawn.map((p) => p.longitude * cos0);
+  const ys = drawn.map((p) => -p.latitude);
   return pathFromPlane(xs, ys, size, pad, true);
+}
+
+/**
+ * Most points a drawn loop keeps. The shape sits in a box under 200 px wide,
+ * so a few hundred points are indistinguishable from thousands, and a long
+ * session must never hand the renderer a path of tens of thousands.
+ */
+export const MAX_DRAWN_POINTS = 240;
+
+/** Every nth point, always keeping the first and the last. */
+export function thinRing<T>(ring: readonly T[], max: number): T[] {
+  if (ring.length <= max) return [...ring];
+  const step = (ring.length - 1) / (max - 1);
+  const out: T[] = [];
+  for (let i = 0; i < max; i++) out.push(ring[Math.round(i * step)]);
+  return out;
 }
 
 /** Shared by real rings and the teaching shapes below. */
 function pathFromPlane(xs: number[], ys: number[], size: number, pad: number, close: boolean): string {
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
+  /* Plain loops, not Math.min(...xs): spreading a long array can overflow. */
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < xs.length; i++) {
+    if (xs[i] < minX) minX = xs[i];
+    if (xs[i] > maxX) maxX = xs[i];
+    if (ys[i] < minY) minY = ys[i];
+    if (ys[i] > maxY) maxY = ys[i];
+  }
   const span = Math.max(maxX - minX, maxY - minY) || 1;
   const scale = (size - pad * 2) / span;
   const offX = (size - (maxX - minX) * scale) / 2;
@@ -119,7 +140,11 @@ export interface FinishedLoop {
   ring: TrackPoint[];
   /** Its enclosed area. Preview. */
   areaKm2: number;
-  /** All closed loops together. Preview. Overlap between loops is not removed. */
+  /**
+   * All closed loops together. Preview. When the route crossed itself, only
+   * those crossing loops count; the finish-near-start ring is the whole route
+   * and would contain them again.
+   */
   totalAreaKm2: number;
   /** How many closed loops the route had. */
   loops: number;
@@ -142,15 +167,19 @@ export function finishedLoop(finished: {
     heldCells: null,
   });
   if (evaluation.status !== "evaluated") return null;
-  const rings: TrackPoint[][] = [];
+  const crossings: TrackPoint[][] = [];
+  const homeRings: TrackPoint[][] = [];
   for (const event of evaluation.events) {
+    const ring = finished.points.slice(event.startIndex, event.endIndex + 1);
+    if (ring.length < 3) continue;
+    if (event.closure.kind === "crossing") crossings.push(ring);
     /* A finish-near-start closure only counts when the full route was kept;
        the same rule `sealFinishedRoute` applies. */
-    if (event.closure.kind === "endpoints" && finished.evidenceStatus === "capacity_limited") continue;
-    if (event.closure.kind === "undetermined") continue;
-    const ring = finished.points.slice(event.startIndex, event.endIndex + 1);
-    if (ring.length >= 3) rings.push(ring);
+    else if (event.closure.kind === "endpoints" && finished.evidenceStatus !== "capacity_limited") homeRings.push(ring);
   }
+  /* Crossing loops are the loops the player felt close. The finish-near-start
+     ring is the whole route, so it stands alone only when nothing crossed. */
+  const rings = crossings.length > 0 ? crossings : homeRings;
   if (rings.length === 0) return null;
   const areas = rings.map(ringAreaKm2);
   let best = 0;

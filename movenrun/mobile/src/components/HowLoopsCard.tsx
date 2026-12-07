@@ -5,6 +5,11 @@ import { Card } from "@/components/Card";
 import { LoopShape } from "@/components/LoopShape";
 import { colors, ink, palette, radius, spacing, tints, type } from "@/theme";
 import { teachingPath, type TeachingShape } from "@/lib/loopShape";
+import { sealingRulesFor } from "@movenrun/shared/sealing";
+import { SESSION_RULES_VERSION } from "@movenrun/shared/session";
+
+/* From the rules the app records under, never a literal that could drift. */
+const RETURN_RADIUS_M = sealingRulesFor(SESSION_RULES_VERSION)?.returnRadiusMeters ?? null;
 
 const SIZE = 84;
 
@@ -58,7 +63,10 @@ export function HowLoopsCard() {
         })}
       </View>
       <Text style={styles.note}>
-        Cross your own trail, or finish within 150 m of where you started. Shown as a preview until the server check.
+        {RETURN_RADIUS_M !== null
+          ? `Cross your own trail, or finish within ${RETURN_RADIUS_M} m of where you started.`
+          : "Cross your own trail, or finish near where you started."}{" "}
+        Shown as a preview until the server check.
       </Text>
     </Card>
   );

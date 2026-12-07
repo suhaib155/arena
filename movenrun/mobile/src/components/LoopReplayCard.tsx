@@ -24,7 +24,9 @@ const SHAPE_SIZE = 176;
  */
 export function LoopReplayCard({ loop, distanceKm }: { loop: FinishedLoop; distanceKm: number }) {
   const reducedMotion = useReducedMotion();
-  const path = useMemo(() => ringToPath(loop.ring, SHAPE_SIZE, 14), [loop.ring]);
+  const path = useMemo(() => {
+    try { return ringToPath(loop.ring, SHAPE_SIZE, 14); } catch { return ""; }
+  }, [loop.ring]);
   const [drawn, setDrawn] = useState(false);
   const pop = useRef(new Animated.Value(0)).current;
 
@@ -46,6 +48,8 @@ export function LoopReplayCard({ loop, distanceKm }: { loop: FinishedLoop; dista
   const areaKm2 = loop.loops === 1 ? loop.areaKm2 : loop.totalAreaKm2;
   /* Below 0.01 km² a count-up would spin through zeros; show the words. */
   const countable = areaKm2 >= 0.01;
+  /* A path that could not be built drops the card, never the screen. */
+  if (path === "") return null;
 
   return (
     <Card variant="hero" style={styles.card}>
@@ -62,7 +66,7 @@ export function LoopReplayCard({ loop, distanceKm }: { loop: FinishedLoop; dista
         accessibilityRole="image"
         accessibilityLabel={`${loopsLabel}. Shape of your loop, about ${formatAreaKm2(areaKm2)} inside. Preview.`}
       >
-        <LoopShape path={path} size={SHAPE_SIZE} closed onDrawn={handleDrawn} strokeWidth={5} />
+        <LoopShape path={path} size={SHAPE_SIZE} closed onDrawn={handleDrawn} strokeWidth={5} delay={600} />
         <Animated.View
           style={[
             styles.chip,
@@ -78,7 +82,7 @@ export function LoopReplayCard({ loop, distanceKm }: { loop: FinishedLoop; dista
       </View>
 
       <View style={styles.stats}>
-        <View style={styles.stat}>
+        <View style={styles.stat} accessible accessibilityLabel={`${distanceKm.toFixed(2)} kilometres moved`}>
           {drawn ? (
             <CountUpText value={distanceKm} decimals={2} duration={motion.duration.count} style={styles.statValue} />
           ) : (
@@ -87,7 +91,7 @@ export function LoopReplayCard({ loop, distanceKm }: { loop: FinishedLoop; dista
           <Text style={styles.statUnit}>km moved</Text>
         </View>
         <View style={styles.divider} />
-        <View style={styles.stat}>
+        <View style={styles.stat} accessible accessibilityLabel={`${formatAreaKm2(areaKm2)} inside the loop`}>
           {drawn && countable ? (
             <CountUpText value={areaKm2} decimals={2} duration={motion.duration.count} style={styles.statValue} />
           ) : (

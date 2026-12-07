@@ -59,12 +59,13 @@ function LoopShapeView({
   useEffect(() => {
     if (!animate || reducedMotion) {
       draw.setValue(1);
-      Animated.timing(fill, {
+      const fade = Animated.timing(fill, {
         toValue: 1,
         duration: reducedMotion ? 150 : 0,
         useNativeDriver: false,
-      }).start(() => onDrawnRef.current?.());
-      return;
+      });
+      fade.start(({ finished }) => { if (finished) onDrawnRef.current?.(); });
+      return () => fade.stop();
     }
     draw.setValue(0);
     fill.setValue(0);

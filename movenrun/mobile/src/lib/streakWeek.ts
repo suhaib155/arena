@@ -49,7 +49,8 @@ export function streakWeek(streak: number, lastActiveDay: string | null, today: 
     const key = keyFor(day);
     let state: StreakDayState;
     const sinceLast = lastActiveDay === null ? null : daysBetween(key, lastActiveDay);
-    const inRun = sinceLast !== null && sinceLast >= 0 && sinceLast < run;
+    /* A last-active day in the future (a clock that moved) fills nothing ahead of today. */
+    const inRun = sinceLast !== null && sinceLast >= 0 && sinceLast < run && daysBetween(today, key) <= 0;
     if (inRun) state = "done";
     else if (key === today) state = "today";
     else if (daysBetween(today, key) > 0) state = "upcoming";

@@ -13,6 +13,8 @@ import { join } from "node:path";
 import { SESSION_RULES_VERSION, type SessionMetadata } from "@movenrun/shared/session";
 
 import {
+  MAX_DRAWN_POINTS,
+  thinRing,
   finishedLoop,
   formatAreaKm2,
   pathLength,
@@ -136,4 +138,31 @@ test("replay and teaching copy never claim ground or mention money", () => {
     assert.ok(!banned.test(copy), `found ${banned}`);
   }
   assert.match(read("src/components/LoopReplayCard.tsx"), /Preview/);
+});
+
+test("a route that crosses itself and then comes home counts the crossing loop only", () => {
+  /* Lasso near the start, then out and back to within the return radius. */
+  const points = route([[0, 0], [0, 60], [60, 60], [60, 30], [-30, 30], [-30, 300], [200, 300], [200, 40], [40, 20]]);
+  const loop = finishedLoop({ points, session: session() });
+  assert.ok(loop !== null);
+  assert.equal(loop!.loops, 1, "the whole-route ring is not counted on top of the crossing loop");
+  assert.ok(loop!.areaKm2 < 0.01, `the crossing loop is the small lasso, got ${loop!.areaKm2}`);
+});
+
+test("a very long ring is thinned before drawing, keeping both ends", () => {
+  const long = Array.from({ length: 50_000 }, (_, i) => ({
+    latitude: ORIGIN.latitude + Math.sin(i / 8000) / 1000,
+    longitude: ORIGIN.longitude + Math.cos(i / 8000) / 1000,
+  }));
+  const thin = thinRing(long, MAX_DRAWN_POINTS);
+  assert.equal(thin.length, MAX_DRAWN_POINTS);
+  assert.equal(thin[0], long[0]);
+  assert.equal(thin[thin.length - 1], long[long.length - 1]);
+  const path = ringToPath(long, 176, 14);
+  assert.ok(path.length < 5_000, `path stays small, got ${path.length}`);
+});
+
+test("a future last-active day never fills days after today", () => {
+  const week = streakWeek(5, "2026-12-11", "2026-12-09");
+  assert.ok(week.slice(3).every((d) => d.state === "upcoming"));
 });
