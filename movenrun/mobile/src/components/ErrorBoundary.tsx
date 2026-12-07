@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { colors, radius, spacing, type } from "@/theme";
 import { ErrorBoundaryCore } from "@/lib/errorBoundaryCore";
+import { router } from "expo-router";
 import { Button } from "./Button";
 
 /** Full-screen fallback shown when something in the app fails to render. */
-function Fallback({ onRetry }: { onRetry: () => void }) {
+function Fallback({ onRetry, onHome }: { onRetry: () => void; onHome: () => void }) {
   return (
     <View style={styles.screen}>
       <Text style={styles.title} accessibilityRole="header">
@@ -14,6 +15,7 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
       <Text style={styles.body}>Your progress on this phone is safe. Try again.</Text>
       <View style={styles.actions}>
         <Button label="Try again" onPress={onRetry} />
+        <Button label="Go to home" variant="ghost" onPress={onHome} />
       </View>
     </View>
   );
@@ -21,7 +23,25 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
 
 export function ErrorBoundary({ children }: { children: ReactNode }) {
   return (
-    <ErrorBoundaryCore renderFallback={(reset) => <Fallback onRetry={reset} />}>{children}</ErrorBoundaryCore>
+    <ErrorBoundaryCore
+      renderFallback={(reset) => (
+        <Fallback
+          onRetry={reset}
+          onHome={() => {
+            // A screen that fails every time would bring the fallback back on retry:
+            // leave it for home first, then render the app again.
+            try {
+              router.replace("/");
+            } catch {
+              // Navigation may not be ready; the reset below still re-renders.
+            }
+            reset();
+          }}
+        />
+      )}
+    >
+      {children}
+    </ErrorBoundaryCore>
   );
 }
 
@@ -42,5 +62,5 @@ const styles = StyleSheet.create({
     color: colors.textDim,
     paddingHorizontal: spacing.xl,
   },
-  actions: { alignSelf: "stretch", paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderRadius: radius.lg },
+  actions: { alignSelf: "stretch", gap: spacing.sm, paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderRadius: radius.lg },
 });
