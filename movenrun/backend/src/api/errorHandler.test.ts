@@ -9,6 +9,10 @@ async function withApp(run: (base: string, lines: string[]) => Promise<void>) {
   const app = express();
   app.use(express.json({ limit: "1kb" }));
   app.post("/identity/boom", () => { throw new TypeError("database exploded"); });
+  app.get("/users/:address", () => {
+    const err = Object.assign(new Error('invalid input syntax for type uuid: "PARAMSECRET"'), { code: "22P02" });
+    throw err;
+  });
   app.use(createErrorHandler((line) => lines.push(line)));
   const server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.once("listening", r));
@@ -27,12 +31,13 @@ test("a thrown error logs one JSON line with name and route, and no header or qu
     assert.equal(lines.length, 1);
     const entry = JSON.parse(lines[0]);
     assert.equal(entry.errorName, "TypeError");
-    assert.equal(entry.path, "/identity/boom");
+    assert.equal(entry.route, "/identity/boom");
     assert.equal(entry.method, "POST");
     assert.equal(entry.status, 500);
     assert.equal(entry.requestId, "req-123");
-    assert.equal(entry.message, "database exploded");
-    assert.match(entry.stack, /TypeError/);
+    assert.equal(entry.message, undefined);
+    assert.ok(Array.isArray(entry.stack) && entry.stack.every((f: string) => f.startsWith("at ")));
+    assert.ok(!lines[0].includes("database exploded"));
     assert.ok(!Number.isNaN(Date.parse(entry.time)));
     for (const secret of ["HEADERSECRET", "QUERYSECRET", "BODYSECRET", "a%40b", "?"]) {
       assert.ok(!lines[0].includes(secret), `log line must not contain ${secret}`);
@@ -49,5 +54,16 @@ test("an unsafe request id is dropped, and a client error (bad JSON) is answered
     assert.equal(res.status, 400);
     assert.deepEqual(await res.json(), { error: "invalid_request" });
     assert.equal(lines.length, 0);
+  });
+});
+
+test("a value-bearing driver error logs its code and route template, never the message or parameter value", async () => {
+  await withApp(async (base, lines) => {
+    const res = await fetch(`${base}/users/PARAMSECRET`);
+    assert.equal(res.status, 500);
+    const entry = JSON.parse(lines[0]);
+    assert.equal(entry.route, "/users/:address");
+    assert.equal(entry.code, "22P02");
+    assert.ok(!lines[0].includes("PARAMSECRET"), "log line must not contain the parameter value");
   });
 });
