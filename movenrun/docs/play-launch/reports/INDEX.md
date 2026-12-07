@@ -20,6 +20,8 @@ Newest first.
 | 2026-10-13 | Free hosting readiness (Render Free + Supabase Free) | dd83065 | [MOVENRUN_2026-10-13_FREE_HOSTING_READINESS_FINAL_REPORT_dd83065.md](MOVENRUN_2026-10-13_FREE_HOSTING_READINESS_FINAL_REPORT_dd83065.md) |
 | 2026-10-13 | Post-security launch prep (frontend on hold) | 41b78a8 | [MOVENRUN_2026-10-13_POST_SECURITY_LAUNCH_PREP_FINAL_REPORT_41b78a8.md](MOVENRUN_2026-10-13_POST_SECURITY_LAUNCH_PREP_FINAL_REPORT_41b78a8.md) |
 
+- `MOVENRUN_2026-12-07_GO_TO_MARKET_FINAL_REPORT_010127a.md`: go-to-market plan, database paused found, draft PRs #200-#203 for blockers B3, B6, B7, B8, B10.
+
 Earlier reports (before this convention) were shared outside the repository
 as `FINAL_REPORT.md`: the Google + wallet change and the security review,
 both describing `b4612bb`. They are historical; their content is carried in
