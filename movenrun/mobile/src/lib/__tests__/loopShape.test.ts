@@ -22,7 +22,7 @@ import {
   ringToPath,
   teachingPath,
 } from "../loopShape";
-import { streakWeek } from "../streakWeek";
+import { streakWeek, weekDoneCount } from "../streakWeek";
 import type { TrackPoint } from "../geo";
 
 const ORIGIN = { latitude: 28.5616, longitude: 77.2802 };
@@ -165,4 +165,11 @@ test("a very long ring is thinned before drawing, keeping both ends", () => {
 test("a future last-active day never fills days after today", () => {
   const week = streakWeek(5, "2026-12-11", "2026-12-09");
   assert.ok(week.slice(3).every((d) => d.state === "upcoming"));
+});
+
+test("the week's done count only counts days actually moved on", () => {
+  // Wednesday 9 Dec, three-day run ending today: Mon, Tue, Wed.
+  assert.equal(weekDoneCount(streakWeek(3, "2026-12-09", "2026-12-09")), 3);
+  // Nothing yet: today is open, not done.
+  assert.equal(weekDoneCount(streakWeek(0, null, "2026-12-09")), 0);
 });

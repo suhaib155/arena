@@ -156,17 +156,6 @@ export default function QuestlineScreen() {
             </FadeSlideIn>
           ))}
         </View>
-
-        {/* Safety card */}
-        <FadeSlideIn delay={STAGGER_MS * 9}>
-          <View style={styles.safety}>
-            <Ionicons name="lock-closed-outline" size={15} color={colors.textDim} />
-            <Text style={styles.safetyText}>
-              Questline progress is local. It does not affect rewards, ownership, or
-              on-chain status.
-            </Text>
-          </View>
-        </FadeSlideIn>
       </ScrollView>
     </Screen>
   );

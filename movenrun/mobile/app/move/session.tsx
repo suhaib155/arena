@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
   map: { flex: 1, minHeight: 0, marginTop: spacing.sm },
   middle: { flexGrow: 0, flexShrink: 0, paddingBottom: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   compactMetrics: { marginTop: spacing.xs, gap: spacing.xs },
-  metrics: { marginTop: spacing.lg, gap: spacing.md },
+  metrics: { marginTop: spacing.lg, gap: spacing.md, paddingVertical: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, ...shadows.card },
   metricRow: { flexDirection: "row", alignItems: "center" },
   metricDivider: {
     width: 1,
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
   },
   zoneCard: {
     backgroundColor: colors.text,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.sm,
     marginTop: spacing.lg,

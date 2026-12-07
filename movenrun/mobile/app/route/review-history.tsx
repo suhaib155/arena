@@ -184,10 +184,6 @@ export default function RouteReviewHistoryScreen() {
             </View>
           </>
         )}
-
-        <Text style={styles.footerNote}>
-          Review only · no raw GPS saved · does not affect rewards or ownership.
-        </Text>
       </ScrollView>
     </Screen>
   );

@@ -4,7 +4,7 @@ import Constants from "expo-constants";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
-import { StatCard } from "@/components/StatCard";
+import { RingMeter } from "@/components/RingMeter";
 import { SectionHeader } from "@/components/SectionHeader";
 import { NavRow } from "@/components/NavRow";
 import { StatusPill } from "@/components/StatusPill";
@@ -14,7 +14,7 @@ import { Emblem } from "@/components/Emblem";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { Button } from "@/components/Button";
 import { PlayerHud } from "@/components/PlayerHud";
-import { streakWeek } from "@/lib/streakWeek";
+import { streakWeek, weekDoneCount } from "@/lib/streakWeek";
 import { GameBadge } from "@/components/GameBadge";
 import { GroundPanel } from "@/components/GroundPanel";
 import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -165,9 +165,10 @@ export default function ProfileScreen() {
         <FadeSlideIn>
           <View style={styles.hero}>
             <PlayerHud name="Mover" totalXp={totalXp} streak={streak} week={week} />
-            <View style={styles.pillRow}>
+            <View style={[styles.pillRow, { justifyContent: "flex-start" }]}>
               <StatusPill icon="ribbon-outline" label={`${collections.unlocked} badges unlocked`} tone="primary" />
               <StatusPill icon="flag-outline" label={`${zones.length} zones`} tone="success" />
+              <StatusPill icon="checkmark-done" label={`${questsCompleted} completed`} tone="neutral" />
             </View>
           </View>
         </FadeSlideIn>
@@ -175,9 +176,9 @@ export default function ProfileScreen() {
         {/* Concise real stats */}
         <FadeSlideIn delay={STAGGER_MS}>
           <View style={styles.statsRow}>
-            <StatCard icon="flame" value={streak} label="Day streak" tint={palette.heatCoral} />
-            <StatCard icon="trophy" value={level.level} label="Level" tint={colors.primary} />
-            <StatCard icon="checkmark-done" value={questsCompleted} label="Completed" tint={palette.pulseGreen} />
+            <RingMeter value={`L${level.level}`} progress={level.progress} caption="Level" color={palette.moveGold} size={76} />
+            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={palette.heatCoral} size={76} />
+            <RingMeter value={`${collections.unlocked}`} progress={collections.total ? collections.unlocked / collections.total : 0} caption="Badges" color={palette.deedViolet} size={76} />
           </View>
         </FadeSlideIn>
 
@@ -255,7 +256,7 @@ export default function ProfileScreen() {
             subtitle={
               routeTrustHistory.length > 0
                 ? `${routeTrustHistory.length} route${routeTrustHistory.length === 1 ? "" : "s"} · summaries only`
-                : "No saved routes yet · review only, no raw GPS"
+                : "No saved routes yet"
             }
             onPress={() => go("/route/review-history")}
           />
@@ -401,11 +402,7 @@ const styles = StyleSheet.create({
   content: { paddingTop: spacing.lg, paddingBottom: 120, gap: spacing.lg },
   hero: {
     alignItems: "stretch",
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    ...shadows.float,
+    gap: spacing.sm,
   },
   avatarRing: { ...avatar(88), borderWidth: 3, borderColor: palette.baseBlue, marginBottom: spacing.sm },
   avatar: { ...avatar(72), backgroundColor: colors.primaryDim },
@@ -413,7 +410,17 @@ const styles = StyleSheet.create({
   subtitle: { ...type.caption, fontSize: 14 },
   pillRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center", marginTop: spacing.xs },
   heroBar: { alignSelf: "stretch", marginTop: spacing.md },
-  statsRow: { flexDirection: "row", gap: spacing.md },
+  statsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-around",
+    gap: spacing.md,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    ...shadows.card,
+  },
   moveCard: {
     flexDirection: "row",
     alignItems: "center",

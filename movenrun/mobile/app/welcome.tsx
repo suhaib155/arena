@@ -18,7 +18,7 @@ import { Button } from "@/components/Button";
 import { LegalAcceptance } from "@/components/LegalAcceptance";
 import { SignInOptions } from "@/components/SignInOptions";
 import { Logo } from "@/components/Logo";
-import { colors, palette, radius, shadows, spacing, tints, type } from "@/theme";
+import { colors, ink, radius, shadows, spacing, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useGameStore } from "@/store/useGameStore";
 import { isBackendConfigured } from "@/services/identityApi";
@@ -70,10 +70,11 @@ export default function WelcomeScreen() {
         </View>
 
         <Text style={styles.h1} accessibilityRole="header">
-          Your next move starts here.
+          Your next move
+          <Text style={styles.accent}>{"\n"}starts here.</Text>
         </Text>
         <Text style={styles.lede}>
-          {backendConfigured ? "Sign in to protect your progress, or explore first." : "Explore your area. Make every move count."}
+          {backendConfigured ? "Sign in to save your progress." : "Walk, run, close loops."}
         </Text>
         <LegalAcceptance onChange={setAccepted} />
 
@@ -106,7 +107,7 @@ export default function WelcomeScreen() {
               <Text style={styles.statusTitle}>Ready to explore</Text>
             </View>
             <Text style={styles.statusBody}>
-              Progress sync is unavailable. You can still start moving.
+              Offline for now. You can still move.
             </Text>
           </View>
         )}
@@ -128,11 +129,12 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
   brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   brand: { ...type.heading, fontSize: 16 },
-  h1: { ...type.display, fontSize: 28, lineHeight: 34 },
+  h1: { ...type.display, fontSize: 36, lineHeight: 42, letterSpacing: -1, paddingTop: spacing.xl },
+  accent: { color: ink.green },
   lede: { ...type.body, fontSize: 15, lineHeight: 22, color: colors.textDim },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.md,
     ...shadows.card,

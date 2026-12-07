@@ -17,13 +17,12 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Logo } from "@/components/Logo";
 import { FadeSlideIn } from "@/components/FadeSlideIn";
-import { avatar, colors, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
-import type { IoniconName } from "@/types";
+import { IntroVisual } from "@/components/IntroVisual";
+import { colors, ink, palette, pressFade, radius, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { tapFeedback, successFeedback } from "@/lib/haptics";
 import { createTapGuard } from "@/lib/tapGuard";
@@ -46,6 +45,7 @@ import {
 } from "@/lib/introFlow";
 
 const STEP_TINTS = [palette.pulseGreen, palette.baseBlue, palette.deedViolet];
+const STEP_INK = [ink.green, ink.blue, ink.violet];
 
 export default function IntroScreen() {
   const router = useRouter();
@@ -150,11 +150,10 @@ export default function IntroScreen() {
             AFTER state has changed and never drives it. Reduced motion swaps
             it for a plain view. */}
         <StepBody key={reducedMotion ? `static-${step}` : `motion-${step}`} animated={!reducedMotion}>
-          <View style={[styles.iconCircle, { backgroundColor: softTint(tint) }]}>
-            <Ionicons name={content.icon as IoniconName} size={52} color={tint} />
-          </View>
+          <IntroVisual kind={content.visual} />
           <Text style={styles.title} accessibilityRole="header">
             {content.title}
+            <Text style={{ color: STEP_INK[step] ?? ink.green }}>{"\n" + content.accent}</Text>
           </Text>
           <Text style={styles.text}>{content.body}</Text>
         </StepBody>
@@ -220,9 +219,8 @@ const styles = StyleSheet.create({
 
   body: { flex: 1 },
   bodyContent: { flexGrow: 1, justifyContent: "center", paddingVertical: spacing.lg },
-  step: { alignItems: "center", gap: spacing.lg },
-  iconCircle: { ...avatar(116), ...shadows.card },
-  title: { ...type.display, fontSize: 26, lineHeight: 32, textAlign: "center" },
+  step: { alignItems: "center", gap: spacing.xl },
+  title: { ...type.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, textAlign: "center" },
   text: {
     ...type.body,
     fontSize: 15.5,

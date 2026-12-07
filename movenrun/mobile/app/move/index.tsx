@@ -137,8 +137,8 @@ export default function MoveStartScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Activity context — one supported movement session (foreground GPS) */}
         <FadeSlideIn>
-          <GroundPanel kicker="MAKE YOUR MOVE" title="Free Run" icon="footsteps-outline"
-            detail="Choose your pace. Discover new ground." />
+          <GroundPanel kicker="Free move" title="Free Run" icon="footsteps-outline" tone="green"
+            detail="Any pace. Close a loop to fill it in." />
         </FadeSlideIn>
 
         {/* Readiness — honest state, what it means, what to do */}
@@ -163,12 +163,7 @@ export default function MoveStartScreen() {
         {/* Privacy facts — kept honest, compact */}
         <FadeSlideIn delay={STAGGER_MS * 3}>
           <View style={styles.facts}>
-            <Fact icon="phone-portrait-outline" text="Foreground only — no background tracking" />
             <Fact icon="sunny-outline" text={SCREEN_ON_FACT} />
-            <Fact
-              icon="shield-checkmark-outline"
-              text="Signed in, saving sends the route to verify it"
-            />
           </View>
         </FadeSlideIn>
       </ScrollView>

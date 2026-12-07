@@ -58,3 +58,8 @@ export function streakWeek(streak: number, lastActiveDay: string | null, today: 
     return { letter, state, label: `${NAMES[i]}, ${SPOKEN[state]}` };
   });
 }
+
+/** Days of this week already moved on (today counts once it is done). */
+export function weekDoneCount(week: readonly StreakDay[]): number {
+  return week.filter((d) => d.state === "done").length;
+}

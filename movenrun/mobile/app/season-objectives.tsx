@@ -252,11 +252,6 @@ export default function SeasonObjectivesScreen() {
             </CompletedSummary>
           </FadeSlideIn>
         ) : null}
-
-        <Text style={styles.footerNote}>
-          Objectives are local previews. They do not affect rewards, ownership, or
-          on-chain status.
-        </Text>
       </ScrollView>
     </Screen>
   );

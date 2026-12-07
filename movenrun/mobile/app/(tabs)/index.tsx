@@ -10,12 +10,13 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { NotificationBell } from "@/components/NotificationBell";
 import { PlayerHud } from "@/components/PlayerHud";
-import { streakWeek } from "@/lib/streakWeek";
+import { streakWeek, weekDoneCount } from "@/lib/streakWeek";
+import { getLevelInfo } from "@/lib/leveling";
 import { getLocalDateKey } from "@/lib/date";
 import { MissionCard } from "@/components/MissionCard";
-import { MeterRow } from "@/components/MeterRow";
+import { RingMeter } from "@/components/RingMeter";
 import { DisplayHeading } from "@/components/DisplayHeading";
-import { spacing } from "@/theme";
+import { colors, palette, radius, shadows, spacing } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { useSessionStart } from "@/hooks/useSessionStart";
 import { tapFeedback } from "@/lib/haptics";
@@ -52,6 +53,7 @@ export default function TodayScreen() {
   const zones = useGameStore((s) => s.zones);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const totalXp = useGameStore((s) => s.totalXp);
+  const level = getLevelInfo(totalXp);
   const mapCells = useMemo(() => heldCells(zones), [zones]);
 
   /* Every derivation lives in lib/tasks.ts, so it can be unit-tested. Doing it
@@ -97,7 +99,7 @@ export default function TodayScreen() {
               router.push("/territory/alerts");
             }}
           />} />
-        <DisplayHeading eyebrow="MOVENRUN" title="Make your next move." />
+        <DisplayHeading eyebrow="Today" title="Make your" accent="next move." />
         {board.focus ? <MissionCard task={board.focus} progressLabel={board.progressLabel} onPress={() => openTask(board.focus!)} /> : null}
 
         <View style={styles.mapHero}>
@@ -106,11 +108,13 @@ export default function TodayScreen() {
           <Button label="Start Move" icon="walk-outline" onPress={() => go("move")} />
         </View>
 
-        <MeterRow items={[
-          { value: `+${xpToday}`, label: xpTodayEstimated ? "XP today (est.)" : "XP today", tone: "gold" },
-          { value: zones.length, label: "Preview zones", tone: "green" },
-          { value: board.progressLabel, label: "Today's objectives", tone: "blue" },
-        ]} />
+        <FadeSlideIn delay={STAGGER_MS}>
+          <View style={styles.rings}>
+            <RingMeter value={`L${level.level}`} progress={level.progress} caption={xpTodayEstimated ? `+${xpToday} XP today (est.)` : `+${xpToday} XP today`} color={palette.moveGold} />
+            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={palette.heatCoral} />
+            <RingMeter value={`${board.doneCount}/${board.totalCount}`} progress={board.totalCount ? board.doneCount / board.totalCount : 0} caption="Today" color={palette.baseBlue} />
+          </View>
+        </FadeSlideIn>
 
         {board.tasks.length > 0 ? (
           <FadeSlideIn delay={STAGGER_MS * 2}>
@@ -133,5 +137,15 @@ const styles = StyleSheet.create({
   content: { paddingTop: spacing.sm, paddingBottom: 120, gap: spacing.md },
   list: { gap: spacing.sm },
   mapHero: { gap: spacing.sm },
-  mapArea: { minHeight: 310 },
+  mapArea: { minHeight: 310, borderRadius: radius.xl, overflow: "hidden" },
+  rings: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    ...shadows.card,
+  },
 });

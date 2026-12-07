@@ -142,11 +142,6 @@ export default function TerritoryAlertsScreen() {
             ))}
           </View>
         )}
-
-        <Text style={styles.footerNote}>
-          Alerts are local suggestions. They do not affect rewards, ownership, or
-          on-chain status.
-        </Text>
       </ScrollView>
     </Screen>
   );

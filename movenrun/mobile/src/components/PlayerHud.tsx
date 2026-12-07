@@ -5,7 +5,7 @@ import { XPBar } from "./XPBar";
 import { StreakWeek } from "./StreakWeek";
 import type { StreakDay } from "@/lib/streakWeek";
 import { getLevelInfo } from "@/lib/leveling";
-import { colors, ink, spacing, type } from "@/theme";
+import { colors, ink, radius, shadows, spacing, type } from "@/theme";
 
 export function PlayerHud({ totalXp, name = "Mover", streak, week, trailing, compact = false }: {
   totalXp: number; name?: string; streak?: number;
@@ -33,9 +33,9 @@ export function PlayerHud({ totalXp, name = "Mover", streak, week, trailing, com
   </View>;
 }
 const styles = StyleSheet.create({
-  root: { gap: spacing.sm }, row: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
+  root: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, ...shadows.card }, row: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   identity: { flex: 1, minWidth: 100, gap: 2 }, name: { ...type.heading },
-  level: { ...type.kicker, fontSize: 10, color: colors.textDim, letterSpacing: .7 },
-  xp: { ...type.heading, fontSize: 14, color: ink.violet }, progress: { gap: spacing.xs },
+  level: { ...type.label, fontSize: 10, color: colors.textDim },
+  xp: { ...type.stat, fontSize: 16, lineHeight: 20, color: ink.violet }, progress: { gap: spacing.xs },
   next: { ...type.caption, fontSize: 10, textAlign: "right", color: colors.textDim },
 });

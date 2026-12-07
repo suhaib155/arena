@@ -310,11 +310,6 @@ export default function ZoneDetailScreen() {
           <Ionicons name="chevron-forward" size={14} color={colors.textFaint} />
         </Pressable> : null}
 
-        <Text style={styles.safetyNote}>
-          This is a local preview zone. It does not represent live ownership or
-          on-chain status.
-        </Text>
-
         <Text style={styles.betaNote}>
           Local territory preview · on-device simulation. Fortify preview uses
           in-app Locked MOVE progress only — nothing is spent.
