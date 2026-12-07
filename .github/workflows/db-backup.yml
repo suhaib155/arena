@@ -1,0 +1,70 @@
+name: Database backup
+
+# The dump is encrypted before it touches disk. Nothing unencrypted is ever
+# written to a file, an artifact or the log: this repository is public.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: db-backup
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          [ -n "$SUPABASE_DB_URL" ] || missing="$missing SUPABASE_DB_URL"
+          [ -n "$BACKUP_PASSPHRASE" ] || missing="$missing BACKUP_PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "success=false: missing secret(s):${missing}. Add them to the db-backup environment (see movenrun/docs/play-launch/OPS_BACKUP_UPTIME.md)."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl ca-certificates gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump and encrypt
+        run: |
+          set -euo pipefail
+          umask 077
+          out="${RUNNER_TEMP}/backup-$(date -u +%Y%m%dT%H%M%SZ).dump.gpg"
+          echo "BACKUP_FILE=${out}" >> "$GITHUB_ENV"
+          # The passphrase reaches gpg on file descriptor 3, never on a command line.
+          if ! /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --dbname="$SUPABASE_DB_URL" 2>"${RUNNER_TEMP}/pg_dump.err" \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase-fd 3 --output "$out" 3< <(printf '%s' "$BACKUP_PASSPHRASE"); then
+            echo "success=false: pg_dump or gpg failed"
+            rm -f "$out"
+            exit 1
+          fi
+          rm -f "${RUNNER_TEMP}/pg_dump.err"
+          echo "backup bytes: $(stat -c %s "$out")"
+          echo "backup sha256: $(sha256sum "$out" | cut -d' ' -f1)"
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-encrypted
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 7
+          if-no-files-found: error
