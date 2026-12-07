@@ -13,11 +13,11 @@ test("header title can wrap without competing with its status slot", () => {
   assert.match(src, /<View style=\{styles\.statusRow\}>\{trailing\}/);
 });
 
-test("navigation exposes actual tab selection while preserving Move and Territory actions", () => {
+test("navigation exposes actual tab selection while preserving Move and Map actions", () => {
   const src = read("MovenTabBar.tsx");
   assert.match(src, /accessibilityRole=\{isTab \? "tab" : "button"\}/);
   assert.match(src, /selected=\{isTab \? active : undefined\}/);
-  assert.match(src, /label="Territory"\s+isTab=\{false\}/);
+  assert.match(src, /label="Map"\s+isTab=\{false\}/);
   assert.match(src, /if \(!isFocused && !event\.defaultPrevented\) \{\s+tapFeedback\(\)/);
   assert.doesNotMatch(src, /\bheight: 64/);
 });

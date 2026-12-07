@@ -10,8 +10,8 @@ import { tapFeedback } from "@/lib/haptics";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 /**
- * Five-destination floating bottom navigation: Home · Territory · Move · Clubs
- * · Profile, with Move as the elevated primary center action.
+ * Five-destination floating bottom navigation: Play · Map · Move · Crew
+ * · Me, with Move as the elevated primary center action.
  *
  * Home / Clubs / Profile are real tab screens (their routes and deep links are
  * unchanged). Territory and Move are push destinations to the existing
@@ -21,7 +21,7 @@ import { isFeatureInRelease } from "@/lib/releaseScope";
  *
  * Clubs is a deferred feature in the Play v1 release scope (see
  * `lib/releaseScope.ts`), so its slot is only rendered when that feature ships;
- * until then the bar is Home · Territory · Move · Profile.
+ * until then the bar is Play · Map · Move · Me.
  */
 
 /** Tab-screen route names, in navigator order. */
@@ -58,13 +58,13 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
     >
       <View style={styles.bar}>
         <TabButton
-          label="Home"
+          label="Play"
           icon={activeName === "index" ? "home" : "home-outline"}
           active={activeName === "index"}
           onPress={() => goTab("index")}
         />
         <TabButton
-          label="Territory"
+          label="Map"
           isTab={false}
           icon="map-outline"
           active={false}
@@ -75,14 +75,14 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
 
         {isFeatureInRelease("clubs") ? (
           <TabButton
-            label="Clubs"
+            label="Crew"
             icon={activeName === "clubs" ? "people" : "people-outline"}
             active={activeName === "clubs"}
             onPress={() => goTab("clubs")}
           />
         ) : null}
         <TabButton
-          label="Profile"
+          label="Me"
           icon={activeName === "profile" ? "person" : "person-outline"}
           active={activeName === "profile"}
           onPress={() => goTab("profile")}

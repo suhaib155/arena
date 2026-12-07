@@ -109,7 +109,7 @@ test("the root layout redirects deferred routes home", () => {
 
 test("the tab bar only shows Clubs when clubs ship", () => {
   const bar = read("src", "components", "MovenTabBar.tsx");
-  assert.match(bar, /\{isFeatureInRelease\("clubs"\) \? \(\s*<TabButton\s+label="Clubs"/);
+  assert.match(bar, /\{isFeatureInRelease\("clubs"\) \? \(\s*<TabButton\s+label="Crew"/);
 });
 
 test("shipped screens only link to deferred routes behind the release scope", () => {

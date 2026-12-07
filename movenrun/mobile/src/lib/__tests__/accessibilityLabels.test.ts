@@ -27,7 +27,7 @@ test("NotificationBell (icon-only) sets an accessibilityLabel", () => {
   assert.match(src, /accessibilityRole="button"/);
 });
 
-test("MovenTabBar icon buttons (Home/Territory/Move/Clubs/Profile) are all labelled", () => {
+test("MovenTabBar icon buttons (Play/Map/Move/Crew/Me) are all labelled", () => {
   const src = readFileSync(join(SRC, "MovenTabBar.tsx"), "utf8");
   // Every navigation control here is icon-forward; each must be labelled.
   const labels = src.match(/accessibilityLabel=/g) ?? [];
