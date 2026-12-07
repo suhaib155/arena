@@ -107,7 +107,7 @@ export default function QuestlineScreen() {
         <FadeSlideIn>
           <View style={styles.hero}>
             <Text style={styles.heroKicker}>MovenRun Questline</Text>
-            <Text style={styles.heroTitle}>Learn the local beta loop step by step.</Text>
+            <Text style={styles.heroTitle}>Your first{"\n"}<Text style={{ color: ink.green }}>steps.</Text></Text>
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
                 <Ionicons name="phone-portrait-outline" size={13} color={palette.baseBlue} />

@@ -150,7 +150,7 @@ export default function ResultScreen() {
   };
 
   return (
-    <Screen edgeTop>
+    <Screen edgeTop tone="mint">
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}

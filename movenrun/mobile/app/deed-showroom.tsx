@@ -188,7 +188,7 @@ export default function DeedShowroomScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FadeSlideIn>
           <View style={styles.hero}>
-            <DisplayHeading eyebrow="Deeds" title="Ground worth remembering."
+            <DisplayHeading eyebrow="Deeds" title="Ground worth" accent="remembering." accentTone="violet"
               trailing={<GameBadge icon="ribbon-outline" tone="violet" size={68} locked={!view.hasZones} />} />
             <View style={styles.pillRow}>
               <StatusPill icon="lock-closed-outline" label="Preview" tone="primary" />

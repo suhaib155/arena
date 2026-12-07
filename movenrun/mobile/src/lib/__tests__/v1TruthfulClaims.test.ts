@@ -25,7 +25,7 @@ test("share card no longer claims ownership", () => {
 test("season objectives hero no longer claims ownership", () => {
   const src = read("app/season-objectives.tsx");
   assert.ok(!/Own your season/.test(src));
-  assert.match(src, /Shape your season\./);
+  assert.match(src, /Shape your\{"\\n"\}<Text[^>]*>season\.<\/Text>/);
 });
 
 test("contract reference rows claim no token, oracle verification, or owned-zone battles", () => {

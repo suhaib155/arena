@@ -431,7 +431,7 @@ export default function MoveSummaryScreen() {
   };
 
   return (
-    <Screen>
+    <Screen tone="mint">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The result, stated once.
             This block and the callout below it used to say the same thing twice:

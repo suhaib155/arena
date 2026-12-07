@@ -8,7 +8,8 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { HowLoopsCard } from "@/components/HowLoopsCard";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { EDUCATION_TOPICS, type EducationTopic } from "@/lib/education";
-import { colors, radius, spacing, type } from "@/theme";
+import { colors, radius, shadows, spacing, type } from "@/theme";
+import { DisplayHeading } from "@/components/DisplayHeading";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 export default function HelpScreen() {
@@ -18,14 +19,14 @@ export default function HelpScreen() {
   return <Screen>
     <ScreenHeader title="Help" />
     <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Find your next move</Text>
+      <DisplayHeading eyebrow="Help" title="How it" accent="works." accentTone="blue" />
       <HowLoopsCard />
       <Button label="Territory guide" icon="map-outline" variant="secondary" onPress={() => setReplay("territory")} />
       {isFeatureInRelease("deeds") ? <Button label="Deeds guide" icon="albums-outline" variant="secondary" onPress={() => setReplay("deeds")} /> : null}
       {isFeatureInRelease("clubs") ? <Button label="Clubs guide" icon="people-outline" variant="secondary" onPress={() => setReplay("clubs")} /> : null}
       <View style={styles.card}>
         <Text style={styles.heading}>Quest rewards</Text>
-        <Text style={styles.body}>Complete the countdown to earn XP. Paused time does not count. Each quest awards XP once per day.</Text>
+        <Text style={styles.body}>Finish the timer to earn XP, once per quest each day.</Text>
       </View>
       <LegalLinks />
     </ScrollView>
@@ -34,5 +35,5 @@ export default function HelpScreen() {
 }
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.lg }, title: { ...type.title }, heading: { ...type.heading }, body: { ...type.body },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, ...shadows.card },
 });

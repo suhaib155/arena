@@ -104,7 +104,7 @@ export default function ZoneCapturedScreen() {
   }
 
   return (
-    <Screen>
+    <Screen tone="mint">
       {/* Scrollable celebration, pinned actions.
           The stage shrinks (Astra gave it a 160 floor) but the four text blocks
           below it do not, so at the largest supported font on a 320x640 screen
