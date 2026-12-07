@@ -65,7 +65,7 @@ export default function WelcomeScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.brandRow}>
+        <View>
           <Logo size={26} />
         </View>
 
@@ -127,8 +127,6 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  brand: { ...type.heading, fontSize: 16 },
   h1: { ...type.display, fontSize: 36, lineHeight: 42, letterSpacing: -1, paddingTop: spacing.xl },
   accent: { color: ink.green },
   lede: { ...type.body, fontSize: 15, lineHeight: 22, color: colors.textDim },

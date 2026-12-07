@@ -10,20 +10,13 @@ import { StorySlides } from "@/components/StorySlides";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, radius, shadows, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
-import { buildWeeklyRecap, type MomentumTone } from "@/lib/weeklyRecap";
+import { buildWeeklyRecap } from "@/lib/weeklyRecap";
 import { buildRecapView } from "@/lib/recapView";
 import { tapFeedback, successFeedback } from "@/lib/haptics";
 
-const MOMENTUM_TINT: Record<MomentumTone, string> = {
-  surging: palette.pulseGreen,
-  climbing: palette.baseBlue,
-  building: palette.moveGold,
-  warming: palette.moveGold,
-  resting: colors.textFaint,
-};
 
 /**
  * Weekly Recap — a local, editorial reflection of the movement week (rolling
@@ -63,7 +56,6 @@ export default function WeeklyRecapScreen() {
     }
   };
 
-  const momentumTint = MOMENTUM_TINT[recap.momentumTone];
 
   return (
     <Screen>
@@ -191,87 +183,14 @@ export default function WeeklyRecapScreen() {
   );
 }
 
-function TerritoryStat({ value, label, tint }: { value: number; label: string; tint: string }) {
-  return (
-    <View style={styles.tStat} accessibilityLabel={`${value} ${label}`}>
-      <Text style={[styles.tStatValue, { color: tint }]}>{value}</Text>
-      <Text style={styles.tStatLabel}>{label}</Text>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
+  content: { paddingBottom: 48, gap: spacing.lg },
 
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontWeight: "700" },
 
-  dominantCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.lg,
-    ...shadows.float,
-  },
-  supportingRow: { flexDirection: "row", alignItems: "center" },
-  supportingWrap: { flex: 1, flexDirection: "row", alignItems: "center" },
-  supportingDivider: { width: 1, height: 30, backgroundColor: colors.surfaceAlt },
 
-  storyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  storyIcon: { ...iconTile(40), backgroundColor: softTint(palette.moveGold) },
-  storyBody: { flex: 1, gap: 2 },
-  storyKicker: { ...type.kicker, fontSize: 10.5, color: colors.textFaint },
-  storyTitle: { ...type.heading, fontSize: 15.5 },
 
-  territoryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.lg,
-    ...shadows.card,
-  },
-  tStat: { flex: 1, alignItems: "center", gap: 2 },
-  tStatValue: { ...type.title, fontSize: 22, fontVariant: ["tabular-nums"] },
-  tStatLabel: { ...type.caption, fontSize: 10.5, textAlign: "center" },
-  tStatDivider: { width: 1, alignSelf: "stretch", marginVertical: 6, backgroundColor: colors.surfaceAlt },
 
-  momentumCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  momentumText: { flex: 1, gap: 2 },
-  momentumKicker: { ...type.kicker, color: colors.textFaint },
-  momentumLabel: { ...type.title, fontSize: 22 },
-  momentumNote: { ...type.caption, fontSize: 12, color: colors.textDim },
-  momentumScoreWrap: { alignItems: "flex-end" },
-  momentumScore: { ...type.display, fontSize: 34, fontVariant: ["tabular-nums"] },
-  momentumOutOf: { ...type.caption, fontSize: 11, color: colors.textFaint },
 
   focusCard: {
     backgroundColor: colors.surface,
@@ -280,17 +199,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadows.card,
   },
-  focusTopRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
-  streakPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: softTint(palette.heatCoral),
-    borderRadius: radius.pill,
-    paddingVertical: 5,
-    paddingHorizontal: spacing.md,
-  },
-  streakPillText: { ...type.caption, fontSize: 12, fontWeight: "700", color: ink.coral },
   clubPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -332,11 +240,4 @@ const styles = StyleSheet.create({
   objectivesCtaName: { ...type.heading, fontSize: 15 },
   objectivesCtaNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
 
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
 });

@@ -23,7 +23,10 @@ export interface StorySlide {
  */
 export function StorySlides({ slides }: { slides: readonly StorySlide[] }) {
   const { width } = useWindowDimensions();
-  const slideW = Math.max(240, width - spacing.lg * 2);
+  /* The slide is as wide as the space this component actually gets, so the
+     snap points line up whatever padding the screen adds around it. */
+  const [boxW, setBoxW] = useState(0);
+  const slideW = Math.max(240, boxW || width - spacing.lg * 2);
   const [index, setIndex] = useState(0);
 
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -32,7 +35,7 @@ export function StorySlides({ slides }: { slides: readonly StorySlide[] }) {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} onLayout={(e) => setBoxW(Math.round(e.nativeEvent.layout.width))}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -55,7 +58,7 @@ export function StorySlides({ slides }: { slides: readonly StorySlide[] }) {
               <Text style={styles.kicker}>{s.kicker}</Text>
               <Ionicons name={s.icon} size={22} color={colors.surface} />
             </View>
-            <Text style={[styles.big, s.big.length > 8 && styles.bigText]} numberOfLines={3} adjustsFontSizeToFit>
+            <Text style={[styles.big, s.big.length > 8 && styles.bigText]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
               {s.big}
             </Text>
             {s.caption ? <Text style={styles.caption}>{s.caption}</Text> : null}
@@ -81,8 +84,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     overflow: "hidden",
   },
-  blob: { position: "absolute", right: -70, top: -70, width: 220, height: 220, borderRadius: 110, opacity: 0.45 },
-  blobSmall: { position: "absolute", left: -40, bottom: -50, width: 140, height: 140, borderRadius: 70, opacity: 0.3 },
+  blob: { position: "absolute", right: -70, top: -70, width: 220, height: 220, borderRadius: 110, opacity: 0.2 },
+  blobSmall: { position: "absolute", left: -40, bottom: -50, width: 140, height: 140, borderRadius: 70, opacity: 0.15 },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   kicker: { ...type.label, fontSize: 12, color: colors.surface },
   big: { ...type.stat, fontSize: 72, lineHeight: 80, letterSpacing: -2.5, color: colors.surface },

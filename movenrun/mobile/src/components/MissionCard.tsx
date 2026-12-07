@@ -20,7 +20,7 @@ export function MissionCard({ task, progressLabel, onPress }: { task: Task; prog
 }
 const styles = StyleSheet.create({
   root: { backgroundColor: ink.blue, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: "hidden", ...glow(ink.blue) },
-  blob: { position: "absolute", right: -40, top: -50, width: 160, height: 160, borderRadius: 80, backgroundColor: palette.deedViolet, opacity: 0.45 },
+  blob: { position: "absolute", right: -40, top: -50, width: 160, height: 160, borderRadius: 80, backgroundColor: palette.deedViolet, opacity: 0.3 },
   top: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.xs },
   kicker: { ...type.label, fontSize: 10, color: palette.voltMint }, progress: { ...type.caption, fontSize: 11, color: colors.surface },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md }, words: { flex: 1, gap: spacing.xs },

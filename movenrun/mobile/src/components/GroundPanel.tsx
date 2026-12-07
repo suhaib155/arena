@@ -39,7 +39,7 @@ export function GroundPanel({ kicker, title, detail, icon, tone = "blue", childr
 }
 const styles = StyleSheet.create({
   root: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, overflow: "hidden" },
-  blob: { position: "absolute", right: -50, top: -60, width: 180, height: 180, borderRadius: 90, opacity: 0.4 },
+  blob: { position: "absolute", right: -50, top: -60, width: 180, height: 180, borderRadius: 90, opacity: 0.2 },
   compact: { padding: spacing.md, gap: spacing.sm }, row: { flexDirection: "row", alignItems: "center", gap: spacing.md, flexWrap: "wrap" },
   tile: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.18)" },
   words: { flex: 1, minWidth: 130, gap: spacing.xs }, kicker: { ...type.label, fontSize: 10, color: colors.surface, opacity: 0.85 },

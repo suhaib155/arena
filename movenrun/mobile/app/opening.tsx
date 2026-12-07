@@ -115,7 +115,7 @@ export default function IntroScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <View style={styles.brandRow}>
+        <View>
           <Logo size={26} />
         </View>
         <Pressable
@@ -195,8 +195,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingTop: spacing.md,
   },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  brand: { ...type.heading, fontSize: 16 },
   // ~44x44 minimum touch target for the text-only Skip control.
   skipBtn: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
   skip: { ...type.caption, fontSize: 15, fontWeight: "700", color: colors.textDim },
