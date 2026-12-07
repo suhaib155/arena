@@ -30,6 +30,8 @@ import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { touchedCells } from "@/lib/mapCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
+import { finishedLoop } from "@/lib/loopShape";
+import { LoopReplayCard } from "@/components/LoopReplayCard";
 import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { scoreRoute, type TrustTone } from "@/lib/routeTrust";
@@ -115,6 +117,9 @@ export default function MoveSummaryScreen() {
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
+  /* The closed loop's shape and area, for the replay card. Preview, in memory
+     only, from the same shared engine as `seal`. Null when nothing closed. */
+  const loop = useMemo(() => session && session.mode === "gps" ? finishedLoop(session) : null, [session]);
   /* The same cells, as map overlay input. `touched` and never `held`: the map
      shows where the route went, which is evidence of movement. Whether any of
      it becomes ground is the server's answer from verified evidence, and the
@@ -470,6 +475,15 @@ export default function MoveSummaryScreen() {
             <MovementMetric value={pace ?? "—"} label="pace /km" />
           </View>
         </FadeSlideIn>
+
+        {/* The replay: the loop draws itself, fills, and its area counts up.
+            Only for a route that closed; an open route gets no card, because
+            an open route is an ordinary route, not a missed one. */}
+        {loop ? (
+          <FadeSlideIn delay={STAGGER_MS}>
+            <LoopReplayCard loop={loop} distanceKm={km} />
+          </FadeSlideIn>
+        ) : null}
 
         {/* The ground. A route where there is one, the player's own area where
             there is a position but no route, and a panel that says so where

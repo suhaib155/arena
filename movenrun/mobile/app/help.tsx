@@ -5,6 +5,7 @@ import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
+import { HowLoopsCard } from "@/components/HowLoopsCard";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { EDUCATION_TOPICS, type EducationTopic } from "@/lib/education";
 import { colors, radius, spacing, type } from "@/theme";
@@ -18,6 +19,7 @@ export default function HelpScreen() {
     <ScreenHeader title="Help" />
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.title}>Find your next move</Text>
+      <HowLoopsCard />
       <Button label="Territory guide" icon="map-outline" variant="secondary" onPress={() => setReplay("territory")} />
       {isFeatureInRelease("deeds") ? <Button label="Deeds guide" icon="albums-outline" variant="secondary" onPress={() => setReplay("deeds")} /> : null}
       {isFeatureInRelease("clubs") ? <Button label="Clubs guide" icon="people-outline" variant="secondary" onPress={() => setReplay("clubs")} /> : null}

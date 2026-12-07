@@ -15,6 +15,7 @@ import { gpsPresence, presenceLabel, type GpsPresence } from "@/lib/mapPresence"
 import { createSessionClock, type SessionClock } from "@/lib/sessionClock";
 import { createFixHealth, type FixHealth } from "@/lib/fixHealth";
 import { Button } from "@/components/Button";
+import { PopOnChange } from "@/components/PopOnChange";
 import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import {
   formatDistance,
@@ -819,9 +820,10 @@ export default function MoveSessionScreen() {
       {!compact ? <View style={styles.zoneCard}>
         <View style={styles.zoneHead}>
           <Text style={styles.zoneTitle}>Loop preview</Text>
+          <PopOnChange trigger={`${preview.sealedLoops}:${preview.nearStart}`}>
           <View style={[styles.sealChip, { backgroundColor: colors.surface }]}>
             <Ionicons
-              name={sealed ? "checkmark-circle" : "git-branch-outline"}
+              name={sealed ? "checkmark-circle" : preview.nearStart ? "locate-outline" : "git-branch-outline"}
               size={13}
               color={sealCore}
             />
@@ -829,6 +831,7 @@ export default function MoveSessionScreen() {
               {sealPreviewLabel(preview)}
             </Text>
           </View>
+          </PopOnChange>
         </View>
         <Text style={styles.zoneNote}>
           {sealed

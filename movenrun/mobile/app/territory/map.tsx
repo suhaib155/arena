@@ -11,6 +11,7 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
+import { HowLoopsCard } from "@/components/HowLoopsCard";
 import { colors, ink, palette, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { HEALTH_LABEL } from "@/lib/territory";
@@ -57,6 +58,7 @@ export default function TerritoryMapScreen() {
         <MeterRow items={[{ value: overview.total, label: "Preview zones", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a zone to explore." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk-outline" onPress={() => router.push("/move")} />
+        <HowLoopsCard />
       </View>}
     </ScrollView>
     {hydrated ? <FirstTimeGuide topic="territory" /> : null}
