@@ -59,3 +59,9 @@ Two GitHub Actions workflows cover launch blockers B3 (backup) and B8 (uptime).
    in Supabase-managed schemas are expected.
 5. Point the API's database settings at the new project.
 6. Delete the decrypted `backup.dump` afterwards.
+
+## Scheduled runs pause on quiet repositories
+
+GitHub turns off scheduled workflows in a public repository after 60 days with
+no repository activity. If the hourly check or the weekly backup stops
+appearing under Actions, open the workflow there and choose **Enable workflow**.

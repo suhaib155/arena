@@ -19,11 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: db-backup
     timeout-minutes: 30
-    env:
-      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
       - name: Check secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           missing=""
           [ -n "$SUPABASE_DB_URL" ] || missing="$missing SUPABASE_DB_URL"
@@ -45,6 +45,9 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-17
 
       - name: Dump and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
           umask 077
@@ -54,7 +57,7 @@ jobs:
           if ! /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --dbname="$SUPABASE_DB_URL" 2>"${RUNNER_TEMP}/pg_dump.err" \
             | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase-fd 3 --output "$out" 3< <(printf '%s' "$BACKUP_PASSPHRASE"); then
             echo "success=false: pg_dump or gpg failed"
-            rm -f "$out"
+            rm -f "$out" "${RUNNER_TEMP}/pg_dump.err"
             exit 1
           fi
           rm -f "${RUNNER_TEMP}/pg_dump.err"
