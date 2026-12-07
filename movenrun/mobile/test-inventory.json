@@ -89,6 +89,7 @@
     "src/lib/__tests__/verificationRetry.test.ts",
     "src/lib/__tests__/verifiedMovement.test.ts",
     "src/lib/__tests__/visualShare.test.ts",
+    "src/lib/__tests__/worldTerritory.test.ts",
     "src/lib/__tests__/zoneMigration.test.ts",
     "src/services/__tests__/movementApi.test.ts",
     "src/services/__tests__/refreshSingleFlight.test.ts",

@@ -23,7 +23,9 @@ export type ReleaseFeature =
   /** Deed showroom and any ownership preview. */
   | "deeds"
   /** Embedded/linked wallets and the network/contract status screen. */
-  | "wallets";
+  | "wallets"
+  /** Worldwide territory map of other players' areas (needs the server). */
+  | "worldTerritory";
 
 /** What Play v1 ships. `false` means unreachable in the app, not deleted. */
 export const RELEASE_FEATURES: Readonly<Record<ReleaseFeature, boolean>> = Object.freeze({
@@ -31,6 +33,7 @@ export const RELEASE_FEATURES: Readonly<Record<ReleaseFeature, boolean>> = Objec
   competition: false,
   deeds: false,
   wallets: false,
+  worldTerritory: false,
 });
 
 export function isFeatureInRelease(feature: ReleaseFeature): boolean {
@@ -54,6 +57,7 @@ export const FEATURE_ROUTES: Readonly<Record<ReleaseFeature, readonly string[]>>
   ],
   deeds: ["/deed-showroom"],
   wallets: ["/account/wallets", "/network/status", "/settings/technical"],
+  worldTerritory: ["/world-map"],
 });
 
 function normalise(pathname: string): string {

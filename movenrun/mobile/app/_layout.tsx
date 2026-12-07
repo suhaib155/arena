@@ -216,6 +216,7 @@ function RootNavigator() {
         <Stack.Screen name="crew-missions" />
         <Stack.Screen name="district-mastery" />
         <Stack.Screen name="deed-showroom" />
+        <Stack.Screen name="world-map" />
         <Stack.Screen name="account/index" />
         <Stack.Screen name="auth/callback" options={{ animation: "none" }} />
         <Stack.Screen name="auth/wallet" options={{ animation: "fade", gestureEnabled: false }} />

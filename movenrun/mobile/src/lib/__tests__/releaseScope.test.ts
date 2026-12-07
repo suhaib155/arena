@@ -51,7 +51,7 @@ const ALL_DEFERRED: string[] = Object.values(FEATURE_ROUTES).flat();
 test("Play v1 ships none of the deferred features", () => {
   assert.deepEqual(
     { ...RELEASE_FEATURES },
-    { clubs: false, competition: false, deeds: false, wallets: false },
+    { clubs: false, competition: false, deeds: false, wallets: false, worldTerritory: false },
   );
   for (const feature of Object.keys(RELEASE_FEATURES) as ReleaseFeature[]) {
     assert.equal(isFeatureInRelease(feature), false, feature);
