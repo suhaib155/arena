@@ -2149,7 +2149,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@expo-google-fonts/newsreader@npm:^0.4.1":
+"@expo-google-fonts/newsreader@npm:0.4.1":
   version: 0.4.1
   resolution: "@expo-google-fonts/newsreader@npm:0.4.1"
   checksum: 10c0/b78185cb937874d18e527e890788586d34050c2a953477e187d8f08b9b72a2e968d3ce64a244907d96527c4528960ae257c7a5dffc5a86d495b0512886643c80
@@ -2895,7 +2895,7 @@ __metadata:
   resolution: "@movenrun/mobile@workspace:mobile"
   dependencies:
     "@babel/core": "npm:^7.24.0"
-    "@expo-google-fonts/newsreader": "npm:^0.4.1"
+    "@expo-google-fonts/newsreader": "npm:0.4.1"
     "@expo-google-fonts/plus-jakarta-sans": "npm:0.4.2"
     "@expo-google-fonts/sora": "npm:0.4.2"
     "@expo-google-fonts/space-grotesk": "npm:0.4.1"
