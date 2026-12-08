@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { avatar, colors, glow, ink, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, radius, shadows, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 import { tapFeedback } from "@/lib/haptics";
@@ -105,7 +105,7 @@ function TabButton({
   onPress: () => void;
   isTab?: boolean;
 }) {
-  const color = active ? ink.blue : colors.textDim;
+  const color = active ? colors.text : colors.textFaint;
   return (
     <ScalePress
       to={0.9}
@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
     minHeight: 66,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     ...shadows.float,
   },
@@ -169,15 +169,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
   },
-  tabActive: { backgroundColor: softTint(colors.primary) },
+  tabActive: {},
   tabLabel: { ...type.caption, fontSize: 10.5, textAlign: "center", flexShrink: 1 },
   moveSlot: { flex: 1, minWidth: 56, alignItems: "center", justifyContent: "center" },
-  moveButton: { ...avatar(58), marginTop: -26, backgroundColor: ink.green, borderWidth: 4, borderColor: colors.surface, ...glow(colors.accent) },
+  moveButton: { ...avatar(52), marginTop: -20, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg },
   moveLabel: {
     ...type.caption,
     fontSize: 10.5,
-    fontWeight: "700",
-    color: ink.green,
+    fontWeight: "600",
+    color: colors.primary,
     marginTop: 2,
   },
 });

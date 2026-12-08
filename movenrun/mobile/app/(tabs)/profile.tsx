@@ -7,7 +7,6 @@ import { Screen } from "@/components/Screen";
 import { RingMeter } from "@/components/RingMeter";
 import { SectionHeader } from "@/components/SectionHeader";
 import { NavRow } from "@/components/NavRow";
-import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
 import { RoutePath } from "@/components/RoutePath";
 import { Emblem } from "@/components/Emblem";
@@ -51,7 +50,6 @@ export default function ProfileScreen() {
   const streak = useGameStore((s) => s.streak);
   const lastActiveDay = useGameStore((s) => s.lastActiveDay);
   const week = useMemo(() => streakWeek(streak, lastActiveDay, getLocalDateKey()), [streak, lastActiveDay]);
-  const questsCompleted = useGameStore((s) => s.questsCompleted);
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const timesDefended = useGameStore((s) => s.timesDefended);
@@ -165,20 +163,15 @@ export default function ProfileScreen() {
         <FadeSlideIn>
           <View style={styles.hero}>
             <PlayerHud name="Mover" totalXp={totalXp} streak={streak} week={week} />
-            <View style={[styles.pillRow, { justifyContent: "flex-start" }]}>
-              <StatusPill icon="ribbon-outline" label={`${collections.unlocked} badges unlocked`} tone="primary" />
-              <StatusPill icon="flag-outline" label={`${zones.length} zones`} tone="success" />
-              <StatusPill icon="checkmark-done" label={`${questsCompleted} completed`} tone="neutral" />
-            </View>
           </View>
         </FadeSlideIn>
 
         {/* Concise real stats */}
         <FadeSlideIn delay={STAGGER_MS}>
           <View style={styles.statsRow}>
-            <RingMeter value={`L${level.level}`} progress={level.progress} caption="Level" color={palette.moveGold} size={76} />
-            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={palette.heatCoral} size={76} />
-            <RingMeter value={`${collections.unlocked}`} progress={collections.total ? collections.unlocked / collections.total : 0} caption="Badges" color={palette.deedViolet} size={76} />
+            <RingMeter value={`L${level.level}`} progress={level.progress} caption="Level" color={colors.primary} size={76} />
+            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={colors.primary} size={76} />
+            <RingMeter value={`${collections.unlocked}`} progress={collections.total ? collections.unlocked / collections.total : 0} caption="Badges" color={colors.primary} size={76} />
           </View>
         </FadeSlideIn>
 
@@ -408,18 +401,16 @@ const styles = StyleSheet.create({
   avatar: { ...avatar(72), backgroundColor: colors.primaryDim },
   name: { ...type.title, fontSize: 24 },
   subtitle: { ...type.caption, fontSize: 14 },
-  pillRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center", marginTop: spacing.xs },
   heroBar: { alignSelf: "stretch", marginTop: spacing.md },
   statsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-around",
     gap: spacing.md,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    ...shadows.card,
+    paddingVertical: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
   moveCard: {
     flexDirection: "row",

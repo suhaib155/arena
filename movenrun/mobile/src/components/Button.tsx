@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, glow, ink, radius, shadows, spacing } from "@/theme";
+import { colors, ink, radius, spacing } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
 });
 
 const variantStyles: Record<Variant, ViewStyle> = {
-  primary: { backgroundColor: colors.primary, ...glow(colors.primary) },
-  secondary: { backgroundColor: colors.surface, ...shadows.card },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   ghost: { backgroundColor: "transparent" },
   danger: { backgroundColor: ink.coral },
 };

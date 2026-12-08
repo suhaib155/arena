@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, ink, radius, shadows, spacing } from "@/theme";
+import { colors, ink, radius, spacing } from "@/theme";
 import type { IoniconName } from "@/types";
 
 export type StatusTone = "primary" | "success" | "neutral" | "warning";
@@ -43,7 +43,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
-    ...shadows.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
-  label: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 12, fontWeight: "700", color: colors.text },
+  label: { fontFamily: "PlusJakartaSans_600SemiBold", fontSize: 12, fontWeight: "600", color: colors.text },
 });

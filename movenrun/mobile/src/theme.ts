@@ -1,9 +1,9 @@
 /**
- * MovenRun design tokens — “Daylight Cartography”.
+ * MovenRun design tokens — "Field".
  *
- * Bright white/light-mode, soft frosted-glass cards, hex-native identity and
- * vibrant territory accents (Base Blue / Pulse Green / Deed Violet). This is
- * the native counterpart of the marketing site in `movenrun/website/`.
+ * Calm and editorial: warm paper background, serif display type, one deep
+ * green for actions, tonal surfaces with hairlines instead of heavy shadows.
+ * The bright brand hues stay for the map and small accents only.
  * Centralized so screens/components stay visually consistent.
  */
 import { Platform, type TextStyle, type ViewStyle } from "react-native";
@@ -32,18 +32,21 @@ export const palette = {
 /** Semantic colors. Key names are kept from the previous (dark) theme so all
  *  existing call sites keep compiling; the values are Daylight Cartography. */
 export const colors = {
-  bg: palette.morningWhite,
+  /** Warm paper, not pure white: calmer on the eye and on OLED. */
+  bg: "#F6F5F0",
   surface: palette.cloudCard,
-  surfaceAlt: palette.mistPanel,
-  border: "#E7ECEF",
-  primary: palette.baseBlue,
-  primaryDim: palette.paleSky,
+  /** One tonal step down from the page, for quiet grouped sections. */
+  surfaceAlt: "#EEECE5",
+  border: "#E3E0D7",
+  /** Deep forest green: the one action colour. 6.5:1 with white text. */
+  primary: "#0F6B4B",
+  primaryDim: "#E2EEE7",
   accent: palette.pulseGreen,
   danger: palette.rivalRed,
   warning: palette.moveGold,
-  text: palette.deepInk,
-  textDim: palette.softGraphite,
-  textFaint: palette.silverTrail,
+  text: "#1B1A17",
+  textDim: "#6A675F",
+  textFaint: "#9E9A90",
 } as const;
 
 /** Hex-zone state colors, shared by the territory preview + the future map. */
@@ -130,10 +133,10 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 16,
-  lg: 24,
-  xl: 30,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   pill: 999,
 } as const;
 
@@ -198,19 +201,19 @@ export function selectionRing(selected: boolean, color: string = colors.primary)
 export const shadows = {
   /** Resting glass card. */
   card: {
-    shadowColor: "#101828",
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
+    shadowColor: "#1B1A17",
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   } satisfies ViewStyle,
   /** Floating elements: tab bar, hero card, footers. */
   float: {
-    shadowColor: "#101828",
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 10,
+    shadowColor: "#1B1A17",
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   } satisfies ViewStyle,
 } as const;
 
@@ -218,10 +221,10 @@ export const shadows = {
 export function glow(color: string): ViewStyle {
   return {
     shadowColor: color,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 5,
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   };
 }
 
@@ -234,29 +237,29 @@ export function glow(color: string): ViewStyle {
 export const type = {
   /** Hero numerals and wordmark moments. (Sora target) */
   display: {
-    fontFamily: "Sora_800ExtraBold",
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: "800",
-    letterSpacing: -0.8,
+    fontFamily: "Newsreader_500Medium",
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: "500",
+    letterSpacing: -0.6,
     color: colors.text,
   } satisfies TextStyle,
   /** Screen titles. (Sora target) */
   title: {
-    fontFamily: "Sora_800ExtraBold",
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: "800",
-    letterSpacing: -0.4,
+    fontFamily: "Newsreader_500Medium",
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: "500",
+    letterSpacing: -0.3,
     color: colors.text,
   } satisfies TextStyle,
   /** Card titles / section headings. */
   heading: {
-    fontFamily: "Sora_700Bold",
-    fontSize: 17,
-    lineHeight: 23,
-    fontWeight: "700",
-    letterSpacing: -0.2,
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "600",
+    letterSpacing: -0.1,
     color: colors.text,
   } satisfies TextStyle,
   /** Body copy. (Plus Jakarta Sans target) */
@@ -275,38 +278,38 @@ export const type = {
   } satisfies TextStyle,
   /** Tiny uppercase kickers. */
   kicker: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.2,
+    fontWeight: "600",
+    letterSpacing: 0.8,
     textTransform: "uppercase",
     color: colors.textFaint,
   } satisfies TextStyle,
   /** The one big number on a screen ("2.47 km", "9 days"). */
   hero: {
-    fontFamily: "Sora_800ExtraBold",
-    fontSize: 44,
-    lineHeight: 50,
-    fontWeight: "800",
-    letterSpacing: -1.6,
+    fontFamily: "Newsreader_400Regular",
+    fontSize: 48,
+    lineHeight: 56,
+    fontWeight: "400",
+    letterSpacing: -1.2,
     color: colors.text,
     fontVariant: ["tabular-nums"],
   } satisfies TextStyle,
   /** Distance, area, XP and scores. Tabular, so count-ups do not jitter. */
   stat: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
-    fontSize: 28,
-    lineHeight: 34,
-    letterSpacing: -0.5,
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.6,
     color: colors.text,
     fontVariant: ["tabular-nums"],
   } satisfies TextStyle,
   /** Uppercase eyebrow in the numeric face ("HOW LOOPS WORK", "REPLAY"). */
   label: {
-    fontFamily: "SpaceGrotesk_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.3,
+    letterSpacing: 0.8,
     textTransform: "uppercase",
     color: colors.textDim,
   } satisfies TextStyle,

@@ -16,7 +16,7 @@ import { getLocalDateKey } from "@/lib/date";
 import { MissionCard } from "@/components/MissionCard";
 import { RingMeter } from "@/components/RingMeter";
 import { DisplayHeading } from "@/components/DisplayHeading";
-import { colors, palette, radius, shadows, spacing } from "@/theme";
+import { colors, radius, spacing } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { useSessionStart } from "@/hooks/useSessionStart";
 import { tapFeedback } from "@/lib/haptics";
@@ -110,9 +110,9 @@ export default function TodayScreen() {
 
         <FadeSlideIn delay={STAGGER_MS}>
           <View style={styles.rings}>
-            <RingMeter value={`L${level.level}`} progress={level.progress} caption={xpTodayEstimated ? `+${xpToday} XP today (est.)` : `+${xpToday} XP today`} color={palette.moveGold} />
-            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={palette.heatCoral} />
-            <RingMeter value={`${board.doneCount}/${board.totalCount}`} progress={board.totalCount ? board.doneCount / board.totalCount : 0} caption="Today" color={palette.baseBlue} />
+            <RingMeter value={`L${level.level}`} progress={level.progress} caption={xpTodayEstimated ? `+${xpToday} XP today (est.)` : `+${xpToday} XP today`} color={colors.primary} />
+            <RingMeter value={String(streak)} progress={weekDoneCount(week) / 7} caption="Day streak" color={colors.primary} />
+            <RingMeter value={`${board.doneCount}/${board.totalCount}`} progress={board.totalCount ? board.doneCount / board.totalCount : 0} caption="Today" color={colors.primary} />
           </View>
         </FadeSlideIn>
 
@@ -143,9 +143,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     flexWrap: "wrap",
     gap: spacing.md,
-    paddingVertical: spacing.lg,
-    borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    ...shadows.card,
+    paddingVertical: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
 });
