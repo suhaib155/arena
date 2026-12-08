@@ -78,6 +78,7 @@
     "src/lib/__tests__/startupDecision.test.ts",
     "src/lib/__tests__/taskPresentation.test.ts",
     "src/lib/__tests__/tasks.test.ts",
+    "src/lib/__tests__/territoryBoard.test.ts",
     "src/lib/__tests__/territoryCells.test.ts",
     "src/lib/__tests__/territoryIntro.test.ts",
     "src/lib/__tests__/testDiscovery.test.ts",

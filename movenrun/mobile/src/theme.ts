@@ -114,6 +114,18 @@ export const night = {
 } as const;
 
 /** Basemap colours for a muted real map (light). Used by the next map round. */
+/** The territory board: a quiet paper map so coloured areas carry the
+ *  picture. Roads are white lines on warm land, like a printed city map. */
+export const boardColors = {
+  land: "#ECE9E1",
+  road: "#FFFFFF",
+  roadEdge: "#DCD8CD",
+  label: "#8C887E",
+  shield: "#0F6B4B",
+  contested: palette.heatCoral,
+  scrim: "rgba(27,26,23,0.55)",
+} as const;
+
 export const mapColors = {
   land: "#F4F6F3",
   road: "#CBD4CE",
