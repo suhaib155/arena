@@ -51,7 +51,7 @@ const ALL_DEFERRED: string[] = Object.values(FEATURE_ROUTES).flat();
 test("Play v1 ships none of the deferred features", () => {
   assert.deepEqual(
     { ...RELEASE_FEATURES },
-    { clubs: false, competition: false, deeds: false, wallets: false },
+    { clubs: false, competition: false, deeds: false, wallets: false, worldTerritory: false },
   );
   for (const feature of Object.keys(RELEASE_FEATURES) as ReleaseFeature[]) {
     assert.equal(isFeatureInRelease(feature), false, feature);
@@ -109,7 +109,7 @@ test("the root layout redirects deferred routes home", () => {
 
 test("the tab bar only shows Clubs when clubs ship", () => {
   const bar = read("src", "components", "MovenTabBar.tsx");
-  assert.match(bar, /\{isFeatureInRelease\("clubs"\) \? \(\s*<TabButton\s+label="Clubs"/);
+  assert.match(bar, /\{isFeatureInRelease\("clubs"\) \? \(\s*<TabButton\s+label="Crew"/);
 });
 
 test("shipped screens only link to deferred routes behind the release scope", () => {

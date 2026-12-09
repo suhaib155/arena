@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     minWidth: 44,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   /* Dimmed, not removed. The control keeps its box so the layout cannot shift
      between "starting" and "moving" while a thumb is on the way to it. */
   inert: { opacity: 0.5 },
-  finish: { backgroundColor: colors.primary, ...glow(colors.primary) },
+  finish: { backgroundColor: ink.green },
   controlLabel: { ...type.heading, fontSize: 16, color: colors.text, flexShrink: 1, textAlign: "center" },
   finishLabel: { color: colors.surface },
 });

@@ -1,8 +1,7 @@
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Hexagon } from "./Hexagon";
-import { colors, ink, tints } from "@/theme";
+import { ink, tileRadius, tints } from "@/theme";
 import type { IoniconName } from "@/types";
 
 export type GameTone = "blue" | "green" | "gold" | "violet" | "neutral";
@@ -19,10 +18,15 @@ export const GameBadge = memo(function GameBadge({ icon, tone = "blue", size = 4
   icon: IoniconName; tone?: GameTone; size?: number; label?: string; locked?: boolean;
 }) {
   const paint = gamePaint[locked ? "neutral" : tone];
-  return <View style={[styles.frame, { width: size, height: size * 1.16 }]} accessible={!!label} accessibilityLabel={label} importantForAccessibility={label ? "yes" : "no-hide-descendants"}>
-    <Hexagon size={size} color={paint.ink} />
-    <View style={styles.center}><Hexagon size={size - 4} color={paint.fill} /></View>
-    <View style={styles.center}><Ionicons name={locked ? "lock-closed-outline" : icon} size={size * .45} color={paint.ink} /></View>
-  </View>;
+  return (
+    <View
+      style={[styles.tile, { width: size, height: size, borderRadius: tileRadius(size), backgroundColor: paint.fill, borderColor: paint.ink }]}
+      accessible={!!label}
+      accessibilityLabel={label}
+      importantForAccessibility={label ? "yes" : "no-hide-descendants"}
+    >
+      <Ionicons name={locked ? "lock-closed-outline" : icon} size={size * 0.46} color={paint.ink} />
+    </View>
+  );
 });
-const styles = StyleSheet.create({ frame: { alignItems: "center", justifyContent: "center" }, center: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" } });
+const styles = StyleSheet.create({ tile: { alignItems: "center", justifyContent: "center", borderWidth: 1.5 } });

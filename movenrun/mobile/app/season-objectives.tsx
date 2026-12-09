@@ -134,17 +134,7 @@ export default function SeasonObjectivesScreen() {
             <Text style={styles.heroKicker}>
               {overview.seasonLabel} · {overview.rangeLabel}
             </Text>
-            <Text style={styles.heroTitle}>Shape your season.</Text>
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
-              </View>
-              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
-                <Ionicons name="gift-outline" size={13} color={colors.textDim} />
-                <Text style={[styles.badgeText, { color: colors.textDim }]}>No rewards</Text>
-              </View>
-            </View>
+            <Text style={styles.heroTitle}>Shape your{"\n"}<Text style={{ color: ink.blue }}>season.</Text></Text>
           </View>
         </FadeSlideIn>
 
@@ -252,11 +242,6 @@ export default function SeasonObjectivesScreen() {
             </CompletedSummary>
           </FadeSlideIn>
         ) : null}
-
-        <Text style={styles.footerNote}>
-          Objectives are local previews. They do not affect rewards, ownership, or
-          on-chain status.
-        </Text>
       </ScrollView>
     </Screen>
   );
@@ -304,16 +289,6 @@ const styles = StyleSheet.create({
   hero: { gap: spacing.sm, paddingTop: spacing.sm },
   heroKicker: { ...type.kicker, color: colors.primary },
   heroTitle: { ...type.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontWeight: "700" },
 
   emptyCard: {
     backgroundColor: colors.surface,

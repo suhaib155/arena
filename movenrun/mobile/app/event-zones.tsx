@@ -145,11 +145,11 @@ export default function EventZonesScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
                 <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
+                <Text style={[styles.badgeText, { color: ink.blue }]}>Local preview</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: softTint(palette.deedViolet) }]}>
                 <Ionicons name="color-wand-outline" size={13} color={palette.deedViolet} />
-                <Text style={[styles.badgeText, { color: palette.deedViolet }]}>Fictional events</Text>
+                <Text style={[styles.badgeText, { color: ink.violet }]}>Fictional events</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
                 <Ionicons name="ban-outline" size={13} color={colors.textDim} />

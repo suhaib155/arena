@@ -112,7 +112,11 @@ test("POST /battles/declare rejects a bad signature", async () => {
 
   await withTestServer(app, async (base) => {
     const headers = await buildAuthHeaders({ wallet: WALLET, method: "POST", path: "/battles/declare", body, chainId: CHAIN_ID });
-    headers["x-movenrun-signature"] = headers["x-movenrun-signature"].slice(0, -4) + "dead";
+    // Corrupt the tail with a value guaranteed to differ from the real one,
+    // so the test cannot pass by accident when the signature ends in "dead".
+    const sig = headers["x-movenrun-signature"];
+    const tail = sig.endsWith("dead") ? "beef" : "dead";
+    headers["x-movenrun-signature"] = sig.slice(0, -4) + tail;
     const res = await fetch(`${base}/battles/declare`, {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },

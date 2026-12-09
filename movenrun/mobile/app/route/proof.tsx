@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { colors, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import { formatPace } from "@/lib/geo";
 import { MovenMap, type MovenMapHandle } from "@/components/map/MovenMap";
@@ -188,7 +188,7 @@ export default function RouteProofScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body} removeClippedSubviews={false}>
           <View ref={cardRef} collapsable={false} style={styles.card}>
             <View style={styles.brandRow}>
-              <Hexagon size={15} color={tints.green} coreColor={palette.pulseGreen} />
+              <Emblem size={15} color={tints.green} coreColor={palette.pulseGreen} />
               <Text style={styles.brand}>MovenRun</Text>
               <View style={{ flex: 1 }} />
               <Text style={styles.previewTag}>Your move</Text>
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   privacyText: { ...type.caption, fontSize: 11.5, fontWeight: "600" },
   brandRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, backgroundColor: colors.text, padding: spacing.md, borderRadius: radius.lg },
   brand: { ...type.heading, fontSize: 16, letterSpacing: -0.4, color: colors.surface },
-  previewTag: { ...type.kicker, color: palette.voltMint },
+  previewTag: { ...type.kicker, color: ink.green },
 
 
   /* The one caption left from the old stat strip: the share error line. */

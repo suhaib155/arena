@@ -4,12 +4,17 @@ import { Sora_700Bold } from "@expo-google-fonts/sora/700Bold";
 import { Sora_800ExtraBold } from "@expo-google-fonts/sora/800ExtraBold";
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
+import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk/600SemiBold";
+import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
+import { PlusJakartaSans_600SemiBold } from "@expo-google-fonts/plus-jakarta-sans/600SemiBold";
+import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
+import { Newsreader_500Medium } from "@expo-google-fonts/newsreader/500Medium";
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 import { Stack, usePathname, useRootNavigationState, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors, palette, radius, spacing, type } from "@/theme";
-import { Hexagon } from "@/components/Hexagon";
+import { PinMark } from "@/components/Logo";
 import { Button } from "@/components/Button";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAppBootstrap } from "@/hooks/useAppBootstrap";
@@ -46,7 +51,7 @@ function SplashView() {
   }, []);
   return (
     <View style={styles.splash}>
-      <Hexagon size={44} color={palette.pulseGreen} coreColor={colors.surface} />
+      <PinMark size={56} />
       <Text style={styles.splashText}>MovenRun</Text>
       <Text style={styles.splashLoop}>Walk · Run · Make your mark</Text>
       <View style={styles.splashSpinner}>
@@ -72,7 +77,7 @@ function StartupErrorView({
 }) {
   return (
     <View style={styles.splash}>
-      <Hexagon size={40} color={palette.baseBlue} coreColor={colors.surface} />
+      <PinMark size={44} color={palette.baseBlue} />
       <Text style={styles.errorTitle} accessibilityRole="header">
         Can&apos;t reach MovenRun
       </Text>
@@ -215,6 +220,7 @@ function RootNavigator() {
         <Stack.Screen name="crew-missions" />
         <Stack.Screen name="district-mastery" />
         <Stack.Screen name="deed-showroom" />
+        <Stack.Screen name="world-map" />
         <Stack.Screen name="account/index" />
         <Stack.Screen name="auth/callback" options={{ animation: "none" }} />
         <Stack.Screen name="auth/wallet" options={{ animation: "fade", gestureEnabled: false }} />
@@ -249,7 +255,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [fontsReady, fontError] = useFonts({ Sora_700Bold, Sora_800ExtraBold, PlusJakartaSans_400Regular, PlusJakartaSans_700Bold });
+  const [fontsReady, fontError] = useFonts({ Sora_700Bold, Sora_800ExtraBold, PlusJakartaSans_400Regular, PlusJakartaSans_700Bold, SpaceGrotesk_600SemiBold, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, Newsreader_400Regular, Newsreader_500Medium });
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

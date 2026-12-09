@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Hexagon } from "./Hexagon";
+import { Emblem } from "./Emblem";
 import { colors, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 
 export type RankTrend = "up" | "down" | "steady";
@@ -39,7 +39,7 @@ export function RankRow({ rank, name, meta, score, trend, accent, pastel, isMine
       accessibilityLabel={`Rank ${rank}, ${name}${isMine ? ", your club" : ""}. Score ${score}, ${t.label}. ${meta}`}
     >
       <Text style={[styles.rank, rank === 1 ? styles.rankGold : null]}>{rank}</Text>
-      <Hexagon size={30} color={pastel} coreColor={accent} />
+      <Emblem size={30} color={pastel} coreColor={accent} />
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text style={styles.name} numberOfLines={1}>

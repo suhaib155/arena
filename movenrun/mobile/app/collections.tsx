@@ -59,26 +59,20 @@ export default function CollectionsScreen() {
     : view.inProgress;
 
   return (
-    <Screen>
+    <Screen tone="lavender">
       <ScreenHeader title="Collections" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FadeSlideIn>
           <View style={styles.hero}>
-            <DisplayHeading eyebrow="Collections" title="Small moves. Lasting marks."
+            <DisplayHeading eyebrow="Badges" title="Small moves." accent="Lasting marks." accentTone="violet"
               trailing={<GameBadge icon="ribbon-outline" tone="gold" size={68} locked={!view.hasProgress} />} />
-            <View style={styles.chipRow}>
-              <View style={[styles.chip, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.chipText, { color: palette.baseBlue }]}>Progress badges</Text>
-              </View>
-            </View>
           </View>
         </FadeSlideIn>
 
         <FadeSlideIn delay={STAGGER_MS}>
           <GroundPanel kicker="Badge album" title={`${view.unlocked} / ${view.total} unlocked`}
-            detail={view.statement} icon="albums-outline" tone={view.completionPct === 100 ? "green" : "gold"} />
+            detail={view.statement} icon="albums-outline" tone={view.completionPct === 100 ? "green" : "violet"} />
         </FadeSlideIn>
 
         {!view.hasProgress ? (
@@ -321,7 +315,7 @@ const styles = StyleSheet.create({
   },
   nearestIcon: { ...iconTile(42) },
   nearestBody: { flex: 1, gap: 3 },
-  nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.baseBlue },
+  nearestKicker: { ...type.kicker, fontSize: 10.5, color: ink.blue },
   nearestTitle: { ...type.heading, fontSize: 15.5 },
   nearestDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   nearestBarTrack: {

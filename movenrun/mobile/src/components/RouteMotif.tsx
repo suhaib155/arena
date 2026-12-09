@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Hexagon } from "./Hexagon";
+import { Emblem } from "./Emblem";
 import { palette, spacing, tints } from "@/theme";
 
 /**
@@ -18,7 +18,7 @@ import { palette, spacing, tints } from "@/theme";
 export function RouteMotif({ size = 44 }: { size?: number }) {
   return (
     <View style={styles.root} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Hexagon size={size} color={tints.neutral} />
+      <Emblem size={size} color={tints.neutral} />
       <View style={styles.steps}>
         {[0.4, 0.7, 1].map((step) => (
           <View key={step} style={[styles.step, { height: 6 + step * 10, opacity: 0.35 + step * 0.4 }]} />

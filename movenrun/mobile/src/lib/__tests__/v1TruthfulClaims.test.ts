@@ -16,16 +16,16 @@ import { buildQuestline } from "../onboardingQuestline";
 const ROOT = join(__dirname, "..", "..", "..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
-test("share card no longer claims ownership", () => {
-  const src = read("src/components/ShareCard.tsx");
+test("share card no longer claims ownership and is marked as a preview", () => {
+  const src = read("src/components/TerritoryShareCard.tsx");
   assert.ok(!/Move → Capture → Own/.test(src));
-  assert.match(src, /Move → Explore → Progress/);
+  assert.match(src, />Preview</);
 });
 
 test("season objectives hero no longer claims ownership", () => {
   const src = read("app/season-objectives.tsx");
   assert.ok(!/Own your season/.test(src));
-  assert.match(src, /Shape your season\./);
+  assert.match(src, /Shape your\{"\\n"\}<Text[^>]*>season\.<\/Text>/);
 });
 
 test("contract reference rows claim no token, oracle verification, or owned-zone battles", () => {

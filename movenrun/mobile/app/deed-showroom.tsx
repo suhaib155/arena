@@ -7,12 +7,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { ProgressHero } from "@/components/ProgressHero";
 import { StatusPill } from "@/components/StatusPill";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, ink } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -188,7 +188,7 @@ export default function DeedShowroomScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FadeSlideIn>
           <View style={styles.hero}>
-            <DisplayHeading eyebrow="Deeds" title="Ground worth remembering."
+            <DisplayHeading eyebrow="Deeds" title="Ground worth" accent="remembering." accentTone="violet"
               trailing={<GameBadge icon="ribbon-outline" tone="violet" size={68} locked={!view.hasZones} />} />
             <View style={styles.pillRow}>
               <StatusPill icon="lock-closed-outline" label="Preview" tone="primary" />
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
 
   hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: palette.deedViolet },
+  heroKicker: { ...type.kicker, color: ink.violet },
   heroTitle: { ...type.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
   pillRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
 

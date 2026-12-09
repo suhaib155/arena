@@ -63,33 +63,43 @@ export interface IntroStepContent {
   body: string;
   /** Primary CTA for this step. The last step's CTA enters the first mission. */
   ctaLabel: string;
+  /** Second heading line, drawn in the step colour. */
+  accent: string;
   /** Ionicon name — resolved by the screen, kept as a plain string here. */
   icon: string;
+  /** Which illustration the screen draws for this step. */
+  visual: "loop" | "map" | "rings";
 }
 
 /**
- * The three concepts a new user must leave with: movement, capture/defend, and
- * an honest account of what progress is (local beta, no wallet, no raw routes
- * kept). Wording avoids move-to-earn, ownership, minting, and market language.
+ * The three ideas a new user leaves with: close a loop, it colours the map,
+ * keep the streak. Short on purpose; the consent step at sign-up carries the
+ * detail. Wording avoids move-to-earn, ownership, minting and market language.
  */
 export const INTRO_STEPS: readonly IntroStepContent[] = Object.freeze([
   {
-    title: "Move with purpose",
-    body: "Start a foreground movement session. MovenRun measures distance, pace, and activity while the session is open.",
-    ctaLabel: "See how territory works",
+    title: "Walk or run.",
+    accent: "Close the loop.",
+    body: "Start a movement session and finish where you began.",
+    ctaLabel: "Next",
     icon: "walk-outline",
+    visual: "loop",
   },
   {
-    title: "Explore new ground",
-    body: "Your moves show up as a local preview of the places you have been.",
-    ctaLabel: "See your progress",
-    icon: "shield-half-outline",
+    title: "Colour in",
+    accent: "your city.",
+    body: "Every loop fills in on your local preview map.",
+    ctaLabel: "Next",
+    icon: "map-outline",
+    visual: "map",
   },
   {
-    title: "Build your local legacy",
-    body: "Grow XP, streaks, and territory in the local beta. Raw routes are not stored in your progress history. No wallet or minting is required.",
+    title: "Keep your",
+    accent: "streak alive.",
+    body: "Earn XP, build streaks and unlock badges in the local beta.",
     ctaLabel: "Start my first move",
-    icon: "flag-outline",
+    icon: "flame-outline",
+    visual: "rings",
   },
 ]);
 
@@ -139,5 +149,5 @@ export function exitCompletesIntro(exit: IntroExit): boolean {
 /** Screen-reader announcement when the step changes. */
 export function introStepAnnouncement(step: IntroStep): string {
   const content = INTRO_STEPS[step];
-  return `Step ${step + 1} of ${INTRO_STEP_COUNT}. ${content.title}. ${content.body}`;
+  return `Step ${step + 1} of ${INTRO_STEP_COUNT}. ${content.title} ${content.accent} ${content.body}`;
 }

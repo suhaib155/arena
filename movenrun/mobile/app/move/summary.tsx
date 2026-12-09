@@ -8,7 +8,7 @@ import { DisplayHeading } from "@/components/DisplayHeading";
 import { mapBasemapAvailable } from "@/components/map/MovenMap";
 import { RouteMapPanel } from "@/components/RouteMapPanel";
 import { CountUpText } from "@/components/CountUpText";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { MovementMetric } from "@/components/MovementMetric";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
@@ -30,6 +30,8 @@ import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { touchedCells } from "@/lib/mapCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
+import { finishedLoop } from "@/lib/loopShape";
+import { LoopReplayCard } from "@/components/LoopReplayCard";
 import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { scoreRoute, type TrustTone } from "@/lib/routeTrust";
@@ -115,6 +117,9 @@ export default function MoveSummaryScreen() {
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
+  /* The closed loop's shape and area, for the replay card. Preview, in memory
+     only, from the same shared engine as `seal`. Null when nothing closed. */
+  const loop = useMemo(() => session && session.mode === "gps" ? finishedLoop(session) : null, [session]);
   /* The same cells, as map overlay input. `touched` and never `held`: the map
      shows where the route went, which is evidence of movement. Whether any of
      it becomes ground is the server's answer from verified evidence, and the
@@ -426,7 +431,7 @@ export default function MoveSummaryScreen() {
   };
 
   return (
-    <Screen>
+    <Screen tone="mint">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The result, stated once.
             This block and the callout below it used to say the same thing twice:
@@ -453,6 +458,15 @@ export default function MoveSummaryScreen() {
               or strengthen territory and will be saved locally without a server route check.
             </Text>
           </View>
+        ) : null}
+
+        {/* The replay: the loop draws itself, fills, and its area counts up.
+            Only for a route that closed; an open route gets no card, because
+            an open route is an ordinary route, not a missed one. */}
+        {loop ? (
+          <FadeSlideIn>
+            <LoopReplayCard loop={loop} distanceKm={km} />
+          </FadeSlideIn>
         ) : null}
 
         {/* What the session measured. Ahead of the map now: for a session with
@@ -535,7 +549,7 @@ export default function MoveSummaryScreen() {
                 const owned = ownedZones.some((z) => z.id === t.id);
                 const isCandidate = captureEligible && candidate?.id === t.id;
                 return (
-                  <Hexagon
+                  <Emblem
                     key={t.id}
                     size={i === 0 ? 36 : 30}
                     color={owned ? tints.green : isCandidate ? tints.greenSoft : tints.neutral}
@@ -831,7 +845,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: palette.baseBlue },
+  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: ink.blue },
   trustScoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   trustScoreWrap: { flexDirection: "row", alignItems: "baseline" },
   trustScore: { ...type.title, fontSize: 34, fontVariant: ["tabular-nums"] },

@@ -15,6 +15,7 @@ import { gpsPresence, presenceLabel, type GpsPresence } from "@/lib/mapPresence"
 import { createSessionClock, type SessionClock } from "@/lib/sessionClock";
 import { createFixHealth, type FixHealth } from "@/lib/fixHealth";
 import { Button } from "@/components/Button";
+import { PopOnChange } from "@/components/PopOnChange";
 import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import {
   formatDistance,
@@ -819,9 +820,10 @@ export default function MoveSessionScreen() {
       {!compact ? <View style={styles.zoneCard}>
         <View style={styles.zoneHead}>
           <Text style={styles.zoneTitle}>Loop preview</Text>
+          <PopOnChange trigger={`${preview.sealedLoops}:${preview.nearStart}`}>
           <View style={[styles.sealChip, { backgroundColor: colors.surface }]}>
             <Ionicons
-              name={sealed ? "checkmark-circle" : "git-branch-outline"}
+              name={sealed ? "checkmark-circle" : preview.nearStart ? "locate-outline" : "git-branch-outline"}
               size={13}
               color={sealCore}
             />
@@ -829,6 +831,7 @@ export default function MoveSessionScreen() {
               {sealPreviewLabel(preview)}
             </Text>
           </View>
+          </PopOnChange>
         </View>
         <Text style={styles.zoneNote}>
           {sealed
@@ -924,7 +927,7 @@ const styles = StyleSheet.create({
   map: { flex: 1, minHeight: 0, marginTop: spacing.sm },
   middle: { flexGrow: 0, flexShrink: 0, paddingBottom: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   compactMetrics: { marginTop: spacing.xs, gap: spacing.xs },
-  metrics: { marginTop: spacing.lg, gap: spacing.md },
+  metrics: { marginTop: spacing.lg, gap: spacing.md, paddingVertical: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, ...shadows.card },
   metricRow: { flexDirection: "row", alignItems: "center" },
   metricDivider: {
     width: 1,
@@ -934,7 +937,7 @@ const styles = StyleSheet.create({
   },
   zoneCard: {
     backgroundColor: colors.text,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.sm,
     marginTop: spacing.lg,

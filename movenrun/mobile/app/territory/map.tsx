@@ -11,6 +11,7 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
+import { HowLoopsCard } from "@/components/HowLoopsCard";
 import { colors, ink, palette, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { HEALTH_LABEL } from "@/lib/territory";
@@ -32,7 +33,7 @@ export default function TerritoryMapScreen() {
   return <Screen>
     <ScreenHeader title="Territory" trailing={<Button label="Help" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <DisplayHeading eyebrow="YOUR GROUND" title="Make your mark." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
+      <DisplayHeading eyebrow="Your ground" title="Make your" accent="mark." accentTone="green" trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
       <AreaMap cells={cells} style={styles.map} onPressCell={cell => {
         tapFeedback(); setExpanded(false); setSelectedId(cell.id === selectedId ? null : cell.id);
       }} />
@@ -57,6 +58,7 @@ export default function TerritoryMapScreen() {
         <MeterRow items={[{ value: overview.total, label: "Preview zones", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a zone to explore." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk-outline" onPress={() => router.push("/move")} />
+        <HowLoopsCard />
       </View>}
     </ScrollView>
     {hydrated ? <FirstTimeGuide topic="territory" /> : null}

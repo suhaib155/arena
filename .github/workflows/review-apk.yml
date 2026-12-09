@@ -9,11 +9,12 @@ name: review-apk
 # only) and no Google Maps key (the map shows its "unavailable" card). It
 # exists so the owner can see the UI changes on a phone.
 #
-# Runs only on pushes to the one branch below that touch the mobile app.
+# Runs only on pushes to the branches below that touch the mobile app.
 on:
   push:
     branches:
       - "mobile/checklist-fixes-26nov"
+      - "claude/project-thread-3amlgm"
     paths:
       - "movenrun/mobile/**"
       - "movenrun/shared/**"

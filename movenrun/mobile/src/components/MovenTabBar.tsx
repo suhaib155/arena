@@ -3,15 +3,15 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { avatar, colors, glow, radius, shadows, spacing, type } from "@/theme";
+import { avatar, colors, radius, shadows, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 import { tapFeedback } from "@/lib/haptics";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 /**
- * Five-destination floating bottom navigation: Home · Territory · Move · Clubs
- * · Profile, with Move as the elevated primary center action.
+ * Five-destination floating bottom navigation: Play · Map · Move · Crew
+ * · Me, with Move as the elevated primary center action.
  *
  * Home / Clubs / Profile are real tab screens (their routes and deep links are
  * unchanged). Territory and Move are push destinations to the existing
@@ -21,7 +21,7 @@ import { isFeatureInRelease } from "@/lib/releaseScope";
  *
  * Clubs is a deferred feature in the Play v1 release scope (see
  * `lib/releaseScope.ts`), so its slot is only rendered when that feature ships;
- * until then the bar is Home · Territory · Move · Profile.
+ * until then the bar is Play · Map · Move · Me.
  */
 
 /** Tab-screen route names, in navigator order. */
@@ -58,13 +58,13 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
     >
       <View style={styles.bar}>
         <TabButton
-          label="Home"
+          label="Play"
           icon={activeName === "index" ? "home" : "home-outline"}
           active={activeName === "index"}
           onPress={() => goTab("index")}
         />
         <TabButton
-          label="Territory"
+          label="Map"
           isTab={false}
           icon="map-outline"
           active={false}
@@ -75,14 +75,14 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
 
         {isFeatureInRelease("clubs") ? (
           <TabButton
-            label="Clubs"
+            label="Crew"
             icon={activeName === "clubs" ? "people" : "people-outline"}
             active={activeName === "clubs"}
             onPress={() => goTab("clubs")}
           />
         ) : null}
         <TabButton
-          label="Profile"
+          label="Me"
           icon={activeName === "profile" ? "person" : "person-outline"}
           active={activeName === "profile"}
           onPress={() => goTab("profile")}
@@ -105,12 +105,12 @@ function TabButton({
   onPress: () => void;
   isTab?: boolean;
 }) {
-  const color = active ? colors.primary : colors.textDim;
+  const color = active ? colors.text : colors.textFaint;
   return (
     <ScalePress
       to={0.9}
       onPress={onPress}
-      style={styles.tab}
+      style={[styles.tab, active && styles.tabActive]}
       accessibilityRole={isTab ? "tab" : "button"}
       selected={isTab ? active : undefined}
       accessibilityLabel={label}
@@ -131,7 +131,7 @@ function MoveButton({ onPress }: { onPress: () => void }) {
         accessibilityRole="button"
         accessibilityLabel="Move — start a movement session"
       >
-        <Ionicons name="play" size={26} color={colors.surface} />
+        <Ionicons name="navigate" size={24} color={colors.surface} />
       </ScalePress>
       <Text style={styles.moveLabel}>Move</Text>
     </View>
@@ -151,10 +151,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 64,
+    minHeight: 66,
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     ...shadows.float,
   },
   tab: {
@@ -164,14 +167,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 3,
     paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
   },
+  tabActive: {},
   tabLabel: { ...type.caption, fontSize: 10.5, textAlign: "center", flexShrink: 1 },
   moveSlot: { flex: 1, minWidth: 56, alignItems: "center", justifyContent: "center" },
-  moveButton: { ...avatar(56), marginTop: -22, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg, ...glow(colors.primary) },
+  moveButton: { ...avatar(52), marginTop: -20, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg },
   moveLabel: {
     ...type.caption,
     fontSize: 10.5,
-    fontWeight: "700",
+    fontWeight: "600",
     color: colors.primary,
     marginTop: 2,
   },

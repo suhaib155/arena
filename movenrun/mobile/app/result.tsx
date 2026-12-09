@@ -7,8 +7,8 @@ import { Button } from "@/components/Button";
 import { GameBadge } from "@/components/GameBadge";
 import { CountUpText } from "@/components/CountUpText";
 import { RoutePath } from "@/components/RoutePath";
-import { ShareCard } from "@/components/ShareCard";
-import { Hexagon } from "@/components/Hexagon";
+import { TerritoryShareCard } from "@/components/TerritoryShareCard";
+import { Emblem } from "@/components/Emblem";
 import { avatar, colors, glow, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import { resolveQuestResult } from "@/lib/questResult";
 import { formatDuration } from "@/lib/geo";
@@ -150,7 +150,7 @@ export default function ResultScreen() {
   };
 
   return (
-    <Screen edgeTop>
+    <Screen edgeTop tone="mint">
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -224,7 +224,7 @@ export default function ResultScreen() {
         ) : null}
 
         <Text style={styles.shareHint}>Share your win</Text>
-        <ShareCard
+        <TerritoryShareCard
           questTitle={quest.title}
           xpGained={outcome.xpGained}
           level={level.level}

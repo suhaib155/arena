@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { Emblem } from "@/components/Emblem";
 import { healthVisual } from "@/components/ZoneCard";
 import { colors, glow, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
@@ -135,7 +135,7 @@ export default function ZoneDetailScreen() {
                 },
               ]}
             />
-            <Hexagon size={88} color={visual.fill} coreColor={visual.core} />
+            <Emblem size={88} color={visual.fill} coreColor={visual.core} />
             {EDGE_ANGLES.map((deg, i) => (
               <Animated.View
                 key={deg}
@@ -310,11 +310,6 @@ export default function ZoneDetailScreen() {
           <Ionicons name="chevron-forward" size={14} color={colors.textFaint} />
         </Pressable> : null}
 
-        <Text style={styles.safetyNote}>
-          This is a local preview zone. It does not represent live ownership or
-          on-chain status.
-        </Text>
-
         <Text style={styles.betaNote}>
           Local territory preview · on-device simulation. Fortify preview uses
           in-app Locked MOVE progress only — nothing is spent.
@@ -447,7 +442,6 @@ const styles = StyleSheet.create({
     borderRadius: (SHIELD_SIZE + 18) / 2,
     borderWidth: 2.5,
     borderColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
   },
   shieldLine: {
     position: "absolute",
@@ -455,7 +449,6 @@ const styles = StyleSheet.create({
     height: 3.5,
     borderRadius: 2,
     backgroundColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
   },
   name: { ...type.display, fontSize: 26 },
   chipsRow: { flexDirection: "row", gap: spacing.sm },
