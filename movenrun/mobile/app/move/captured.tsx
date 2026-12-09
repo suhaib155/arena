@@ -283,7 +283,6 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     backgroundColor: palette.voltMint,
-    ...glow(palette.voltMint),
   },
   particle: {
     position: "absolute",

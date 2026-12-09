@@ -442,7 +442,6 @@ const styles = StyleSheet.create({
     borderRadius: (SHIELD_SIZE + 18) / 2,
     borderWidth: 2.5,
     borderColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
   },
   shieldLine: {
     position: "absolute",
@@ -450,7 +449,6 @@ const styles = StyleSheet.create({
     height: 3.5,
     borderRadius: 2,
     backgroundColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
   },
   name: { ...type.display, fontSize: 26 },
   chipsRow: { flexDirection: "row", gap: spacing.sm },

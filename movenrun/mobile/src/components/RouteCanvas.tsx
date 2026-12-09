@@ -128,7 +128,6 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
-    ...glow(palette.pulseGreen),
   },
   runnerCore: {
     width: 5,
