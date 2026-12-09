@@ -111,11 +111,11 @@ export default function QuestlineScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
                 <Ionicons name="phone-portrait-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local only</Text>
+                <Text style={[styles.badgeText, { color: ink.blue }]}>Local only</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: softTint(palette.deedViolet) }]}>
                 <Ionicons name="sparkles-outline" size={13} color={palette.deedViolet} />
-                <Text style={[styles.badgeText, { color: palette.deedViolet }]}>Preview beta</Text>
+                <Text style={[styles.badgeText, { color: ink.violet }]}>Preview beta</Text>
               </View>
             </View>
           </View>

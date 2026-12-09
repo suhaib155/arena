@@ -845,7 +845,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: palette.baseBlue },
+  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: ink.blue },
   trustScoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   trustScoreWrap: { flexDirection: "row", alignItems: "baseline" },
   trustScore: { ...type.title, fontSize: 34, fontVariant: ["tabular-nums"] },

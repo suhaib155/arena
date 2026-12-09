@@ -150,11 +150,11 @@ export default function CityWarScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
                 <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
+                <Text style={[styles.badgeText, { color: ink.blue }]}>Local preview</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: softTint(palette.deedViolet) }]}>
                 <Ionicons name="color-wand-outline" size={13} color={palette.deedViolet} />
-                <Text style={[styles.badgeText, { color: palette.deedViolet }]}>Fictional</Text>
+                <Text style={[styles.badgeText, { color: ink.violet }]}>Fictional</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
                 <Ionicons name="person-remove-outline" size={13} color={colors.textDim} />
@@ -170,7 +170,7 @@ export default function CityWarScreen() {
             <View style={styles.scoreRow}>
               <View style={styles.side}>
                 <Text style={styles.sideLabel} numberOfLines={1}>{board.playerSideLabel}</Text>
-                <Text style={[styles.sideScore, { color: palette.baseBlue }]}>{board.playerScore}</Text>
+                <Text style={[styles.sideScore, { color: ink.blue }]}>{board.playerScore}</Text>
               </View>
               <View style={styles.scoreMid}>
                 <Text style={styles.vs}>vs</Text>
@@ -180,7 +180,7 @@ export default function CityWarScreen() {
               </View>
               <View style={styles.side}>
                 <Text style={styles.sideLabel} numberOfLines={1}>{board.rivalSideLabel}</Text>
-                <Text style={[styles.sideScore, { color: palette.heatCoral }]}>{board.rivalPressureScore}</Text>
+                <Text style={[styles.sideScore, { color: ink.coral }]}>{board.rivalPressureScore}</Text>
               </View>
             </View>
             <View style={styles.balanceTrack}>
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   },
   priorityIcon: { ...iconTile(38), backgroundColor: softTint(palette.deedViolet) },
   priorityBody: { flex: 1, gap: 1 },
-  priorityKicker: { ...type.kicker, color: palette.deedViolet, fontSize: 10.5 },
+  priorityKicker: { ...type.kicker, color: ink.violet, fontSize: 10.5 },
   priorityText: { ...type.caption, fontSize: 12.5, color: colors.text },
   priorityCta: {
     backgroundColor: colors.primaryDim,

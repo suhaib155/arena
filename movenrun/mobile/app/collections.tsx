@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   },
   nearestIcon: { ...iconTile(42) },
   nearestBody: { flex: 1, gap: 3 },
-  nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.baseBlue },
+  nearestKicker: { ...type.kicker, fontSize: 10.5, color: ink.blue },
   nearestTitle: { ...type.heading, fontSize: 15.5 },
   nearestDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   nearestBarTrack: {

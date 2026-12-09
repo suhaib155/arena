@@ -12,7 +12,7 @@ import { ProgressHero } from "@/components/ProgressHero";
 import { StatusPill } from "@/components/StatusPill";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, ink } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
 
   hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: palette.deedViolet },
+  heroKicker: { ...type.kicker, color: ink.violet },
   heroTitle: { ...type.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
   pillRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
 

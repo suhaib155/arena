@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   warDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.baseBlue },
-  warChipText: { fontSize: 11.5, fontWeight: "700", color: palette.baseBlue },
+  warChipText: { fontSize: 11.5, fontWeight: "700", color: ink.blue },
   warCountdown: { ...type.mono, fontSize: 12, color: colors.textDim },
 
   heroIdentity: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.xs },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   missionIcon: { ...iconTile(42), backgroundColor: softTint(palette.baseBlue) },
   missionBody: { flex: 1, gap: 3 },
-  missionKicker: { ...type.kicker, fontSize: 10.5, color: palette.baseBlue },
+  missionKicker: { ...type.kicker, fontSize: 10.5, color: ink.blue },
   missionTitle: { ...type.heading, fontSize: 16 },
   missionDetail: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
 

@@ -87,7 +87,7 @@ export default function RouteReviewHistoryScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
                 <Ionicons name="footsteps-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>{count} routes</Text>
+                <Text style={[styles.badgeText, { color: ink.blue }]}>{count} routes</Text>
               </View>
             </View>
           </View>
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  outcomeText: { fontSize: 10.5, fontWeight: "800", color: palette.baseBlue },
+  outcomeText: { fontSize: 10.5, fontWeight: "800", color: ink.blue },
   rowMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 2 },
   riskChip: {
