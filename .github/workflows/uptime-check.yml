@@ -1,0 +1,67 @@
+name: Uptime check
+
+# Hourly only. No keep-awake pinging: the host sleeps when idle and this check
+# tolerates the cold start instead of preventing it.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: false
+
+env:
+  READY_URL: https://movenrun-staging-api.onrender.com/ready
+  ISSUE_TITLE: API uptime check failing
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Probe /ready (3 tries, 90 s each)
+        id: probe
+        run: |
+          status="000"
+          for attempt in 1 2 3; do
+            status="$(curl --silent --output /dev/null --max-time 90 --write-out '%{http_code}' "$READY_URL" || true)"
+            echo "attempt ${attempt}: HTTP ${status}"
+            if [ "$status" = "200" ]; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          if [ "$status" = "200" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open or update the failure issue
+        if: steps.probe.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          STATUS: ${{ steps.probe.outputs.status }}
+        run: |
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          body="Time: ${now}"$'\n'"HTTP status: ${STATUS} (000 means no response)"
+          number="$(gh issue list --state open --search "\"${ISSUE_TITLE}\" in:title" --json number,title --jq "[.[] | select(.title == \"${ISSUE_TITLE}\")][0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$body"
+          fi
+          echo "Uptime check failed with HTTP ${STATUS}"
+          exit 1
+
+      - name: Close the failure issue if open
+        if: steps.probe.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for number in $(gh issue list --state open --search "\"${ISSUE_TITLE}\" in:title" --json number,title --jq ".[] | select(.title == \"${ISSUE_TITLE}\") | .number"); do
+            gh issue close "$number" --comment "Recovered: /ready answered HTTP 200 at ${now}."
+          done
