@@ -11,6 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors, palette, radius, spacing, type } from "@/theme";
 import { Hexagon } from "@/components/Hexagon";
 import { Button } from "@/components/Button";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAppBootstrap } from "@/hooks/useAppBootstrap";
 import { authErrorMessage } from "@/lib/emailAuth";
@@ -253,7 +254,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      {fontsReady || fontError ? <RootNavigator /> : <SplashView />}
+      <ErrorBoundary>{fontsReady || fontError ? <RootNavigator /> : <SplashView />}</ErrorBoundary>
     </SafeAreaProvider>
   );
 }
