@@ -1,4 +1,4 @@
-import express, { type ErrorRequestHandler } from "express";
+import express from "express";
 import {
   users, authIdentities, authSessions, emailOtpChallenges, securityAuditEvents, wallets, walletLinkChallenges,
   accountCapacity, walletSignInChallenges, pendingAuthUserDeletions, walletSignInHandoffs, authUserCreations, googleSignInExchanges,
@@ -18,6 +18,7 @@ import { DEFAULT_WALLET_CHAIN_ID, SupabaseSignInService } from "../identity/serv
 import { createCorsMiddleware, createSecurityHeadersMiddleware } from "../middleware/security.js";
 import { createGlobalRateLimiter, createWriteRateLimiter } from "../middleware/rateLimit.js";
 import type { ApiConfig } from "./config.js";
+import { createErrorHandler } from "./errorHandler.js";
 import { createMaintenance } from "./maintenance.js";
 import { trustProxySetting } from "./trustedProxies.js";
 
@@ -101,11 +102,7 @@ export function createApiApp(config: ApiConfig) {
   }));
   app.use("/movement", createProductionMovementRouter(config));
   app.use((_req, res) => { res.status(404).json({ error: "not_found" }); });
-  const errors: ErrorRequestHandler = (error, _req, res, _next) => {
-    const status = error?.type === "entity.too.large" ? 413 : error?.type === "entity.parse.failed" ? 400 : 500;
-    res.status(status).json({ error: status === 413 ? "payload_too_large" : status === 400 ? "invalid_request" : "internal_error" });
-  };
-  // Never log request bodies, tokens, provider responses or raw GPS.
-  app.use(errors);
+  // Logs one line per unhandled error; never request bodies, tokens, provider responses or raw GPS (errorHandler.ts).
+  app.use(createErrorHandler());
   return app;
 }
