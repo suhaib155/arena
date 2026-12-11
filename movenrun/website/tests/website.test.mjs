@@ -3,7 +3,7 @@
 //   node --test movenrun/website/tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -305,4 +305,47 @@ test("vercel config keeps the strict CSP and the API origin the deletion page ca
 test("the test folder is not published with the site", () => {
   const ignore = read(".vercelignore").split("\n").map((l) => l.trim());
   assert.ok(ignore.includes("tests/"));
+});
+
+// ---- terms page and shared footer ---------------------------------------------
+
+test("terms page exists, has no inline script or style, and links to the privacy policy", () => {
+  assert.ok(existsSync(join(site, "terms", "index.html")));
+  const html = read("terms/index.html");
+  assert.doesNotMatch(html, /<script>(?!<\/script>)/, "no inline script");
+  assert.doesNotMatch(html, /<style[\s>]/i, "no inline style block");
+  assert.doesNotMatch(html, /\sstyle="/i, "no inline style attribute");
+  assert.doesNotMatch(html, /\son[a-z]+="/i, "no inline event handlers");
+  assert.ok(html.includes('href="/privacy/"'), "terms: no link to /privacy/");
+  assert.ok(html.includes('href="/account-deletion/"'), "terms: no link to /account-deletion/");
+  assert.ok(html.includes('href="/legal/legal.css"'));
+});
+
+test("terms page makes no unsupported claims and carries no dates", () => {
+  const text = visibleText(read("terms/index.html"));
+  for (const [re, why] of FORBIDDEN) assert.doesNotMatch(text, re, `terms: ${why}`);
+  assert.doesNotMatch(text, /last updated|effective (date|from)|\b20\d\d\b/i);
+});
+
+test("sitemap lists the terms page", () => {
+  assert.ok(read("sitemap.xml").includes("https://movenrun.xyz/terms/"));
+});
+
+function htmlFiles(dir) {
+  return readdirSync(join(site, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = dir ? `${dir}/${e.name}` : e.name;
+    if (e.isDirectory()) return e.name === "tests" || e.name === "node_modules" ? [] : htmlFiles(rel);
+    return e.name.endsWith(".html") ? [rel] : [];
+  });
+}
+
+test("every page's footer links to /terms/", () => {
+  const pages = htmlFiles("");
+  assert.ok(pages.length >= 15);
+  for (const page of pages) {
+    const html = read(page);
+    const footers = html.match(/<footer[\s\S]*?<\/footer>/g) ?? [];
+    if (!footers.length) continue;
+    assert.ok(footers.some((f) => f.includes('href="/terms/"')), `${page}: footer has no /terms/ link`);
+  }
 });
