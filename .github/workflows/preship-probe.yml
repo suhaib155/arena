@@ -1,5 +1,5 @@
 name: preship-probe
-# re-run 7 Dec
+# re-run 11 Dec
 on:
   push:
     branches: [ci/preship-probe-5dec]
