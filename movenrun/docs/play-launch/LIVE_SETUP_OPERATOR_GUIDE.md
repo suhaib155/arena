@@ -33,6 +33,8 @@ recorded hashes equal the pinned list, E-32).
 | 0007_supabase_auth_admission | `f2ff43315efb` | `account_capacity` (1,000), wallet challenges, pending deletions, the hook function, grant to `supabase_auth_admin` | No |
 | 0008_wallet_sign_in_handoff | `4df1233eb9fe` | `wallet_sign_in_handoffs` | No |
 | 0009_new_account_quota | `02c0b1648cab` | `max_new_per_hour` (50), `auth_user_creations`, index on `users.created_at`, the hook with the quota | No |
+| 0010_google_sign_in_exchanges | `b70dff79bb4b` | `google_sign_in_exchanges` (one MovenRun session per Google sign-in) | No |
+| 0011_movement_anti_cheat | `b08726456b5d` | Two nullable columns on `movement_verifications` (`risk_flags`, `route_fingerprint`) and an index on the fingerprint | No |
 
 None of them drops, deletes, truncates or touches the `auth` schema. Full
 hashes: `backend/drizzle/CHECKSUMS.sha256`.
