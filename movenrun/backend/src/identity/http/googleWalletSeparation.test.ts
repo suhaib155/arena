@@ -75,7 +75,7 @@ async function withApp(fn: (h: {
       async erase(userId) {
         const identities = await stores.identities.listActiveByUser(userId);
         for (const i of identities) await stores.identities.revoke(i.id, new Date());
-        return { users: 1, identities: identities.length, sessions: 0, otpChallenges: 0, wallets: 0, walletChallenges: 0, auditEvents: 0, movementSessions: 0, providerSubjects: identities.map((i) => i.providerSubject) };
+        return { users: 1, identities: identities.length, sessions: 0, otpChallenges: 0, wallets: 0, walletChallenges: 0, auditEvents: 0, movementSessions: 0, legalConsents: 0, providerSubjects: identities.map((i) => i.providerSubject) };
       },
     },
   }));

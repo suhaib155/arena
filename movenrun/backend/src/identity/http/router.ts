@@ -35,6 +35,13 @@ import {
 } from "./validation.js";
 import { sanitizeDeviceLabel } from "../domain/deviceLabel.js";
 import { ACCOUNT_DELETION_CONFIRMATION, type AccountDeletionStore } from "../accountDeletion.js";
+import {
+  acceptConsentSchema,
+  CURRENT_LEGAL_VERSION,
+  motionConsentSchema,
+  toPublicConsent,
+  type LegalConsentStore,
+} from "../legal/legalConsent.js";
 import { PKCE_CHALLENGE_RE, SUPABASE_PROVIDER, type SupabaseSignInService, type VerifiedSignIn } from "../services/supabaseSignIn.service.js";
 import type { SignupOrLoginResult } from "../services/authOrchestrator.service.js";
 import {
@@ -77,6 +84,8 @@ export interface IdentityRouterOptions {
   supabaseSignIn?: SupabaseSignInService | null;
   /** Email one-time codes. Off unless a delivery provider is configured; off in Play v1. */
   emailOtpEnabled?: boolean;
+  /** Terms and privacy acceptance records. Absent → the consent routes fail closed. */
+  legalConsents?: LegalConsentStore | null;
 }
 
 /** The session payload every successful sign-in returns. */
@@ -361,6 +370,47 @@ export function createIdentityRouter(services: IdentityServices, options: Identi
     authed(async (_req, res, session) => {
       const count = await services.sessions.revokeAll(session.userId, "revoke_all");
       res.json({ revoked: count });
+    })
+  );
+
+  // ---- authenticated: terms and privacy consent ---------------------------
+  // The app asks once after sign-in, and again whenever the documents change.
+  // The account comes from the session, never the body. Only the current
+  // version can be accepted: an older app is told to update (409 conflict)
+  // rather than recording acceptance of text the player was not shown.
+  const consentStore = (): LegalConsentStore => {
+    if (!options.legalConsents) throw new IdentityError("provider_not_configured", "consent records are not available");
+    return options.legalConsents;
+  };
+
+  router.get(
+    "/legal/consent",
+    authed(async (_req, res, session) => {
+      const record = await consentStore().find(session.userId, CURRENT_LEGAL_VERSION);
+      res.json(toPublicConsent(record));
+    })
+  );
+
+  router.post(
+    "/legal/consent",
+    authed(async (req, res, session) => {
+      const body = parseBody(acceptConsentSchema, req.body);
+      if (body.version !== CURRENT_LEGAL_VERSION) throw new IdentityError("conflict", "a newer version of the terms is available");
+      const record = await consentStore().accept(session.userId, { documentVersion: CURRENT_LEGAL_VERSION, motionSensors: body.motionSensors });
+      res.json(toPublicConsent(record));
+    })
+  );
+
+  // Switching motion sensors off must be as easy as switching them on
+  // (DPDP s.6(4)). The terms acceptance itself is withdrawn by deleting the
+  // account, which erases these rows.
+  router.post(
+    "/legal/consent/motion",
+    authed(async (req, res, session) => {
+      const body = parseBody(motionConsentSchema, req.body);
+      const record = await consentStore().setMotion(session.userId, CURRENT_LEGAL_VERSION, body.motionSensors);
+      if (!record) throw new IdentityError("conflict", "accept the current terms first");
+      res.json(toPublicConsent(record));
     })
   );
 

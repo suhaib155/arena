@@ -330,3 +330,28 @@ export const pendingAuthUserDeletions = pgTable("pending_auth_user_deletions", {
   attempts: integer("attempts").notNull().default(0),
   lastAttemptAt: timestamp("last_attempt_at"),
 });
+
+/**
+ * Proof that a signed-in player accepted one version of the Terms of Use and
+ * the Privacy Policy (DPDP Act s.6(10): the fiduciary must be able to show
+ * consent was given), confirmed they are 18 or older, and chose whether the
+ * app may read motion sensors. One row per account per document version.
+ * Holds no IP address, device id or location. Erased with the account.
+ */
+export const legalConsents = pgTable(
+  "legal_consents",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    documentVersion: text("document_version").notNull(),
+    ageConfirmed: boolean("age_confirmed").notNull(),
+    motionSensors: boolean("motion_sensors").notNull().default(false),
+    acceptedAt: timestamp("accepted_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    userVersionUnique: uniqueIndex("legal_consents_user_version_uq").on(t.userId, t.documentVersion),
+  })
+);

@@ -258,7 +258,7 @@ test("account deletion erases only the signed-in account, after the exact confir
     accountDeletion: {
       async erase(userId) {
         erased.push(userId);
-        return { users: 1, identities: 1, sessions: 1, otpChallenges: 0, wallets: 0, walletChallenges: 0, auditEvents: 2, movementSessions: 3, providerSubjects: [] };
+        return { users: 1, identities: 1, sessions: 1, otpChallenges: 0, wallets: 0, walletChallenges: 0, auditEvents: 2, movementSessions: 3, legalConsents: 0, providerSubjects: [] };
       },
     },
   }));
