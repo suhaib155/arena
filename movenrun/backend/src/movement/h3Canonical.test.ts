@@ -208,9 +208,12 @@ test("a verification result has no field that could mean owned", () => {
      distinction is the whole point of the sealing PR: a seal says a loop
      closed, not that ground changed hands. It is asserted below to be
      ownership-free rather than merely absent. */
+  /* `riskFlags` and `routeFingerprint` are anti-cheat signals about how the
+     run was recorded; neither says anything about ground, and neither is ever
+     returned to the client. */
   assert.deepEqual(Object.keys(result).sort(), [
     "confidence", "distanceMeters", "durationSeconds", "rejectionReasons",
-    "sealEvaluation", "status", "traversedHexIds",
+    "riskFlags", "routeFingerprint", "sealEvaluation", "status", "traversedHexIds",
   ]);
   const seal = JSON.stringify(result.sealEvaluation ?? {}).toLowerCase();
   for (const forbidden of ["owner", "owned", "captur", "solid", "shade", "strength", "deed", "holder"]) {

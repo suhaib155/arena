@@ -437,6 +437,8 @@ test("a concurrent insert converges on one record, and still checks metadata", a
     },
     findByUserSession: inner.findByUserSession.bind(inner),
     countCreatedSince: inner.countCreatedSince.bind(inner),
+    findOverlappingVerified: inner.findOverlappingVerified.bind(inner),
+    findVerifiedByRouteFingerprint: inner.findVerifiedByRouteFingerprint.bind(inner),
   };
   let n = 0;
   const s = new MovementVerificationService({

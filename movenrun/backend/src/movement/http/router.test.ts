@@ -27,23 +27,29 @@ const OFFSETS = [
   [60, 60], [60, 40], [60, 20], [30, 30], [-30, 30], [-60, 30],
 ];
 
-function requestBody(sessionId = "session-http-provenance") {
+/** `later` moves the same shape to a different street and a later hour, for
+ *  tests that need a second, genuinely different session on one account: the
+ *  anti-cheat checks refuse an exact copy of a stored route, and a second run
+ *  overlapping the first in time. */
+function requestBody(sessionId = "session-http-provenance", later = 0) {
+  const t0 = T0 + later * 60 * 60_000;
+  const lat0 = 12.9716 + later * 0.01;
   return {
     sessionId,
-    startTime: T0,
-    endTime: T0 + 110_000,
+    startTime: t0,
+    endTime: t0 + 110_000,
     points: OFFSETS.map(([east, north], index) => ({
-      lat: 12.9716 + north / 111_320,
+      lat: lat0 + north / 111_320,
       lng: 77.5946 + east / (111_320 * Math.cos(12.9716 * Math.PI / 180)),
       accuracy: 8,
-      timestamp: T0 + index * 10_000,
+      timestamp: t0 + index * 10_000,
     })),
     session: {
       mode: DEFAULT_MOVEMENT_MODE,
       rulesVersion: SESSION_RULES_VERSION,
-      startedAt: T0 - 1_000,
-      finishedAt: T0 + 130_000,
-      pauses: [{ startedAt: T0 + 115_000, endedAt: T0 + 120_000 }],
+      startedAt: t0 - 1_000,
+      finishedAt: t0 + 130_000,
+      pauses: [{ startedAt: t0 + 115_000, endedAt: t0 + 120_000 }],
     },
   };
 }
@@ -101,10 +107,13 @@ async function submit(base: string, body: unknown, authorization = "Bearer user-
 }
 
 test("HTTP provenance: the same route seals through the router and direct service", async () => {
-  await withServer(async (base, { service, repository, measured }) => {
+  await withServer(async (base, { repository, measured }) => {
     const body = requestBody();
     const { sessionId, ...observation } = body;
-    const direct = await service.submit({ userId: "direct-user", clientSessionId: sessionId, observation });
+    /* The direct path runs on its own store: the same file stored once and then
+       uploaded again from a second account is exactly the replay the
+       anti-cheat checks refuse. */
+    const direct = await harness().service.submit({ userId: "direct-user", clientSessionId: sessionId, observation });
     assert.equal(direct.record.sealed, true, "the fixture must seal before comparing HTTP");
     assert.ok(direct.record.sealMethods?.includes("self_cross"));
 
@@ -115,7 +124,7 @@ test("HTTP provenance: the same route seals through the router and direct servic
     assert.deepEqual(http.body.sealMethods, direct.record.sealMethods);
     assert.equal(http.body.sealCount, direct.record.sealEventCount);
     assert.equal(http.body.distanceMeters, direct.record.distanceMeters);
-    assert.deepEqual(measured[1], observation, "the domain must receive the exact parsed metadata and observations");
+    assert.deepEqual(measured[0], observation, "the domain must receive the exact parsed metadata and observations");
 
     const stored = await repository.findByUserSession("user-a", sessionId);
     assert.ok(stored);
@@ -277,7 +286,7 @@ test("HTTP provenance: legacy absence remains unknown and cannot backfill a stor
       assert.equal(stored?.[key], null);
     }
 
-    const current = requestBody("session-current-legacy-retry");
+    const current = requestBody("session-current-legacy-retry", 1);
     const currentResult = await submit(base, current);
     const { session: _currentSession, ...oldRetry } = current;
     const oldResult = await submit(base, oldRetry);
