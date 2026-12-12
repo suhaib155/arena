@@ -10,6 +10,7 @@ table changes.
 | Data | Where | Leaves the device? | Retention |
 |---|---|---|---|
 | GPS points of the current session (lat, lng, accuracy, time) | Memory during the session | Only to the MovenRun API, once, when a signed-in player saves the session | Discarded when the summary flow ends |
+| Step count of the current session (one total from the phone's step counter, only when the player allowed motion access) | Memory during the session; kept with a pending verification | Only to the MovenRun API, with the session's GPS points. The server uses it to check the steps fit the distance and does not store the number | Discarded when the summary flow ends |
 | Pending verification (route of an unsent signed-in session) | AsyncStorage, account-scoped | Sent on retry | Max 7 days; deleted on send, expiry, discard, sign-out, account deletion |
 | Game progress: XP, streak, quests, zones, route reviews without coordinates | AsyncStorage | No | Until reset, account deletion in app, or uninstall |
 | Access and refresh tokens (MovenRun session) | Android keystore via expo-secure-store | Sent as bearer to the API | Until sign-out, deletion or expiry |
@@ -31,7 +32,7 @@ table changes.
 | `google_sign_in_exchanges` | None (Supabase session id and an expiry; no email, no account id) | Each Google sign-in becomes one MovenRun session only (#112, migration 0010, live on staging 2192de6) | Kept 30 days, then deleted by the API's clean-up |
 | `account_capacity` | None (the cap and the hourly new-account quota) | 1,000-account limit, at most 50 new accounts an hour | — |
 | `auth_user_creations` | None (a timestamp only, no user id) | Hourly new-account quota in the Supabase hook | Deleted after a day |
-| `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary, anti-cheat risk flags, a one-way hash of the route (to refuse the same route replayed) | Verified progress, dedupe | Until deletion |
+| `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary, anti-cheat risk flags (including whether the step count was too low for the distance; the step count itself is not stored), a one-way hash of the route (to refuse the same route replayed) | Verified progress, dedupe | Until deletion |
 | `legal_consents` | User id, terms version accepted, the player's own "18 or older" confirmation, the optional motion sensor choice, accept and change times | Proof of what the player agreed to and when (DPDP Act s.6(10)); motion sensors can be switched off at any time (migration 0012, not yet on any database) | Deleted with the account |
 | `security_audit_events` | User id, event type, redacted metadata | Security | Deleted with the account; one anonymous `account_deleted` row kept |
 | `wallets`, `wallet_link_challenges` | None created in v1 | Deferred | Deleted with the account |

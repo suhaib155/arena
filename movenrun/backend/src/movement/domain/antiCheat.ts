@@ -27,9 +27,12 @@
  * app's spoofing checks, doi:10.64448/myresearchgo.vol.2.issue.11.22) and
  * machine-like movement patterns (auto-walker detection,
  * doi:10.3390/s25041002). The auto-walker paper's own method reads the phone's
- * motion sensors; this app deliberately reads none (see the mobile
- * first-run guards), so the server-side stand-ins here look for the same
- * machine regularity in the GPS track instead.
+ * motion sensors. The app now sends one number from them, the step counter's
+ * total for the session, and the server compares it with the distance the GPS
+ * track covered: a fake location app on a phone lying on a desk draws a route
+ * with almost no steps behind it. Phones that send no count are not judged on
+ * it. The GPS stand-ins below still look for the same machine regularity in
+ * the track itself.
  *
  * Gaps are handled the way the rest of the movement domain handles them
  * (research report method 5, doi:10.2196/preprints.28857): any gap that is
@@ -131,6 +134,15 @@ export const ANTI_CHEAT_POLICY = Object.freeze({
   bridgeJumpMps: 6.5,
   breakJumpMinMeters: 2_000,
 
+  /** Step check: only judged once the GPS track covers this much ground,
+   *  so a short warm-up or a slow-to-wake step sensor cannot trip it. */
+  stepCheckMinMeters: 500,
+  /** Ground covered per counted step above which the steps cannot explain
+   *  the distance. A sprinter's stride peaks near 2.5 m and a distance
+   *  runner's sits under 2 m, so 3 m leaves room for a step counter that
+   *  misses some steps. */
+  maxMetresPerStep: 3,
+
   /** Points needed before a route fingerprint means anything. */
   fingerprintMinPoints: 10,
   /** Fingerprint rounding: 6 decimals ≈ 11 cm. */
@@ -149,6 +161,7 @@ export const RISK_FLAGS = [
   "repeated_points",
   "sharp_acceleration",
   "jump_across_break",
+  "too_few_steps",
 ] as const;
 export type RiskFlag = (typeof RISK_FLAGS)[number];
 
@@ -166,6 +179,7 @@ export const RISK_FLAG_WEIGHTS: Readonly<Record<RiskFlag, number>> = Object.free
   repeated_points: 0.35,
   sharp_acceleration: 0.2,
   jump_across_break: 0.15,
+  too_few_steps: 0.45,
 });
 
 /** Public rejection wording. Plain, and specific enough for an honest player
@@ -232,6 +246,7 @@ export function assessMovement(
     flags.add("sharp_acceleration");
   }
   if (hasJumpAcrossBreak(points, pauses)) flags.add("jump_across_break");
+  if (stepsCannotExplainDistance(stretches, observation.motion)) flags.add("too_few_steps");
 
   const sorted = [...flags].sort();
   const penalty = sorted.reduce((sum, flag) => sum + RISK_FLAG_WEIGHTS[flag], 0);
@@ -258,6 +273,26 @@ export function routeFingerprint(points: readonly ObservedPoint[]): string | nul
   const d = ANTI_CHEAT_POLICY.fingerprintDecimals;
   const body = points.map((p) => `${p.lat.toFixed(d)},${p.lng.toFixed(d)}`).join(";");
   return createHash("sha256").update(`movenrun-route-v1|${body}`).digest("hex");
+}
+
+/**
+ * True when the phone's step counter saw far too few steps for the ground the
+ * GPS track covered. Only the observed stretches count as distance (pauses
+ * and dropped signals earn nothing), while the steps cover the whole session,
+ * so walking during a pause can only make the steps look more generous, never
+ * less. No step count means no judgement.
+ */
+export function stepsCannotExplainDistance(
+  stretches: readonly ObservedPoint[][],
+  motion: MovementObservation["motion"],
+): boolean {
+  if (!motion) return false;
+  let distance = 0;
+  for (const stretch of stretches) {
+    for (let i = 1; i < stretch.length; i++) distance += metres(stretch[i - 1]!, stretch[i]!);
+  }
+  if (distance < ANTI_CHEAT_POLICY.stepCheckMinMeters) return false;
+  return distance / Math.max(1, motion.steps) > ANTI_CHEAT_POLICY.maxMetresPerStep;
 }
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
