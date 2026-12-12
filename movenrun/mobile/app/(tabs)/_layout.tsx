@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { MovenTabBar } from "@/components/MovenTabBar";
+import { useMotionAccessOnce } from "@/hooks/useMotionAccessOnce";
 
 /**
  * Tab shell. The three stateful destinations (Home, Clubs, Profile) are real
@@ -8,6 +9,9 @@ import { MovenTabBar } from "@/components/MovenTabBar";
  * five-slot bar never relocates a screen or breaks a deep link.
  */
 export default function TabsLayout() {
+  /* One motion access prompt per install, right after the first sign-up or
+     sign-in, for the run step count. */
+  useMotionAccessOnce();
   return (
     <Tabs
       screenOptions={{ headerShown: false }}

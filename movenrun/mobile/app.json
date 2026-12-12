@@ -27,7 +27,8 @@
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACTIVITY_RECOGNITION"
       ],
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
@@ -54,6 +55,12 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "MovenRun uses location during a movement session to draw your route and calculate progress."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "MovenRun counts your steps during a run to check the distance was covered on foot. Only the total step count is sent, and it is not stored."
         }
       ]
     ],

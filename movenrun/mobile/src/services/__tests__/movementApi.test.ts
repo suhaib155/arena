@@ -172,6 +172,27 @@ test("the serialized payload carries observations and nothing else", async () =>
   }
 });
 
+test("a run's step count travels as one total, and only a valid one", async () => {
+  const h = harness(() => ({ status: 201, body: verifiedBody }));
+  try {
+    await h.client.submit({ ...request, motion: { steps: 1_840 } });
+    const sent = JSON.parse(h.calls[0].body as string);
+    assert.deepEqual(sent.motion, { steps: 1_840 });
+
+    const smuggled = { ...request, motion: { steps: 900, cadence: [180, 182], accelerometer: [0.1] } } as unknown as SubmitMovementRequest;
+    await h.client.submit(smuggled);
+    assert.deepEqual(JSON.parse(h.calls[1].body as string).motion, { steps: 900 }, "only the total is picked");
+
+    for (const bad of [{ steps: -3 }, { steps: 2.5 }, { steps: "40" }, null]) {
+      await h.client.submit({ ...request, motion: bad } as unknown as SubmitMovementRequest);
+      const body = JSON.parse(h.calls[h.calls.length - 1].body as string);
+      assert.ok(!("motion" in body), `${JSON.stringify(bad)} is left off rather than sent`);
+    }
+  } finally {
+    h.restore();
+  }
+});
+
 test("an authority field cannot reach the wire even from untyped input", async () => {
   const h = harness(() => ({ status: 201, body: verifiedBody }));
   try {

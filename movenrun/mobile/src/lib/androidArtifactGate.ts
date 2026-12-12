@@ -49,6 +49,8 @@ export const MAX_APK_BYTES = 160 * 1024 * 1024;
 export const ALLOWED_PERMISSIONS: Readonly<Record<string, string>> = Object.freeze({
   "android.permission.ACCESS_FINE_LOCATION": "foreground route recording (app.json)",
   "android.permission.ACCESS_COARSE_LOCATION": "required alongside fine location on Android 12+ (app.json)",
+  "android.permission.ACTIVITY_RECOGNITION":
+    "step count during a run (the phone pedometer, services/stepCounter.ts), sent as one total to check the distance was on foot; not stored",
   "android.permission.INTERNET": "API, sign-in and map tiles",
   "android.permission.ACCESS_NETWORK_STATE": "connectivity checks by React Native and Play services; no user data",
   "android.permission.VIBRATE": "haptic feedback (expo-haptics)",
