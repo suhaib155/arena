@@ -190,6 +190,8 @@ test("two concurrent retries converge on one row via the DB constraint", async (
     create: (input: CreateMovementVerificationInput, admission?: DailyAdmission) => inner.create(input, admission),
     listByUser: (userId, limit) => inner.listByUser(userId, limit),
     countCreatedSince: (userId, since) => inner.countCreatedSince(userId, since),
+    findOverlappingVerified: (userId, start, end) => inner.findOverlappingVerified(userId, start, end),
+    findVerifiedByRouteFingerprint: (fingerprint) => inner.findVerifiedByRouteFingerprint(fingerprint),
   };
   let verifications = 0;
   const service = new MovementVerificationService({
@@ -247,6 +249,8 @@ test("a conflict with no readable winner fails closed rather than verifying twic
     async create() { throw new MovementSessionConflictError(); },
     async listByUser() { return []; },
     async countCreatedSince() { return 0; },
+    async findOverlappingVerified() { return null; },
+    async findVerifiedByRouteFingerprint() { return null; },
   };
   const service = buildService(lying);
   await assert.rejects(

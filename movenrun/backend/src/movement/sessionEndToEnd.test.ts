@@ -316,10 +316,17 @@ test("a legacy submission stores NULL provenance beside a modern row", { skip },
     sessionId: "mv-legacy-abcdef12",
     session: undefined,
   });
+  /* Another street and an earlier hour than the modern row, so the
+     anti-cheat checks see a different run rather than a copy of it. */
+  const earlier = 60 * 60_000;
   const { record } = await service.submit({
     userId: USER,
     clientSessionId: "mv-legacy-abcdef12",
-    observation: { startTime: parsed.startTime, endTime: parsed.endTime, points: parsed.points },
+    observation: {
+      startTime: parsed.startTime - earlier,
+      endTime: parsed.endTime - earlier,
+      points: parsed.points.map((p) => ({ ...p, lat: p.lat + 0.01, timestamp: p.timestamp - earlier })),
+    },
   });
   assert.equal(record.movementMode, null);
   assert.equal(record.rulesVersion, null);
@@ -356,12 +363,20 @@ test("the PostgreSQL path was actually exercised", { skip }, async () => {
 // These requests cross the real router, session-token verifier, measurement,
 // sealing and Drizzle store. The earlier service tests intentionally remain
 // useful unit-of-integration coverage, but cannot prove the HTTP handoff.
+/* Each session id gets its own street and hour. The anti-cheat checks refuse
+   a second run on one account at the same time, and an exact copy of a route
+   already stored, and every HTTP test here shares one account and one
+   database. The same id always gets the same place, so retries still match. */
+const httpPlaces = new Map<string, number>();
 function httpBody(id: string, closed = false) {
+  if (!httpPlaces.has(id)) httpPlaces.set(id, httpPlaces.size + 1);
+  const step = httpPlaces.get(id)!;
+  const t0 = T0 - step * 60 * 60_000;
   const points = Array.from({ length: 11 }, (_, i) => ({
-    lat: 12.9716,
+    lat: 12.9716 + step * 0.01,
     lng: 77.5946 + (closed && i > 5 ? 10 - i : i) * 0.0004,
     accuracy: 8,
-    timestamp: T0 + 10_000 + i * 10_000,
+    timestamp: t0 + 10_000 + i * 10_000,
   }));
   return {
     sessionId: id,
@@ -370,8 +385,8 @@ function httpBody(id: string, closed = false) {
     points,
     session: {
       mode: DEFAULT_MOVEMENT_MODE, rulesVersion: SESSION_RULES_VERSION,
-      startedAt: T0, finishedAt: T0 + 120_000,
-      pauses: [{ startedAt: T0 + 44_000, endedAt: T0 + 46_000 }],
+      startedAt: t0, finishedAt: t0 + 120_000,
+      pauses: [{ startedAt: t0 + 44_000, endedAt: t0 + 46_000 }],
     },
   };
 }
@@ -416,7 +431,7 @@ test("HTTP → bearer → PostgreSQL preserves provenance and evaluated open ver
 
 test("HTTP contradictory lifecycle reaches rejection and persists unevaluated seal", { skip }, async () => {
   const request = httpBody("mv-http-pg-contradiction", true);
-  request.session.finishedAt = T0 + 5_000;
+  request.session.finishedAt = request.session.startedAt + 5_000;
   const response = await postHttp(request);
   assert.equal(response.status, 201);
   assert.equal(response.body.status, "rejected");

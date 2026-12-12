@@ -12,7 +12,7 @@
  * than in a process-local cache, so the guarantee survives a restart and holds
  * across replicas.
  */
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, lt, sql } from "drizzle-orm";
 import { isSealMethod, type SealMethod } from "@movenrun/shared/sealing";
 import type { Db } from "../../../db/client.js";
 import { movementVerifications } from "../../../db/movement.schema.js";
@@ -70,6 +70,8 @@ function toRecord(row: Row): MovementVerificationRecord {
     sealed: row.sealed,
     sealMethods: readSealMethods(row.sealMethods),
     sealEventCount: row.sealEventCount,
+    riskFlags: row.riskFlags ?? null,
+    routeFingerprint: row.routeFingerprint ?? null,
     createdAt: row.createdAt,
   };
 }
@@ -153,6 +155,40 @@ export class DrizzleMovementVerificationRepository
         and(
           eq(movementVerifications.userId, userId),
           eq(movementVerifications.clientSessionId, clientSessionId),
+        ),
+      )
+      .limit(1);
+    return row ? toRecord(row) : null;
+  }
+
+  async findOverlappingVerified(
+    userId: string,
+    startTime: number,
+    endTime: number,
+  ): Promise<MovementVerificationRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(movementVerifications)
+      .where(
+        and(
+          eq(movementVerifications.userId, userId),
+          eq(movementVerifications.status, "verified"),
+          lt(movementVerifications.startTime, endTime),
+          gt(movementVerifications.endTime, startTime),
+        ),
+      )
+      .limit(1);
+    return row ? toRecord(row) : null;
+  }
+
+  async findVerifiedByRouteFingerprint(fingerprint: string): Promise<MovementVerificationRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(movementVerifications)
+      .where(
+        and(
+          eq(movementVerifications.routeFingerprint, fingerprint),
+          eq(movementVerifications.status, "verified"),
         ),
       )
       .limit(1);

@@ -30,6 +30,10 @@ export interface WalkScenario {
   legs: Leg[];
   /** Reported horizontal accuracy on every fix. */
   accuracyM: number;
+  /** When set, the reported accuracy wanders between accuracyM and
+   *  accuracyM + this, the way a real phone's does. Deterministic, and it
+   *  draws nothing from the seeded stream, so other scenarios are unchanged. */
+  accuracyJitterM?: number;
   /** Real (hidden) position error, one sigma, in metres. */
   sigmaM: number;
   /** AR(1) correlation of the real error between consecutive fixes (0..1). */
@@ -117,7 +121,8 @@ export function captureWalk(scenario: WalkScenario): CapturedWalk {
     }
     const [east, north] = truth[s]!;
     const { lat, lng } = toLatLng(east + error[0], north + error[1]);
-    const fix: ObservedPoint = { lat, lng, accuracy: scenario.accuracyM, timestamp: scenario.epochMs + s * 1000 };
+    const jitter = scenario.accuracyJitterM ? (((s * 7) % 5) / 4) * scenario.accuracyJitterM : 0;
+    const fix: ObservedPoint = { lat, lng, accuracy: scenario.accuracyM + jitter, timestamp: scenario.epochMs + s * 1000 };
     raw.push(fix);
     if (paused(s)) { brokenAnchor = true; continue; }
     const prior = brokenAnchor ? null : accepted[accepted.length - 1] ?? null;

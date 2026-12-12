@@ -8,6 +8,7 @@
  */
 import { verifyMovement, type VerifyMovementDeps } from "../domain/verification.js";
 import { toSealSummary, type MovementObservation, type MovementVerificationResult } from "../domain/types.js";
+import { ANTI_CHEAT_REJECTIONS } from "../domain/antiCheat.js";
 import { sameSessionMetadata, type SessionMetadata } from "@movenrun/shared/session";
 
 import {
@@ -82,7 +83,11 @@ export class MovementVerificationService {
     const recent = await this.deps.repository.countCreatedSince(input.userId, since);
     if (recent >= MAX_NEW_VERIFICATIONS_PER_DAY) throw new MovementDailyLimitError();
 
-    const result = verifyMovement(input.observation, this.deps);
+    const result = await this.crossCheck(
+      input.userId,
+      input.observation,
+      verifyMovement(input.observation, this.deps),
+    );
 
     try {
       const record = await this.deps.repository.create({
@@ -99,6 +104,8 @@ export class MovementVerificationService {
         endTime: input.observation.endTime,
         ...sessionColumns(input.observation.session),
         ...sealColumns(result),
+        riskFlags: result.riskFlags,
+        routeFingerprint: result.routeFingerprint,
       }, { since, max: MAX_NEW_VERIFICATIONS_PER_DAY });
       return { record, created: true };
     } catch (err) {
@@ -120,6 +127,39 @@ export class MovementVerificationService {
     }
   }
 
+  /**
+   * Checks that need other stored runs, so they cannot live in the pure
+   * verifier. Only a run that passed everything else is looked at; a run that
+   * is already rejected stays rejected for its own reasons.
+   *
+   *  - Overlap: one person cannot do two runs at the same time. A second
+   *    verified run on this account covering the same minutes is a duplicate
+   *    upload or a second phone, and is refused.
+   *  - Replay: the exact same route (same points, timestamps ignored) was
+   *    already verified, on this or any other account. A real recording is
+   *    never repeated to the centimetre, so this is a copied file.
+   *
+   * The refusal reason is generic and names no other account.
+   */
+  private async crossCheck(
+    userId: string,
+    observation: MovementObservation,
+    result: MovementVerificationResult,
+  ): Promise<MovementVerificationResult> {
+    if (result.status !== "verified") return result;
+    const overlap = await this.deps.repository.findOverlappingVerified(
+      userId,
+      observation.startTime,
+      observation.endTime,
+    );
+    if (overlap) return demote(result, ANTI_CHEAT_REJECTIONS.overlappingRun);
+    if (result.routeFingerprint) {
+      const replay = await this.deps.repository.findVerifiedByRouteFingerprint(result.routeFingerprint);
+      if (replay) return demote(result, ANTI_CHEAT_REJECTIONS.replayedRoute);
+    }
+    return result;
+  }
+
   /** Owner-scoped read. A user can only ever fetch their own verification. */
   async get(userId: string, clientSessionId: string): Promise<MovementVerificationRecord | null> {
     return this.deps.repository.findByUserSession(userId, clientSessionId);
@@ -130,6 +170,21 @@ export class MovementVerificationService {
   async list(userId: string, limit: number): Promise<MovementVerificationRecord[]> {
     return this.deps.repository.listByUser(userId, limit);
   }
+}
+
+/** Turn a verified result into a rejection, the same shape the verifier
+ *  itself returns for a refused run: no cells, no seal, low confidence. */
+function demote(result: MovementVerificationResult, reason: string): MovementVerificationResult {
+  return {
+    ...result,
+    status: "rejected",
+    distanceMeters: null,
+    traversedHexIds: [],
+    confidence: Math.min(result.confidence ?? 0, 0.2),
+    rejectionReasons: [reason],
+    sealEvaluation: null,
+    riskFlags: [],
+  };
 }
 
 /**

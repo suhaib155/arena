@@ -356,6 +356,27 @@ const skip = DATABASE_URL
   ? false
   : "MOVENRUN_TEST_DATABASE_URL is not set — the PostgreSQL path was NOT verified";
 
+/** The same shape, walked on another street an hour earlier per step. The
+ *  PostgreSQL tests share one database, and the anti-cheat checks refuse a
+ *  second run on one account at the same time and an exact copy of a stored
+ *  route, so each test that stores a verified run gets its own street and
+ *  hour. Sealing is about shape, so moving it changes nothing it measures. */
+function elsewhere(observed: MovementObservation, step: number): MovementObservation {
+  const dt = -step * 60 * 60_000;
+  return {
+    ...observed,
+    startTime: observed.startTime + dt,
+    endTime: observed.endTime + dt,
+    points: observed.points.map((p) => ({ ...p, lat: p.lat + step * 0.01, timestamp: p.timestamp + dt })),
+    session: observed.session && {
+      ...observed.session,
+      startedAt: observed.session.startedAt + dt,
+      finishedAt: observed.session.finishedAt + dt,
+      pauses: observed.session.pauses.map((x) => ({ startedAt: x.startedAt + dt, endedAt: x.endedAt + dt })),
+    },
+  };
+}
+
 function pgService(database: Db, id: string) {
   return new MovementVerificationService({
     repository: new DrizzleMovementVerificationRepository(database),
@@ -398,7 +419,7 @@ test("an unsealed session is stored as evaluated-and-open, not as unknown", { sk
   const { record } = await pgService(db!, "mv-pg-open").submit({
     userId: USER,
     clientSessionId: "mv-pg-open-1",
-    observation: observation(OPEN_ROUTE),
+    observation: elsewhere(observation(OPEN_ROUTE), 1),
   });
   assert.equal(record.sealed, false);
   assert.deepEqual(record.sealMethods, []);
@@ -410,7 +431,7 @@ test("a legacy submission stores NULL sealing beside a sealed row", { skip }, as
   const { record } = await pgService(db!, "mv-pg-legacy").submit({
     userId: USER,
     clientSessionId: "mv-pg-legacy-1",
-    observation: observation(LASSO, false),
+    observation: elsewhere(observation(LASSO, false), 2),
   });
   assert.equal(record.sealed, null);
   assert.equal(record.sealMethods, null);
@@ -435,7 +456,7 @@ test("a rejected session stores NULL sealing, never a seal it did not earn", { s
 });
 
 test("a retry of a sealed session converges on one row with one seal", { skip }, async () => {
-  const observed = observation(LASSO);
+  const observed = elsewhere(observation(LASSO), 3);
   const results = await Promise.all(
     Array.from({ length: 5 }, (_, i) =>
       pgService(db!, `mv-pg-race-${i}`).submit({

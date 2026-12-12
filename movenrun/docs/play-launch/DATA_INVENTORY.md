@@ -31,7 +31,7 @@ table changes.
 | `google_sign_in_exchanges` | None (Supabase session id and an expiry; no email, no account id) | Each Google sign-in becomes one MovenRun session only (#112, migration 0010, live on staging 2192de6) | Kept 30 days, then deleted by the API's clean-up |
 | `account_capacity` | None (the cap and the hourly new-account quota) | 1,000-account limit, at most 50 new accounts an hour | — |
 | `auth_user_creations` | None (a timestamp only, no user id) | Hourly new-account quota in the Supabase hook | Deleted after a day |
-| `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary | Verified progress, dedupe | Until deletion |
+| `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary, anti-cheat risk flags, a one-way hash of the route (to refuse the same route replayed) | Verified progress, dedupe | Until deletion |
 | `security_audit_events` | User id, event type, redacted metadata | Security | Deleted with the account; one anonymous `account_deleted` row kept |
 | `wallets`, `wallet_link_challenges` | None created in v1 | Deferred | Deleted with the account |
 

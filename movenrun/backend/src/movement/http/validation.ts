@@ -31,6 +31,11 @@ const observedPoint = z
     accuracy: z.number().finite().min(0).max(10_000),
     timestamp: z.number().int().positive(),
     breakBefore: z.boolean().optional(),
+    /* What the phone itself says about the fix: Android sets isMock / iOS 15+
+       sets isSimulatedBySoftware when a fake location app supplied it. Only
+       `true` changes anything (the run is refused); absent or false is the
+       normal case, and older app builds simply never send it. */
+    mocked: z.boolean().optional(),
   })
   .strict();
 
