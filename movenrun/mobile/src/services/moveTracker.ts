@@ -94,6 +94,7 @@ export class GpsTracker implements MoveTracker {
         timestamp: loc.timestamp,
         accuracy: loc.coords.accuracy ?? null,
         speed: loc.coords.speed != null && loc.coords.speed >= 0 ? loc.coords.speed : null,
+        ...(loc.mocked === true ? { mocked: true } : {}),
       }), onError);
     },
   });

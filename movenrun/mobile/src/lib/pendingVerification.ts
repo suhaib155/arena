@@ -383,8 +383,10 @@ function parsePoint(value: unknown): SessionObservations["points"][number] | nul
   if (!isFiniteNumber(p.accuracy) || p.accuracy < 0) return null;
   if (!isFiniteNumber(p.timestamp) || p.timestamp <= 0) return null;
   if (p.breakBefore !== undefined && typeof p.breakBefore !== "boolean") return null;
+  if (p.mocked !== undefined && typeof p.mocked !== "boolean") return null;
   return { lat: p.lat, lng: p.lng, accuracy: p.accuracy, timestamp: p.timestamp,
-    ...(p.breakBefore === true ? { breakBefore: true } : {}) };
+    ...(p.breakBefore === true ? { breakBefore: true } : {}),
+    ...(p.mocked === true ? { mocked: true } : {}) };
 }
 
 /**
@@ -544,6 +546,7 @@ export function serializeQueue(items: readonly PendingVerificationItem[]): strin
           accuracy: p.accuracy,
           timestamp: p.timestamp,
           ...(p.breakBefore === true ? { breakBefore: true } : {}),
+          ...(p.mocked === true ? { mocked: true } : {}),
         })),
       },
       /* Written only when the session has it. Omitted — rather than written as

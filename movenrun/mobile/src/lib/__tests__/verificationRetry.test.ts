@@ -412,6 +412,27 @@ test("the id survives serialisation, restart and reparse unchanged", async () =>
   assert.equal(restored[0].observations.points.length, 4);
 });
 
+test("a queued route keeps its fake location flags across a restart", () => {
+  const base = item();
+  const flagged = {
+    ...base,
+    observations: {
+      ...base.observations,
+      points: base.observations.points.map((p, i) => (i === 1 ? { ...p, mocked: true } : p)),
+    },
+  };
+  const restored = parseQueue(serializeQueue([flagged]));
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].observations.points[1].mocked, true);
+  assert.ok(!("mocked" in restored[0].observations.points[0]));
+});
+
+test("a stored route with a malformed fake location flag is refused", () => {
+  const raw = JSON.parse(serializeQueue([item()]));
+  raw.items[0].observations.points[0].mocked = "yes";
+  assert.deepEqual(parseQueue(JSON.stringify(raw)), []);
+});
+
 test("counting another attempt never re-anchors the owner, window or route", () => {
   const first = item();
   const second = withAttempt(first, "timeout", END + 5 * 60_000);

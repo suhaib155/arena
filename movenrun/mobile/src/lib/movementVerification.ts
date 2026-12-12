@@ -63,6 +63,8 @@ export function newClientSessionId(now: number = Date.now(), random: () => numbe
 /** One point exactly as the backend accepts it. */
 export interface ObservationPoint {
   breakBefore?: boolean;
+  /** Sent only when the phone reported the fix as coming from a fake location app. */
+  mocked?: boolean;
   lat: number;
   lng: number;
   accuracy: number;
@@ -126,6 +128,7 @@ export function toObservations(session: {
     accuracy: p.accuracy ?? UNKNOWN_ACCURACY_M,
     timestamp: p.timestamp,
     ...(p.breakBefore === true ? { breakBefore: true } : {}),
+    ...(p.mocked === true ? { mocked: true } : {}),
   }));
 
   /* The session window must contain every point, or the server rejects the
