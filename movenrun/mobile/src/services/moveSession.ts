@@ -12,6 +12,7 @@ import { distanceDiagnostics } from "@/lib/distanceDiagnostics";
 import type { TrackPoint } from "@/lib/geo";
 import type { TrackingGap } from "@/lib/trackPoints";
 import type { TrackerMode } from "./moveTracker";
+import type { MotionSummary } from "@/lib/stepCount";
 import { INITIAL_VERIFICATION, type VerificationState } from "@/lib/movementVerification";
 import { onVerificationPrivacyReset, captureVerificationScope, isVerificationScopeCurrent, type VerificationScope } from "./verificationPrivacy";
 
@@ -81,6 +82,12 @@ export interface FinishedSession {
    * reach the wire even by accident, and a test pins that.
    */
   displaySeed?: TrackPoint | null;
+  /**
+   * The phone's step count for the session, when the player allowed motion
+   * access and the phone has a step sensor. One total, nothing else. Absent
+   * otherwise, and absence is never held against a run.
+   */
+  motion?: MotionSummary;
 }
 
 let last: FinishedSession | null = null;

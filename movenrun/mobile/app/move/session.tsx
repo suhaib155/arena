@@ -42,6 +42,8 @@ import {
   type TrackingGap,
 } from "@/lib/trackPoints";
 import { setLastSession } from "@/services/moveSession";
+import { SessionStepCounter } from "@/services/stepCounter";
+import { toMotion } from "@/lib/stepCount";
 import { onVerificationPrivacyReset } from "@/services/verificationPrivacy";
 import { newClientSessionId } from "@/lib/movementVerification";
 import {
@@ -216,6 +218,9 @@ export default function MoveSessionScreen() {
    * re-render per GPS point would be the map's problem, not the geometry's.
    */
   const previewRef = useRef<SealPreviewTracker | null>(null);
+  /* Step count for this session, when the player allowed motion access. Only
+     its total goes with the run; see `services/stepCounter.ts`. */
+  const stepCounterRef = useRef<SessionStepCounter | null>(null);
   const [preview, setPreview] = useState<SealPreview>(EMPTY_PREVIEW);
 
   const apply = useCallback((next: SessionLifecycle) => {
@@ -264,6 +269,8 @@ export default function MoveSessionScreen() {
       // A delayed native start or fix must not repopulate either route buffer.
       cancelled = true;
       tracker.stop();
+      stepCounterRef.current?.stop();
+      stepCounterRef.current = null;
       eraseEvidence();
       setRoutePreview([]);
       showLocation(null);
@@ -404,6 +411,15 @@ export default function MoveSessionScreen() {
         if (started.outcome !== "ok") return;
         healthRef.current = createFixHealth(startedAt);
         distanceDiagnostics.bind(started.lifecycle.clientSessionId);
+        /* Real GPS sessions only: a demo route is never submitted, so it
+           never reads the step sensor either. */
+        stepCounterRef.current?.stop();
+        stepCounterRef.current = null;
+        if (evidenceSourceRef.current === "gps") {
+          const counter = new SessionStepCounter();
+          stepCounterRef.current = counter;
+          void counter.start();
+        }
         /* Built here and nowhere earlier: a preview needs a session, and the
            session's own rules version is what decides how sealing is read. The
            pause list handed over is the lifecycle's live array, so a pause
@@ -435,6 +451,8 @@ export default function MoveSessionScreen() {
       lastFixSeenAtRef.current = null;
       unsubscribePrivacyReset();
       tracker.stop();
+      stepCounterRef.current?.stop();
+      stepCounterRef.current = null;
       /* The session's geometry goes with the session. Nothing about a route
          outlives the screen that captured it. */
       eraseEvidence();
@@ -611,6 +629,11 @@ export default function MoveSessionScreen() {
        here because Finish is invalid from `idle` and `starting`. */
     if (!metadata || id === null) return;
 
+    const steps = stepCounterRef.current?.steps() ?? null;
+    stepCounterRef.current?.stop();
+    stepCounterRef.current = null;
+    const motion = toMotion(steps);
+
     successFeedback();
     setLastSession({
       clientSessionId: id,
@@ -627,6 +650,7 @@ export default function MoveSessionScreen() {
          still be shown on their own ground rather than at world scale. Copied,
          not aliased, and display-only — see `FinishedSession.displaySeed`. */
       displaySeed: displayLocationRef.current === null ? null : { ...displayLocationRef.current },
+      ...(motion ? { motion } : {}),
     });
     router.replace("/move/summary");
   }, [apply, router]);

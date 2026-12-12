@@ -169,9 +169,17 @@ test("background/always-on location, health, contacts, camera and notifications 
   };
   const forbidden =
     /requestBackgroundPermissionsAsync|startLocationUpdatesAsync|expo-notifications|expo-contacts|expo-camera|expo-sensors|HealthKit/;
+  // The step counter is the one place allowed to touch expo-sensors: it reads
+  // the pedometer during a run so the server can check the distance on foot.
+  const STEP_COUNTER = join(SRC, "services", "stepCounter.ts");
+  const allowedHere = /requestBackgroundPermissionsAsync|startLocationUpdatesAsync|expo-notifications|expo-contacts|expo-camera|HealthKit/;
   for (const file of [...walk(APP), ...walk(SRC)]) {
-    assert.ok(!forbidden.test(code(file)), `${file}: unnecessary permission surface`);
+    const pattern = file === STEP_COUNTER ? allowedHere : forbidden;
+    assert.ok(!pattern.test(code(file)), `${file}: unnecessary permission surface`);
   }
+  assert.match(code(STEP_COUNTER), /expo-sensors/, "the step counter is where expo-sensors lives");
+  assert.doesNotMatch(code(STEP_COUNTER), /watchPositionAsync|DeviceMotion|Accelerometer|Gyroscope|Magnetometer|Barometer/,
+    "the step counter only reads the pedometer");
 });
 
 // ---- bootstrap / client construction ---------------------------------------

@@ -72,12 +72,13 @@ test("backup, device transfer and cleartext are off on the application", async (
   assert.equal(app["android:debuggable"], undefined);
 });
 
-test("the only permissions kept are location (fine and coarse), internet and vibration", async () => {
+test("the only permissions kept are location (fine and coarse), step counting, internet and vibration", async () => {
   const perms = (await manifestPromise)["uses-permission"] as Node[];
   const kept = perms.filter((p) => p.$?.["tools:node"] !== "remove").map((p) => p.$!["android:name"]).sort();
   assert.deepEqual(kept, [
     "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACTIVITY_RECOGNITION",
     "android.permission.INTERNET",
     "android.permission.VIBRATE",
   ]);

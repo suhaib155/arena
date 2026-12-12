@@ -25,6 +25,7 @@ import type { SealMethod } from "@movenrun/shared/sealing";
 
 import type { TrackPoint } from "./geo";
 import { MAX_ACCURACY_M } from "./geo";
+import { toMotion, type MotionSummary } from "./stepCount";
 
 /* ── stable session identity ──────────────────────────────────────────────── */
 
@@ -90,6 +91,8 @@ export interface SessionObservations {
 export interface SessionSubmission {
   observations: SessionObservations;
   session?: SessionMetadata;
+  /** The session's step count, when the phone could read one. */
+  motion?: MotionSummary;
 }
 
 /**
@@ -166,9 +169,15 @@ export function toSubmission(session: {
   durationMs: number;
   finishedAt: number;
   session?: SessionMetadata;
+  motion?: MotionSummary;
 }): SessionSubmission {
   const observations = toObservations(session);
-  return session.session ? { observations, session: session.session } : { observations };
+  const motion = toMotion(session.motion?.steps);
+  return {
+    observations,
+    ...(session.session ? { session: session.session } : {}),
+    ...(motion ? { motion } : {}),
+  };
 }
 
 /* ── lifecycle state ──────────────────────────────────────────────────────── */

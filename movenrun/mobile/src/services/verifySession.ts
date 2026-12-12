@@ -182,6 +182,7 @@ function runSubmission(
     endTime: submission.observations.endTime,
     points: submission.observations.points,
     ...(submission.session ? { session: submission.session } : {}),
+    ...(submission.motion ? { motion: submission.motion } : {}),
   };
 
   const operation = deps.client
@@ -281,6 +282,7 @@ async function settleDurableState(
           ownerUserId: owner,
           observations: submission.observations,
           session: submission.session,
+          motion: submission.motion,
           reason: next.reason,
           now: at,
         });
@@ -359,7 +361,11 @@ async function runPending(
      rather than being stamped with today's values. */
   const state = await runSubmission(
     item.clientSessionId,
-    item.session ? { observations: item.observations, session: item.session } : { observations: item.observations },
+    {
+      observations: item.observations,
+      ...(item.session ? { session: item.session } : {}),
+      ...(item.motion ? { motion: item.motion } : {}),
+    },
     deps,
     item,
   );

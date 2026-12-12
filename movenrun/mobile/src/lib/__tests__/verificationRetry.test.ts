@@ -433,6 +433,41 @@ test("a stored route with a malformed fake location flag is refused", () => {
   assert.deepEqual(parseQueue(JSON.stringify(raw)), []);
 });
 
+test("a queued run keeps its step count through a save and reload", () => {
+  const withSteps = buildPendingItem({
+    clientSessionId: "mv-offline-session-02",
+    ownerUserId: USER_A,
+    observations: toObservations({ points: points(), durationMs: 180_000, finishedAt: END }),
+    motion: { steps: 412 },
+    reason: "offline",
+    now: END + 1_000,
+  });
+  const restored = parseQueue(serializeQueue([withSteps]));
+  assert.equal(restored.length, 1);
+  assert.deepEqual(restored[0].motion, { steps: 412 });
+  const plain = parseQueue(serializeQueue([item()]));
+  assert.ok(!("motion" in plain[0]), "a run with no count stays without one");
+});
+
+test("a stored step count that is malformed makes the item fail closed", () => {
+  const good = JSON.parse(
+    serializeQueue([
+      buildPendingItem({
+        clientSessionId: "mv-offline-session-03",
+        ownerUserId: USER_A,
+        observations: toObservations({ points: points(), durationMs: 180_000, finishedAt: END }),
+        motion: { steps: 50 },
+        reason: "offline",
+        now: END + 1_000,
+      }),
+    ]),
+  ).items[0];
+  assert.ok(parsePendingItem(good));
+  for (const motion of [{ steps: -1 }, { steps: 1.5 }, { steps: "12" }, { steps: 3, extra: 1 }, "50", null]) {
+    assert.equal(parsePendingItem({ ...good, motion }), null, `${JSON.stringify(motion)} must fail closed`);
+  }
+});
+
 test("counting another attempt never re-anchors the owner, window or route", () => {
   const first = item();
   const second = withAttempt(first, "timeout", END + 5 * 60_000);

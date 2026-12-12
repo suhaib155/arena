@@ -48,6 +48,7 @@ import {
 } from "@movenrun/shared/session";
 
 import { CLIENT_SESSION_ID_RE, type PendingReason, type SessionObservations } from "./movementVerification";
+import { sanitizeSteps, toMotion, type MotionSummary } from "./stepCount";
 
 /* ── bounds ───────────────────────────────────────────────────────────────── */
 
@@ -164,6 +165,12 @@ export interface PendingVerificationItem {
    * valid and simply lacks metadata.
    */
   session?: SessionMetadata;
+  /**
+   * The session's step count, replayed unchanged on every retry. Optional, like
+   * `session`: an item queued before step counts existed, or by a phone that
+   * could not read one, simply has none, and the schema version stays put.
+   */
+  motion?: MotionSummary;
   /** Submission attempts made so far, including the original. */
   attempts: number;
   /** Epoch ms of the most recent attempt; drives backoff only. */
@@ -318,15 +325,18 @@ export function buildPendingItem(input: {
   observations: SessionObservations;
   /** Absent only for a session that genuinely had no metadata. */
   session?: SessionMetadata;
+  motion?: MotionSummary;
   reason: PendingReason;
   now: number;
 }): PendingVerificationItem {
+  const motion = toMotion(input.motion?.steps);
   return {
     schemaVersion: PENDING_SCHEMA_VERSION,
     clientSessionId: input.clientSessionId,
     ownerUserId: input.ownerUserId,
     observations: input.observations,
     ...(input.session ? { session: input.session } : {}),
+    ...(motion ? { motion } : {}),
     attempts: 1,
     lastAttemptAt: input.now,
     lastReason: input.reason,
@@ -454,12 +464,24 @@ export function parsePendingItem(value: unknown): PendingVerificationItem | null
     session = parsed;
   }
 
+  /* Step count, when the item has one. A present but malformed count rejects
+     the item, for the same reason as malformed metadata. */
+  let motion: MotionSummary | undefined;
+  if (raw.motion !== undefined) {
+    const m = raw.motion as Record<string, unknown> | null;
+    if (!m || typeof m !== "object" || Object.keys(m).some((k) => k !== "steps")) return null;
+    const steps = sanitizeSteps(m.steps);
+    if (steps === null) return null;
+    motion = { steps };
+  }
+
   return {
     schemaVersion: PENDING_SCHEMA_VERSION,
     clientSessionId: raw.clientSessionId,
     ownerUserId: raw.ownerUserId,
     observations: { startTime: o.startTime, endTime: o.endTime, points },
     ...(session ? { session } : {}),
+    ...(motion ? { motion } : {}),
     attempts: raw.attempts,
     lastAttemptAt: raw.lastAttemptAt,
     lastReason: raw.lastReason as PendingReason,
@@ -566,6 +588,7 @@ export function serializeQueue(items: readonly PendingVerificationItem[]): strin
             },
           }
         : {}),
+      ...(i.motion ? { motion: { steps: i.motion.steps } } : {}),
       attempts: i.attempts,
       lastAttemptAt: i.lastAttemptAt,
       lastReason: i.lastReason,

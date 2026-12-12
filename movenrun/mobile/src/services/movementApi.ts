@@ -26,6 +26,7 @@
 import type { SessionMetadata } from "@movenrun/shared/session";
 import { isSealMethod, type SealMethod } from "@movenrun/shared/sealing";
 import type { AuthedJsonTransport } from "./authedTransport";
+import { sanitizeSteps, type MotionSummary } from "@/lib/stepCount";
 
 /* ── request ──────────────────────────────────────────────────────────────── */
 
@@ -75,6 +76,13 @@ export interface SubmitMovementRequest {
    * and its schema still rejects any field that would claim otherwise.
    */
   session?: SessionMetadata;
+  /**
+   * The phone's step count for the session: one whole number, nothing else.
+   * Omitted when the phone could not read one; the server never holds that
+   * against a run. Like everything else here it is an observation, not a
+   * claim: the server compares it with the distance it measured itself.
+   */
+  motion?: MotionSummary;
 }
 
 /**
@@ -96,6 +104,7 @@ function serializeRequest(request: SubmitMovementRequest): {
     finishedAt: number;
     pauses: { startedAt: number; endedAt: number }[];
   };
+  motion?: { steps: number };
 } {
   const body = {
     sessionId: request.sessionId,
@@ -109,6 +118,7 @@ function serializeRequest(request: SubmitMovementRequest): {
       ...(p.breakBefore === true ? { breakBefore: true } : {}),
       ...(p.mocked === true ? { mocked: true } : {}),
     })),
+    ...(motionOnWire(request.motion) ?? {}),
   };
   if (!request.session) return body;
   const { mode, rulesVersion, startedAt, finishedAt, pauses } = request.session;
@@ -122,6 +132,14 @@ function serializeRequest(request: SubmitMovementRequest): {
       pauses: pauses.map((pause) => ({ startedAt: pause.startedAt, endedAt: pause.endedAt })),
     },
   };
+}
+
+/** The step count as it goes on the wire: picked, checked, never spread. A
+ *  value the server would refuse is dropped rather than sent, so a bad count
+ *  can never cost a player their run. */
+function motionOnWire(motion: MotionSummary | undefined): { motion: { steps: number } } | null {
+  const steps = sanitizeSteps(motion?.steps);
+  return steps === null ? null : { motion: { steps } };
 }
 
 /* ── response ─────────────────────────────────────────────────────────────── */

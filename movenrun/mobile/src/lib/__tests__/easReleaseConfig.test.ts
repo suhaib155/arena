@@ -45,10 +45,13 @@ test("no signing material or store credentials are committed in eas.json", () =>
   assert.ok(!/keystore|serviceAccountKey|password|private_key/i.test(raw));
 });
 
-test("the release manifest declares only foreground location and strips template extras", () => {
+test("the release manifest declares only foreground location and step counting, and strips template extras", () => {
+  // ACTIVITY_RECOGNITION lets the pedometer count steps during a run, so the
+  // server can check the distance was covered on foot. Only a total is sent.
   assert.deepEqual(app.android.permissions, [
     "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACTIVITY_RECOGNITION",
   ]);
   // Added to the merged manifest by the Expo template or by libraries, and not
   // used by Play v1. `blockedPermissions` writes tools:node="remove", so they

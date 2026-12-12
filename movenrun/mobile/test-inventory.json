@@ -76,6 +76,7 @@
     "src/lib/__tests__/signInMethods.test.ts",
     "src/lib/__tests__/signalQuality.test.ts",
     "src/lib/__tests__/startupDecision.test.ts",
+    "src/lib/__tests__/stepCount.test.ts",
     "src/lib/__tests__/taskPresentation.test.ts",
     "src/lib/__tests__/tasks.test.ts",
     "src/lib/__tests__/territoryCells.test.ts",
