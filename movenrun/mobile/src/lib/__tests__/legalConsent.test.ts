@@ -121,7 +121,8 @@ test("the in-app policy describes the fair play data, motion sensors, consent re
     "which version of these terms you accepted",
     "Data Protection Board of India",
     "Accounts are for people 18 or older",
-    "[Grievance Officer email]",
+    "Our Grievance Officer is Suhaib Ashraf",
+    "We reply within 90 days",
   ]) {
     assert.ok(legal.includes(phrase), `legal.tsx must say: ${phrase}`);
   }

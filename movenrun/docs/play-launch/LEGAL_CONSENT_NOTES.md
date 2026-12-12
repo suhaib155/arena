@@ -54,13 +54,21 @@ the next start.
   under legitimate uses, and how long it is kept.
 - Whether the motion sensor step total is health data, and the Play Data safety
   answer for it.
-- The response time for rights requests (open decision D-2) and the grievance
-  timelines.
+- The 90 day reply time for complaints and rights requests (owner's choice on
+  2026-12-13, which settles D-2). It is the longest the DPDP Rules allow. If a
+  lawyer finds the IT Rules 2021 grievance timelines apply (for example because
+  players can post names or other content), those are shorter.
+- Naming an unregistered sole developer, Suhaib Ashraf, as the party to the
+  terms and the person responsible for data, and whether a postal address is
+  also needed (none is published for now).
 
 ## Blanks only the owner can fill
 
-`[Company legal name]`, `[Registered address]`, `[Grievance Officer name]`,
-`[Grievance Officer email]`, `[City]` for courts, `[30]` days for replies,
-`[48 hours]` acknowledgement, `[amount]` for the liability cap, `[Effective date]`.
+Filled on 2026-12-13 from the owner's answers: run by Suhaib Ashraf (not a
+registered company), Grievance Officer Suhaib Ashraf at info@movenrun.xyz,
+effective 13 December 2026 (change it to the actual publish day if later),
+replies within 90 days.
+
+Still open: `[City]` for courts and `[amount]` for the liability cap.
 They appear in `mobile/app/legal.tsx`, `website/terms/index.html` and
 `website/privacy/index.html`.
