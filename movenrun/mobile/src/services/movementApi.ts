@@ -26,7 +26,7 @@
 import type { SessionMetadata } from "@movenrun/shared/session";
 import { isSealMethod, type SealMethod } from "@movenrun/shared/sealing";
 import type { AuthedJsonTransport } from "./authedTransport";
-import { sanitizeSteps, type MotionSummary } from "@/lib/stepCount";
+import { sanitizeSteps, type MotionSummary } from "../lib/stepCount";
 
 /* ── request ──────────────────────────────────────────────────────────────── */
 
