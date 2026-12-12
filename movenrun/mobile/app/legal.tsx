@@ -35,7 +35,7 @@ const TERMS = [
   ["Your content and ours", "Your routes and share images stay yours. You let MovenRun process your sessions to run the game, check fair play and show your progress. The MovenRun name, app and designs belong to Suhaib Ashraf."],
   ["Ending your use", "You can stop using MovenRun and delete your account at any time. We may suspend or close an account that breaks these terms, and we will say why unless the law or safety stops us."],
   ["Limits", "MovenRun is offered as it is, while in its first release, and may change or pause. As far as Indian law allows, we are not responsible for indirect losses. Nothing here limits rights you have under law that cannot be limited."],
-  ["Changes, law and contact", "If these terms change in a way that matters, we will show the new version in the app and ask again before it applies to your account. These terms follow the laws of India, and the courts at [City] decide disputes. Contact info@movenrun.xyz. Grievance Officer: Suhaib Ashraf, info@movenrun.xyz."],
+  ["Changes, law and contact", "If these terms change in a way that matters, we will show the new version in the app and ask again before it applies to your account. These terms follow the laws of India, and the courts at New Delhi decide disputes. Contact info@movenrun.xyz. Grievance Officer: Suhaib Ashraf, info@movenrun.xyz."],
 ];
 
 export default function LegalScreen() {

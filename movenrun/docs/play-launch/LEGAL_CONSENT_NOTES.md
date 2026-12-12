@@ -69,6 +69,6 @@ registered company), Grievance Officer Suhaib Ashraf at info@movenrun.xyz,
 effective 13 December 2026 (change it to the actual publish day if later),
 replies within 90 days.
 
-Still open: `[City]` for courts and `[amount]` for the liability cap.
+Courts: New Delhi. Liability cap: INR 1,000 or 12 months of fees, whichever is higher (owner asked for the lowest cap; India sets no fixed minimum, and a lawyer should confirm a cap this low holds up). No blanks remain.
 They appear in `mobile/app/legal.tsx`, `website/terms/index.html` and
 `website/privacy/index.html`.
