@@ -16,6 +16,7 @@ export default {
     "./src/db/identity.schema.ts",
     "./src/db/provider.schema.ts",
     "./src/db/movement.schema.ts",
+    "./src/db/admin.schema.ts",
   ],
   out: "./drizzle",
   dialect: "postgresql",

@@ -23,6 +23,11 @@ import type { ApiConfig } from "./config.js";
 import { createErrorHandler } from "./errorHandler.js";
 import { createMaintenance } from "./maintenance.js";
 import { trustProxySetting } from "./trustedProxies.js";
+import { AdminService } from "../admin/service.js";
+import { createAdminRouter } from "../admin/router.js";
+import { createDrizzleAdminStore, readFlag } from "../admin/drizzleStore.js";
+import { createSecretBox, parseSecretBoxKey } from "../admin/secretBox.js";
+import { CURRENT_LEGAL_VERSION } from "../identity/legal/legalConsent.js";
 
 export function createApiApp(config: ApiConfig) {
   // Sign-in is Google or wallet through Supabase Auth only. The email-code
@@ -39,6 +44,26 @@ export function createApiApp(config: ApiConfig) {
     signIn: createDrizzleSignInStores(db),
     eoaVerifier: new EoaSignatureVerifier(),
     config: { authDomain: config.IDENTITY_AUTH_DOMAIN, chainId: identityConfig.allowedChainIds[0] ?? DEFAULT_WALLET_CHAIN_ID },
+  });
+  const accountDeletion = createDrizzleAccountDeletionStore(db);
+  // Admin panel (src/admin). Without ADMIN_TOTP_KEY every admin route answers
+  // admin_not_configured: two-step sign-in cannot work without it, so the
+  // panel stays shut rather than run with a weaker sign-in.
+  const adminKey = parseSecretBoxKey(process.env.ADMIN_TOTP_KEY);
+  const admin = new AdminService({
+    store: createDrizzleAdminStore(db),
+    secretBox: adminKey ? createSecretBox(adminKey) : null,
+    pepper: identityConfig.sessionPepper,
+    verifyPlayer: async (token) => {
+      const session = await identity.sessions.verifyAccess(token);
+      return { userId: session.userId, securityVersion: session.securityVersion };
+    },
+    erasePlayer: async (userId) => {
+      const { providerSubjects, ...counts } = await accountDeletion.erase(userId);
+      if (providerSubjects.length) await supabaseSignIn.removeProviderUsers(providerSubjects);
+      return counts as unknown as Record<string, number>;
+    },
+    currentLegalVersion: CURRENT_LEGAL_VERSION,
   });
   // Background clean-up, run when due on start, after requests and once a
   // minute while awake, so a free host that sleeps still catches up on wake
@@ -59,6 +84,7 @@ export function createApiApp(config: ApiConfig) {
     // Counts only: logs how many provider deletions have waited over a day.
     { name: "pending sign-in deletion age", everyMs: 60 * 60 * 1000, run: async () => { await supabaseSignIn.reportPendingDeletions(); return 0; } },
     { name: "expired sign-in sessions", everyMs: 60 * 60 * 1000, run: () => identity.sessions.pruneExpiredSessions() },
+    { name: "ended suspensions", everyMs: 10 * 60 * 1000, run: () => admin.liftExpiredSuspensions() },
   ]);
   maintenance.start();
   const app = express();
@@ -96,13 +122,30 @@ export function createApiApp(config: ApiConfig) {
   // larger limit applies there alone and nobody can make the public sign-in
   // routes parse megabytes.
   app.use("/identity", express.json({ limit: "32kb" }));
+  app.use("/admin", express.json({ limit: "16kb" }));
   app.use("/movement", express.json({ limit: "2mb" }));
   app.use("/identity", createIdentityRouter(identity, {
-    accountDeletion: createDrizzleAccountDeletionStore(db),
+    accountDeletion,
     supabaseSignIn,
     emailOtpEnabled: false,
     legalConsents: createDrizzleLegalConsentStore(db),
   }));
+  app.use("/admin", createAdminRouter(admin));
+  // Kill switch: while an admin has paused uploads, new runs are refused with
+  // a clear code the app can show. Read at most every few seconds.
+  let pausedCache = { value: false, at: 0 };
+  app.use("/movement", (req, res, next) => {
+    if (req.method !== "POST") { next(); return; }
+    const fresh = Date.now() - pausedCache.at < 5_000;
+    const check = fresh ? Promise.resolve(pausedCache.value) : readFlag(db, "movement_uploads_paused").then((value) => {
+      pausedCache = { value, at: Date.now() };
+      return value;
+    }, () => pausedCache.value); // a failed read keeps the last known state, never blocks runs by mistake
+    check.then((paused) => {
+      if (paused) { res.status(503).json({ error: { code: "movement_paused" } }); return; }
+      next();
+    }, next);
+  });
   app.use("/movement", createProductionMovementRouter(config));
   app.use((_req, res) => { res.status(404).json({ error: "not_found" }); });
   // Logs one line per unhandled error; never request bodies, tokens, provider responses or raw GPS (errorHandler.ts).

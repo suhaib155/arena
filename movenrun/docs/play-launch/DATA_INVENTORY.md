@@ -34,6 +34,13 @@ table changes.
 | `auth_user_creations` | None (a timestamp only, no user id) | Hourly new-account quota in the Supabase hook | Deleted after a day |
 | `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary, anti-cheat risk flags (including whether the step count was too low for the distance; the step count itself is not stored), a one-way hash of the route (to refuse the same route replayed) | Verified progress, dedupe | Until deletion |
 | `legal_consents` | User id, terms version accepted, the player's own "18 or older" confirmation, the optional motion sensor choice, accept and change times | Proof of what the player agreed to and when (DPDP Act s.6(10)); motion sensors can be switched off at any time (migration 0012, not yet on any database) | Deleted with the account |
+| `admin_members` | User id of each admin team member, role, sealed authenticator secret (AES-256-GCM, key only on the server), last accepted code step, wrong-code count and lock time, who added them | Who may use the admin panel and with what role (migration 0013, not yet on any database) | Until the owner removes them; deleted with the account |
+| `admin_recovery_codes` | Keyed hashes of an admin's one-time backup codes (never the codes) | Admin sign-in if the phone is lost | Replaced on reset; deleted with the member |
+| `admin_sessions` | Admin user id, keyed hash of the session token, the player security version at sign-in, last seen, last fresh code, expiry | Short admin sessions: 15 minutes idle, 1 hour at most | Revoked on sign-out, expiry, role change or removal; deleted with the member |
+| `admin_audit_log` | Admin user id and role, action, target type and id (a player or run id), the reason the admin typed, outcome, small scalar details, hash chain | Tamper-evident record of every admin sign-in and action, including refused ones | Kept as a security record; the database refuses edits and deletes. Admins are told not to type personal details into reasons |
+| `user_moderation` | User id, suspended or banned, reason, end time, who set it | Account suspensions and bans | Until lifted; deleted with the account |
+| `run_reviews` | Run id, approved or voided, reason, reviewer | Human review of runs the anti-cheat flagged | Deleted with the run |
+| `admin_flags` | None (switch name, on or off, who changed it) | Kill switches such as pausing run uploads | — |
 | `security_audit_events` | User id, event type, redacted metadata | Security | Deleted with the account; one anonymous `account_deleted` row kept |
 | `wallets`, `wallet_link_challenges` | None created in v1 | Deferred | Deleted with the account |
 

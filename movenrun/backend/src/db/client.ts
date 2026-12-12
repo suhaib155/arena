@@ -4,10 +4,11 @@ import * as routeSchema from "./schema.js";
 import * as identitySchema from "./identity.schema.js";
 import * as providerSchema from "./provider.schema.js";
 import * as movementSchema from "./movement.schema.js";
+import * as adminSchema from "./admin.schema.js";
 
 // One combined schema object for the Drizzle client — the route/zone/battle
 // tables plus the identity/wallet tables and the provider-event table.
-const schema = { ...routeSchema, ...identitySchema, ...providerSchema, ...movementSchema };
+const schema = { ...routeSchema, ...identitySchema, ...providerSchema, ...movementSchema, ...adminSchema };
 
 export type Db = NodePgDatabase<typeof schema>;
 
