@@ -13,6 +13,9 @@ import { inspectFix } from "@movenrun/shared/measurement";
 import { sessionMetadataProblems } from "@movenrun/shared/session";
 import { evaluateSealing } from "@movenrun/shared/sealing";
 import { hasEvidenceBreak, hasExplicitBreak } from "@movenrun/shared/evidence";
+import { DEFAULT_MOVEMENT_MODE } from "@movenrun/shared/session";
+
+import { assessMovement, routeFingerprint } from "./antiCheat.js";
 
 import type {
   MovementObservation,
@@ -141,37 +144,42 @@ export function verifyMovement(
   observation: MovementObservation,
   deps: VerifyMovementDeps,
 ): MovementVerificationResult {
+  /* Taken from whatever was submitted, rejected or not, so it is always on the
+     row. Only verified rows are matched against, so storing it on a rejected
+     row costs nothing and blocks nothing. */
+  const fingerprint = routeFingerprint(observation.points);
+  const rejected = (
+    rejectionReasons: string[],
+    durationSeconds: number | null,
+    confidence: number | null,
+  ): MovementVerificationResult => ({
+    status: "rejected",
+    distanceMeters: null,
+    durationSeconds,
+    traversedHexIds: [],
+    confidence,
+    rejectionReasons,
+    sealEvaluation: null,
+    riskFlags: [],
+    routeFingerprint: fingerprint,
+  });
+
   const structural = structuralRejections(observation, deps.now());
-  if (structural.length > 0) {
-    return {
-      status: "rejected",
-      distanceMeters: null,
-      durationSeconds: null,
-      traversedHexIds: [],
-      confidence: null,
-      rejectionReasons: structural,
-      sealEvaluation: null,
-    };
-  }
+  if (structural.length > 0) return rejected(structural, null, null);
 
   const anomaly = deps.detectAnomalies(observation);
   const quality = onFootQualityProblems(observation);
   const durationSeconds = observedDurationSeconds(observation);
-  if (quality.length > 0) {
-    return { status: "rejected", distanceMeters: null, durationSeconds,
-      traversedHexIds: [], confidence: null, rejectionReasons: quality, sealEvaluation: null };
-  }
+  if (quality.length > 0) return rejected(quality, durationSeconds, null);
 
-  if (anomaly.isAnomaly) {
-    return {
-      status: "rejected",
-      distanceMeters: null,
-      durationSeconds,
-      traversedHexIds: [],
-      confidence: anomaly.confidence,
-      rejectionReasons: anomaly.reasons,
-      sealEvaluation: null,
-    };
+  if (anomaly.isAnomaly) return rejected(anomaly.reasons, durationSeconds, anomaly.confidence);
+
+  /* Anti-cheat runs on every submission, legacy ones included: a missing
+     session label must never be a way around it. On-foot is the only mode the
+     app has, so it is the rule set applied (see shared/session MOVEMENT_MODES). */
+  const assessment = assessMovement(observation, observation.session?.mode ?? DEFAULT_MOVEMENT_MODE);
+  if (assessment.rejections.length > 0) {
+    return rejected(assessment.rejections, durationSeconds, Math.min(anomaly.confidence, 0.2));
   }
 
   return {
@@ -179,9 +187,11 @@ export function verifyMovement(
     distanceMeters: Math.round(distanceFor(observation, deps)),
     durationSeconds,
     traversedHexIds: deps.traversedHexIds(observation.points),
-    confidence: anomaly.confidence,
+    confidence: Math.min(anomaly.confidence, assessment.confidenceCeiling),
     rejectionReasons: [],
     sealEvaluation: sealFor(observation),
+    riskFlags: assessment.flags,
+    routeFingerprint: fingerprint,
   };
 }
 

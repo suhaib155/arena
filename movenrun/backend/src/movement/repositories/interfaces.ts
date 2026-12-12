@@ -60,6 +60,15 @@ export interface MovementVerificationRecord {
   sealed: boolean | null;
   sealMethods: SealMethod[] | null;
   sealEventCount: number | null;
+  /**
+   * Anti-cheat soft signals, server-side only (see domain/antiCheat.ts).
+   * NULL or absent: the row predates the anti-cheat pass, or the session was
+   * rejected before it ran. An empty list means it ran and found nothing.
+   */
+  riskFlags?: string[] | null;
+  /** One-way hash of the route's shape, for refusing replays. NULL when the
+   *  route was too short to compare, or the row predates the column. */
+  routeFingerprint?: string | null;
   createdAt: Date;
 }
 
@@ -131,6 +140,21 @@ export interface MovementVerificationRepository {
   listByUser(userId: string, limit: number): Promise<MovementVerificationRecord[]>;
   /** How many verifications this user has stored since `since`. */
   countCreatedSince(userId: string, since: Date): Promise<number>;
+  /**
+   * A VERIFIED session of this user whose observation window overlaps
+   * [startTime, endTime], if any. One body cannot run two routes at once, so a
+   * second overlapping session is either a duplicate or a second device.
+   */
+  findOverlappingVerified(userId: string, startTime: number, endTime: number): Promise<MovementVerificationRecord | null>;
+  /**
+   * A VERIFIED session, from ANY account, with this route fingerprint. Not
+   * owner-scoped on purpose: the same recorded file uploaded from a second
+   * account is exactly the replay this exists to catch. Only the existence of
+   * a match is used; nothing about the other row is ever returned to a caller.
+   * Rejected rows are ignored so an honest run that was wrongly refused can
+   * never block anything later.
+   */
+  findVerifiedByRouteFingerprint(fingerprint: string): Promise<MovementVerificationRecord | null>;
 }
 
 /** In-memory implementation for tests. Mirrors the DB's uniqueness exactly. */
@@ -170,6 +194,21 @@ export class InMemoryMovementVerificationRepository
 
   async countCreatedSince(userId: string, since: Date): Promise<number> {
     return this.countSync(userId, since);
+  }
+
+  async findOverlappingVerified(userId: string, startTime: number, endTime: number): Promise<MovementVerificationRecord | null> {
+    for (const record of this.byKey.values()) {
+      if (record.userId === userId && record.status === "verified" &&
+          record.startTime < endTime && record.endTime > startTime) return record;
+    }
+    return null;
+  }
+
+  async findVerifiedByRouteFingerprint(fingerprint: string): Promise<MovementVerificationRecord | null> {
+    for (const record of this.byKey.values()) {
+      if (record.status === "verified" && record.routeFingerprint === fingerprint) return record;
+    }
+    return null;
   }
 
   private countSync(userId: string, since: Date): number {

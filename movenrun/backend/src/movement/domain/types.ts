@@ -26,6 +26,12 @@ export interface ObservedPoint {
   accuracy: number;
   /** Unix ms. */
   timestamp: number;
+  /**
+   * The phone's own report that this fix came from a mock-location provider
+   * (Android `Location.mocked`). Optional: only builds that read it send it,
+   * and only `true` means anything. A fix marked mocked rejects the session.
+   */
+  mocked?: boolean;
 }
 
 /** The complete client observation. Note what is absent: no distance, no
@@ -85,6 +91,18 @@ export interface MovementVerificationResult {
    * {@link sealSummary}, which carries no indices and no geometry.
    */
   sealEvaluation: SealEvaluation | null;
+  /**
+   * Anti-cheat soft signals (see `antiCheat.ts`). Server-side only: stored so
+   * anything that later pays out can require a clean session, never returned
+   * to the client. Empty when clean or when the session was rejected before
+   * the anti-cheat pass ran.
+   */
+  riskFlags: string[];
+  /**
+   * One-way, time-independent hash of the route's shape, used to refuse a
+   * replay of an earlier run. Null when the route is too short to compare.
+   */
+  routeFingerprint: string | null;
 }
 
 /**

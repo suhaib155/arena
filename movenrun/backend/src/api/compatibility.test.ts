@@ -84,7 +84,7 @@ test("compatibility candidate: app client, security API and movement rules on Po
       ["../node_modules/drizzle-kit/bin.cjs", "migrate"], { env: process.env }, (error) => {
         if (error) reject(new Error("Migration command failed")); else resolve();
       }));
-    assert.equal((await pool.query("select count(*)::int as n from drizzle.__drizzle_migrations")).rows[0].n, 11,
+    assert.equal((await pool.query("select count(*)::int as n from drizzle.__drizzle_migrations")).rows[0].n, 12,
       "the candidate carries migrations 0000 to 0010 only");
     assert.equal((await pool.query("select count(*)::int as n from pg_tables where tablename like 'gameplay%'")).rows[0].n, 0,
       "no gameplay (0011) table exists");
@@ -216,7 +216,9 @@ test("compatibility candidate: app client, security API and movement rules on Po
 
     // 4. Impossible jump: one fix 2 km away for a second. Rejected, and the
     //    whole estimate is reversed.
-    const long = captureWalk(longerWalk(epoch));
+    /* Starts after the short walk ends: one account cannot verify two runs
+       that overlap in time (anti-cheat). */
+    const long = captureWalk(longerWalk(epoch + 4 * 60_000));
     const jumped = long.accepted.map((p, i) => (i === Math.floor(long.accepted.length / 2) ? { ...p, lat: p.lat + 0.018 } : p));
     const jump = await client.submit(toRequest("compat-impossible-jump", jumped, long.session));
     assert.equal(jump.verification.status, "rejected");
@@ -244,7 +246,7 @@ test("compatibility candidate: app client, security API and movement rules on Po
     // 7. Provider outage after sign-in: the signed-in player keeps verifying
     //    walks, because a MovenRun session never consults the provider.
     provider.jwksUp = false;
-    const outageWalk = captureWalk({ ...longerWalk(epoch + 5 * 60_000), seed: 812 });
+    const outageWalk = captureWalk({ ...longerWalk(epoch + 12 * 60_000), seed: 812 });
     const during = await client.submit(toRequest("compat-during-outage", outageWalk.accepted, outageWalk.session));
     assert.equal(during.verification.status, "verified", during.verification.rejectionReasons.join("; "));
     provider.jwksUp = true;

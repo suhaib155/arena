@@ -45,7 +45,7 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
         }));
     }
     const migrationRows = await pool.query("select count(*)::int as count from drizzle.__drizzle_migrations");
-    assert.equal(migrationRows.rows[0].count, 11);
+    assert.equal(migrationRows.rows[0].count, 12);
     // A hosted database's automatic REST API must not reach any table: every
     // table has row level security on (and no policies).
     const openTables = await pool.query(

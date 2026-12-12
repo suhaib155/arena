@@ -65,9 +65,17 @@ export const movementVerifications = pgTable("movement_verifications", {
   sealed: boolean("sealed"),
   sealMethods: text("seal_methods").array().$type<SealMethod[]>(),
   sealEventCount: integer("seal_event_count"),
+  /* ── anti-cheat (migration 0011) ──────────────────────────────────────────
+     Both nullable: NULL means the row predates the anti-cheat pass. Flags are
+     short codes, server-side only and never returned to the client. The
+     fingerprint is a one-way hash of the route's shape (no coordinates), kept
+     only so a replayed route can be refused. */
+  riskFlags: text("risk_flags").array(),
+  routeFingerprint: text("route_fingerprint"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   userIdx: index("movement_verifications_user_idx").on(t.userId),
+  fingerprintIdx: index("movement_verifications_route_fingerprint_idx").on(t.routeFingerprint),
   /* The idempotency invariant, enforced by the DATABASE rather than by a
      process-local cache. Two concurrent retries of the same completed session
      race to insert; exactly one wins and the loser re-reads the winner's row.
