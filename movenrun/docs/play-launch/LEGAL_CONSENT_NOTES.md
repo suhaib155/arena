@@ -72,3 +72,43 @@ replies within 90 days.
 Courts: Sambhal, Uttar Pradesh (owner's choice). A lawyer should confirm a small district court suits the operator and players. Liability cap: INR 1,000 or 12 months of fees, whichever is higher (owner asked for the lowest cap; India sets no fixed minimum, and a lawyer should confirm a cap this low holds up). No blanks remain.
 They appear in `mobile/app/legal.tsx`, `website/terms/index.html` and
 `website/privacy/index.html`.
+
+## Web3 wording (added 2026-12-13)
+
+Compared with STEPN's terms (read on agreement.stepn.com on 2026-12-13) and
+Sweatcoin's US terms (sweatco.in/tnc-us): both say the operator can change how
+rewards are earned and take back rewards gained by cheating, which MovenRun's
+fair play section already does. STEPN also says wallet security is the user's
+job and that tokens may have no value. MovenRun now adds a "Wallets and web3"
+section: wallet and keys stay with the player, no recovery phrase is ever asked
+for, sign-in is a message signature with no transaction or fee, nothing is an
+investment or a promise of a future token or airdrop, and a sanctions line.
+
+Not copied on purpose: STEPN runs from the British Virgin Islands under BVI law
+and courts, and its terms bar residents of India, the US, mainland China and
+others. Sweatcoin uses US arbitration with a class action waiver. Neither fits
+an individual developer in India serving Indian players, so Indian law, Sambhal
+courts and the consumer forum carve-out stay.
+
+For a lawyer, before any token or on-chain reward ships: a separate legal
+entity, FIU-IND registration under the PMLA for virtual digital asset services,
+TDS under section 194S and the 30 percent tax on VDA gains, whether a reward is
+a "scheme" under the Banning of Unregulated Deposit Schemes Act or a prize
+competition, and the Play policy on blockchain content. The terms promise
+separate terms and fresh consent at that point.
+
+## Test tokens (owner's note, 2026-12-13)
+
+The owner plans to send players test tokens on a test network now, with a
+real token launch later. The terms, privacy page and in-app text now say test
+tokens may be sent on Base Sepolia, have no value, cannot be exchanged, may be
+reset, carry no right to a future token, and that on-chain transfers are public
+and cannot be deleted. The app itself still offers no minting or payouts; the
+backend blockchain layer is read only.
+
+For a lawyer and the Play listing: whether sending test tokens brings the app
+under Google Play's blockchain-based content policy (tokenized assets) and needs
+a declaration; whether any public talk of a future token or airdrop to players
+could be read as a promise of value; and the Data safety answer for wallet
+address use in transfers.
+
