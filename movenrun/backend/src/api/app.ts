@@ -2,6 +2,7 @@ import express from "express";
 import {
   users, authIdentities, authSessions, emailOtpChallenges, securityAuditEvents, wallets, walletLinkChallenges,
   accountCapacity, walletSignInChallenges, pendingAuthUserDeletions, walletSignInHandoffs, authUserCreations, googleSignInExchanges,
+  legalConsents,
 } from "../db/identity.schema.js";
 import { movementVerifications } from "../db/movement.schema.js";
 import { getDb } from "../db/client.js";
@@ -11,6 +12,7 @@ import { createIdentityServices } from "../identity/http/wiring.js";
 import { createIdentityRouter } from "../identity/http/router.js";
 import { createProductionMovementRouter } from "../movement/http/productionRouter.js";
 import { createDrizzleAccountDeletionStore } from "../identity/accountDeletion.js";
+import { createDrizzleLegalConsentStore } from "../identity/legal/legalConsent.js";
 import { SupabaseAuthClient, SupabaseTokenVerifier } from "../identity/providers/supabaseAuth.js";
 import { EoaSignatureVerifier } from "../identity/providers/eoaVerifier.js";
 import { createDrizzleSignInStores } from "../identity/repositories/signInStores.js";
@@ -78,7 +80,7 @@ export function createApiApp(config: ApiConfig) {
       // Probe migrated columns, not just database connectivity. No rows or
       // coordinates are selected and no connection errors reach the logs.
       for (const table of [users, authIdentities, authSessions, emailOtpChallenges, securityAuditEvents, wallets, walletLinkChallenges,
-        accountCapacity, walletSignInChallenges, pendingAuthUserDeletions, walletSignInHandoffs, authUserCreations, googleSignInExchanges, movementVerifications]) {
+        accountCapacity, walletSignInChallenges, pendingAuthUserDeletions, walletSignInHandoffs, authUserCreations, googleSignInExchanges, legalConsents, movementVerifications]) {
         await db.select().from(table).limit(0);
       }
       res.json({ status: "ready", database: "ready", signIn: "supabase" });
@@ -99,6 +101,7 @@ export function createApiApp(config: ApiConfig) {
     accountDeletion: createDrizzleAccountDeletionStore(db),
     supabaseSignIn,
     emailOtpEnabled: false,
+    legalConsents: createDrizzleLegalConsentStore(db),
   }));
   app.use("/movement", createProductionMovementRouter(config));
   app.use((_req, res) => { res.status(404).json({ error: "not_found" }); });

@@ -15,6 +15,7 @@
  *  - wallet rows and wallet-link challenges (none exist in Play v1, but any
  *    left by an earlier preview build go too);
  *  - the account's security audit history;
+ *  - its terms and privacy acceptance records (legal_consents);
  *  - the user row itself;
  *  - the Supabase Auth user behind "Continue with Google" / "Continue with
  *    Wallet": queued in the same transaction and removed at the provider right
@@ -36,6 +37,7 @@ import {
   authIdentities,
   authSessions,
   emailOtpChallenges,
+  legalConsents,
   pendingAuthUserDeletions,
   securityAuditEvents,
   users,
@@ -54,6 +56,7 @@ export interface ErasureCounts {
   walletChallenges: number;
   auditEvents: number;
   movementSessions: number;
+  legalConsents: number;
 }
 
 export interface ErasureResult extends ErasureCounts {
@@ -108,6 +111,7 @@ export function createDrizzleAccountDeletionStore(db: Db): AccountDeletionStore 
         const otpChallenges = emails.length
           ? await tx.delete(emailOtpChallenges).where(inArray(emailOtpChallenges.normalizedEmail, emails)).returning({ id: emailOtpChallenges.id })
           : [];
+        const consentRows = await tx.delete(legalConsents).where(eq(legalConsents.userId, userId)).returning({ id: legalConsents.id });
         const auditEvents = await tx.delete(securityAuditEvents).where(eq(securityAuditEvents.userId, userId)).returning({ id: securityAuditEvents.id });
         const userRows = locked.length
           ? await tx.delete(users).where(eq(users.id, userId)).returning({ id: users.id })
@@ -132,6 +136,7 @@ export function createDrizzleAccountDeletionStore(db: Db): AccountDeletionStore 
           walletChallenges: walletChallenges.length,
           auditEvents: auditEvents.length,
           movementSessions: movementSessions.length,
+          legalConsents: consentRows.length,
           providerSubjects,
         };
       });
