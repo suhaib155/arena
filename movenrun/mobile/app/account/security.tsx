@@ -26,6 +26,7 @@ import { isFeatureInRelease } from "@/lib/releaseScope";
 import { deletionAlertCopy } from "@/lib/accountDeletionCopy";
 import { authErrorMessage } from "@/lib/emailAuth";
 import { useGameStore } from "@/store/useGameStore";
+import { MotionSensorChoice } from "@/components/MotionSensorChoice";
 
 function providerLabel(provider: string): string {
   switch (provider) {
@@ -301,6 +302,8 @@ export default function SecurityScreen() {
             ) : null}
           </>
         ) : null}
+
+        {signedIn ? <MotionSensorChoice /> : null}
 
         <SectionHeader title="Sign out" />
         <Button
