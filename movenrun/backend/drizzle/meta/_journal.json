@@ -85,6 +85,13 @@
       "when": 1785177600000,
       "tag": "0011_movement_anti_cheat",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1785264000000,
+      "tag": "0012_legal_consents",
+      "breakpoints": true
     }
   ]
 }

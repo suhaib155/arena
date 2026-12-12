@@ -45,7 +45,7 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
         }));
     }
     const migrationRows = await pool.query("select count(*)::int as count from drizzle.__drizzle_migrations");
-    assert.equal(migrationRows.rows[0].count, 12);
+    assert.equal(migrationRows.rows[0].count, 13);
     // A hosted database's automatic REST API must not reach any table: every
     // table has row level security on (and no policies).
     const openTables = await pool.query(
@@ -262,6 +262,15 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
     const userId = me.user.id as string;
     assert.ok(userId);
 
+    // The account accepts the current terms, so deletion must erase that record too.
+    const consentNow = await (await request("/identity/legal/consent", undefined, token)).json();
+    assert.equal(consentNow.accepted, false);
+    const accepted = await request("/identity/legal/consent", {
+      version: consentNow.currentVersion, termsAccepted: true, privacyAcknowledged: true, ageConfirmed: true, motionSensors: false,
+    }, token);
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).accepted, true);
+
     assert.equal((await request("/identity/account/delete", {})).status, 401);
     assert.equal((await request("/identity/account/delete", {}, token)).status, 400);
     assert.equal((await request("/identity/account/delete", { confirm: "delete" }, token)).status, 400);
@@ -271,6 +280,7 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
     assert.equal(deletedBody.deleted, true);
     assert.equal(deletedBody.erased.users, 1);
     assert.equal(deletedBody.erased.movementSessions, 1);
+    assert.equal(deletedBody.erased.legalConsents, 1);
     assert.ok(!JSON.stringify(deletedBody).includes(email));
     assert.ok(!JSON.stringify(deletedBody).includes(userId));
 
@@ -283,6 +293,7 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
     for (const [table, column] of [
       ["users", "id"], ["auth_identities", "user_id"], ["auth_sessions", "user_id"], ["wallets", "user_id"],
       ["wallet_link_challenges", "user_id"], ["security_audit_events", "user_id"], ["movement_verifications", "user_id"],
+      ["legal_consents", "user_id"],
     ] as const) {
       const left = await pool.query(`select count(*)::int as count from ${table} where ${column} = $1`, [userId]);
       assert.equal(left.rows[0].count, 0, `${table} still holds the deleted account`);

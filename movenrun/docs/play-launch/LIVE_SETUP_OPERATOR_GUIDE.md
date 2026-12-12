@@ -35,6 +35,7 @@ recorded hashes equal the pinned list, E-32).
 | 0009_new_account_quota | `02c0b1648cab` | `max_new_per_hour` (50), `auth_user_creations`, index on `users.created_at`, the hook with the quota | No |
 | 0010_google_sign_in_exchanges | `b70dff79bb4b` | `google_sign_in_exchanges` (one MovenRun session per Google sign-in) | No |
 | 0011_movement_anti_cheat | `b08726456b5d` | Two nullable columns on `movement_verifications` (`risk_flags`, `route_fingerprint`) and an index on the fingerprint | No |
+| 0012_legal_consents | `0296edbaa856` | `legal_consents` (which terms version each account accepted, its own 18+ confirmation and the optional motion sensor choice), RLS on | No |
 
 None of them drops, deletes, truncates or touches the `auth` schema. Full
 hashes: `backend/drizzle/CHECKSUMS.sha256`.

@@ -158,6 +158,11 @@ paths:
                     items: { $ref: "#/components/schemas/PublicIdentity" }
         "401": { $ref: "#/components/responses/Error" }
 
+  /legal/consent:
+    get: { tags: [legal], summary: "Whether this account accepted the current terms and privacy notice. Account from the session only. 503 when no consent store is wired.", security: [{ bearerAuth: [] }], responses: { "200": { description: "currentVersion, accepted, consent (version, ageConfirmed, motionSensors, acceptedAt, updatedAt) or null" }, "401": { $ref: "#/components/responses/Error" }, "503": { $ref: "#/components/responses/Error" } } }
+    post: { tags: [legal], summary: "Record acceptance of the current version. Body (strict) version, termsAccepted true, privacyAcknowledged true, ageConfirmed true, motionSensors boolean. A repeat keeps the first acceptedAt.", security: [{ bearerAuth: [] }], responses: { "200": { description: "Same shape as GET" }, "400": { $ref: "#/components/responses/Error" }, "401": { $ref: "#/components/responses/Error" }, "409": { $ref: "#/components/responses/Error" } } }
+  /legal/consent/motion:
+    post: { tags: [legal], summary: "Switch the optional motion sensor consent on or off. Body (strict) motionSensors boolean. 409 until the current terms are accepted.", security: [{ bearerAuth: [] }], responses: { "200": { description: "Same shape as GET /legal/consent" }, "400": { $ref: "#/components/responses/Error" }, "401": { $ref: "#/components/responses/Error" }, "409": { $ref: "#/components/responses/Error" } } }
   /identities:
     get:
       tags: [identity]

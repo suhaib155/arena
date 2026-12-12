@@ -32,6 +32,7 @@ table changes.
 | `account_capacity` | None (the cap and the hourly new-account quota) | 1,000-account limit, at most 50 new accounts an hour | — |
 | `auth_user_creations` | None (a timestamp only, no user id) | Hourly new-account quota in the Supabase hook | Deleted after a day |
 | `movement_verifications` | Distance, duration, pause total, mode, rules version, times, H3 res-8 cells crossed (~0.74 km² each), confidence, rejection reasons, seal summary, anti-cheat risk flags, a one-way hash of the route (to refuse the same route replayed) | Verified progress, dedupe | Until deletion |
+| `legal_consents` | User id, terms version accepted, the player's own "18 or older" confirmation, the optional motion sensor choice, accept and change times | Proof of what the player agreed to and when (DPDP Act s.6(10)); motion sensors can be switched off at any time (migration 0012, not yet on any database) | Deleted with the account |
 | `security_audit_events` | User id, event type, redacted metadata | Security | Deleted with the account; one anonymous `account_deleted` row kept |
 | `wallets`, `wallet_link_challenges` | None created in v1 | Deferred | Deleted with the account |
 
