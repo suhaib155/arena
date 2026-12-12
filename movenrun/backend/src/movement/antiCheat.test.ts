@@ -23,13 +23,14 @@ import {
   assessMovement,
   maxWindowAverage,
   routeFingerprint,
+  stepsCannotExplainDistance,
   SUSTAINED_SPEED_LIMITS,
 } from "./domain/antiCheat.js";
 import type { ObservedPoint } from "./domain/types.js";
 import { verifyMovement, type VerifyMovementDeps } from "./domain/verification.js";
 import { detectMovementAnomalies } from "./http/productionRouter.js";
 import { createMovementRouter } from "./http/router.js";
-import { submitMovementSchema } from "./http/validation.js";
+import { MAX_SESSION_STEPS, submitMovementSchema } from "./http/validation.js";
 import { InMemoryMovementVerificationRepository } from "./repositories/interfaces.js";
 import { MovementVerificationService } from "./services/movementVerification.service.js";
 import { captureWalk, line, observationOf, type WalkScenario } from "./testing/syntheticWalks.js";
@@ -199,6 +200,96 @@ test("the request schema accepts the mocked flag and still rejects unknown field
   assert.equal(submitMovementSchema.safeParse(body({ mocked: true })).success, true);
   assert.equal(submitMovementSchema.safeParse(body({ mocked: "yes" })).success, false);
   assert.equal(submitMovementSchema.safeParse(body({ trusted: true })).success, false);
+});
+
+/* ── step counter against distance ────────────────────────────────────────── */
+
+/* Honest step counts use ordinary strides: about 0.75 m walking, 1.1 m jogging
+   and 1.5 m running fast. A fake location app on a phone that is not moving
+   draws a route the step counter barely notices. */
+const HONEST_STEPS: [string, WalkScenario, number][] = [
+  ["a steady walk", HONEST[0]![1], 1200],
+  ["an easy jog", HONEST[1]![1], 2200],
+  ["a fast run", HONEST[2]![1], 2000],
+  ["a run with a pause", HONEST[4]![1], 1900],
+];
+
+for (const [name, s, steps] of HONEST_STEPS) {
+  test(`honest with steps: ${name} is verified with no flags`, () => {
+    const { points, session } = capture(s);
+    const result = verifyMovement({ ...observationOf(points, session), motion: { steps } }, deps);
+    assert.equal(result.status, "verified", result.rejectionReasons.join("; "));
+    assert.deepEqual(result.riskFlags, []);
+  });
+}
+
+test("a fake location jog on a phone lying still is flagged for too few steps, not refused", () => {
+  const { points, session } = capture(HONEST[1]![1]);
+  const result = verifyMovement({ ...observationOf(points, session), motion: { steps: 14 } }, deps);
+  assert.equal(result.status, "verified", "a step counter can miss steps, so this alone never refuses");
+  assert.deepEqual(result.riskFlags, ["too_few_steps"]);
+  assert.ok((result.confidence ?? 1) <= 0.55, "the flag lowers stored confidence a lot");
+});
+
+test("no steps at all over a long walk is flagged", () => {
+  const { points, session } = capture(HONEST[0]![1]);
+  const result = verifyMovement({ ...observationOf(points, session), motion: { steps: 0 } }, deps);
+  assert.ok(result.riskFlags.includes("too_few_steps"));
+});
+
+test("a short walk is never judged on steps, and no step count means no judgement", () => {
+  const short = capture(scenario(330, { legs: [warm, { kind: "move", path: line(300), speedMps: 1.4 }] }));
+  const shortResult = verifyMovement({ ...observationOf(short.points, short.session), motion: { steps: 0 } }, deps);
+  assert.deepEqual(shortResult.riskFlags, []);
+  const long = capture(HONEST[1]![1]);
+  assert.deepEqual(verifyMovement(observationOf(long.points, long.session), deps).riskFlags, []);
+});
+
+test("the step check sits at 3 metres per step over at least 500 metres", () => {
+  const stretch = drawnRoute(600, 1.0); // 600 m of observed ground
+  assert.equal(stepsCannotExplainDistance([stretch], { steps: 201 }), false, "just under 3 m per step");
+  assert.equal(stepsCannotExplainDistance([stretch], { steps: 199 }), true, "just over 3 m per step");
+  assert.equal(stepsCannotExplainDistance([drawnRoute(400, 1.0)], { steps: 0 }), false, "under 500 m");
+  assert.equal(stepsCannotExplainDistance([stretch], undefined), false, "no count sent");
+});
+
+test("the request schema takes one whole step count and nothing else under motion", () => {
+  const body = (motion: unknown) => ({ sessionId: "ac-steps-0001", ...observationOf(drawnRoute(60, 1.4)), motion });
+  assert.equal(submitMovementSchema.safeParse(body({ steps: 0 })).success, true);
+  assert.equal(submitMovementSchema.safeParse(body({ steps: 1834 })).success, true);
+  assert.equal(submitMovementSchema.safeParse(body({ steps: -1 })).success, false);
+  assert.equal(submitMovementSchema.safeParse(body({ steps: 12.5 })).success, false);
+  assert.equal(submitMovementSchema.safeParse(body({ steps: MAX_SESSION_STEPS + 1 })).success, false);
+  assert.equal(submitMovementSchema.safeParse(body({ steps: 10, accelerometer: [1, 2] })).success, false);
+  assert.equal(submitMovementSchema.safeParse(body({})).success, false);
+  const { motion: _omit, ...withoutMotion } = body(undefined);
+  assert.equal(submitMovementSchema.safeParse(withoutMotion).success, true, "older builds send no motion");
+});
+
+test("a step count sent to the server reaches the check, and the flag stays server side", async () => {
+  const { service: svc, repository } = service();
+  const app = express();
+  app.use(express.json({ limit: "2mb" }));
+  app.use("/movement", createMovementRouter({ service: svc, verifyBearer: async () => ({ userId: "runner-g" }) }));
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  try {
+    const { port } = server.address() as AddressInfo;
+    const { points, session } = capture(scenario(331, { legs: [warm, { kind: "move", path: line(2400), speedMps: 3.0 }] }));
+    const res = await fetch(`http://127.0.0.1:${port}/movement/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer t" },
+      body: JSON.stringify({ sessionId: "ac-motion-route1", ...observationOf(points, session), motion: { steps: 9 } }),
+    });
+    const text = await res.text();
+    assert.equal(res.status, 201, text);
+    assert.ok(!/too_few_steps|riskFlags|steps/.test(text), text);
+    const stored = await repository.findByUserSession("runner-g", "ac-motion-route1");
+    assert.deepEqual(stored?.riskFlags, ["too_few_steps"]);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });
 
 /* ── drawn and copied routes ──────────────────────────────────────────────── */

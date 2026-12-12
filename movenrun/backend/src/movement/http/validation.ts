@@ -78,6 +78,22 @@ const sessionMetadataSchema = z
   })
   .strict();
 
+/** Upper bound on one session's step count: about thirty hours of steady
+ *  running. Anything above it is not a phone's honest count. */
+export const MAX_SESSION_STEPS = 200_000;
+
+/**
+ * The step counter's total for the session. One whole number, nothing else:
+ * no raw accelerometer data, no timings. Optional, because older builds,
+ * phones without a step sensor and players who declined motion access send
+ * none, and that is never held against a run.
+ */
+const motionSummarySchema = z
+  .object({
+    steps: z.number().int().min(0).max(MAX_SESSION_STEPS),
+  })
+  .strict();
+
 export const submitMovementSchema = z
   .object({
     sessionId: z.string().regex(CLIENT_SESSION_ID_RE),
@@ -95,6 +111,7 @@ export const submitMovementSchema = z
      * `docs/SESSION_MODEL.md` for the removal milestone.
      */
     session: sessionMetadataSchema.optional(),
+    motion: motionSummarySchema.optional(),
   })
   .strict();
 

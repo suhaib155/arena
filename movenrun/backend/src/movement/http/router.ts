@@ -128,6 +128,7 @@ export function createMovementRouter(deps: MovementRouterDeps): Router {
           endTime: body.endTime,
           points: body.points,
           session: body.session,
+          ...(body.motion ? { motion: body.motion } : {}),
         },
       });
       res.status(created ? 201 : 200).json(toPublicVerification(record));

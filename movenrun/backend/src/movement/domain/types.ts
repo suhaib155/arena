@@ -34,6 +34,18 @@ export interface ObservedPoint {
   mocked?: boolean;
 }
 
+/**
+ * What the phone's step counter saw during the session, when the app could
+ * read it. Optional: older builds, phones without a step sensor and players
+ * who turned motion access down simply send nothing, and nothing is held
+ * against them for that. Only one number travels, the total step count; no
+ * raw sensor readings ever leave the phone.
+ */
+export interface MotionSummary {
+  /** Steps the phone counted between the start and the end of the session. */
+  steps: number;
+}
+
 /** The complete client observation. Note what is absent: no distance, no
  *  duration, no hexes, no XP, no capture, no trust score, no wallet, no user
  *  id. The client reports what its sensors saw; the server decides everything
@@ -58,6 +70,8 @@ export interface MovementObservation {
    * had.
    */
   session?: SessionMetadata;
+  /** Step count from the phone's motion sensor. See {@link MotionSummary}. */
+  motion?: MotionSummary;
 }
 
 /** What the server derived. Every field here is server-computed. */
