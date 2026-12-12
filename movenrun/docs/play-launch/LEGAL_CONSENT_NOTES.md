@@ -97,3 +97,18 @@ a "scheme" under the Banning of Unregulated Deposit Schemes Act or a prize
 competition, and the Play policy on blockchain content. The terms promise
 separate terms and fresh consent at that point.
 
+## Test tokens (owner's note, 2026-12-13)
+
+The owner plans to send players test tokens on a test network now, with a
+real token launch later. The terms, privacy page and in-app text now say test
+tokens may be sent on Base Sepolia, have no value, cannot be exchanged, may be
+reset, carry no right to a future token, and that on-chain transfers are public
+and cannot be deleted. The app itself still offers no minting or payouts; the
+backend blockchain layer is read only.
+
+For a lawyer and the Play listing: whether sending test tokens brings the app
+under Google Play's blockchain-based content policy (tokenized assets) and needs
+a declaration; whether any public talk of a future token or airdrop to players
+could be read as a promise of value; and the Data safety answer for wallet
+address use in transfers.
+
