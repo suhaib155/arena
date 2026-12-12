@@ -20,6 +20,7 @@ import {
 import type { RefreshOutcome, RestoreKind, UnavailableCode } from "../lib/authLifecycle";
 import { deletionOutcomeFromResponse, type DeletionOutcome } from "../lib/accountDeletionCopy";
 import { AuthedJsonTransport, type AuthedRequestInit } from "./authedTransport";
+import type { AcceptConsentBody, ServerConsentState } from "../lib/legalConsent";
 import { verificationGeneration, setVerificationAccount } from "./verificationPrivacy";
 import { clearPendingQueue } from "./verificationQueue";
 
@@ -482,6 +483,20 @@ export class IdentityApiClient {
     const generation = verificationGeneration();
     await Promise.all([clearing, this.writeCredentials(generation, () => this.store.clear())]);
     return deletionOutcomeFromResponse(body);
+  }
+
+  // ---- terms and privacy consent ------------------------------------------
+  /** Whether this account accepted the terms version the server carries. */
+  getLegalConsent(): Promise<ServerConsentState> {
+    return this.request("/identity/legal/consent", { auth: true });
+  }
+  /** Record acceptance. The server takes the account from the session. */
+  acceptLegalConsent(body: AcceptConsentBody): Promise<ServerConsentState> {
+    return this.request("/identity/legal/consent", { method: "POST", auth: true, body });
+  }
+  /** Switch the optional motion sensor consent on or off. */
+  setMotionSensorConsent(motionSensors: boolean): Promise<ServerConsentState> {
+    return this.request("/identity/legal/consent/motion", { method: "POST", auth: true, body: { motionSensors } });
   }
 
   // ---- reads --------------------------------------------------------------

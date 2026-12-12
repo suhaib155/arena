@@ -1,6 +1,7 @@
 export const EDUCATION_TOPICS = ["territory", "deeds", "clubs"] as const;
 export type EducationTopic = typeof EDUCATION_TOPICS[number];
-export const LEGAL_VERSION = "v1-2026-11-02";
+/** Matches the server's CURRENT_LEGAL_VERSION; bump both when the terms change. */
+export const LEGAL_VERSION = "v2-2026-12-12";
 export const EDUCATION_STORAGE_KEY = "movenrun-education-v1";
 
 export interface EducationState {

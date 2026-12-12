@@ -17,21 +17,26 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header>
   <a class="brand" href="/"><svg viewBox="0 0 40 44" aria-hidden="true"><polygon points="20,2 38,12 38,32 20,42 2,32 2,12"/></svg>MovenRun</a>
-  <nav class="links" aria-label="Help and policies"><a href="/privacy/">Privacy</a><a href="/account-deletion/">Delete account</a><a href="/support/">Support</a></nav>
+  <nav class="links" aria-label="Help and policies"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/account-deletion/">Delete account</a><a href="/support/">Support</a></nav>
 </header>
 <main id="main">
+<!-- DRAFT update, not legal advice. Every [bracketed] item is for the owner to fill in, and a lawyer should review this page before it is published. -->
 <h1>Privacy policy</h1>
-<p class="meta">Effective 2 November 2026 · Applies to the MovenRun Android app (package io.movenrun.app) version 1.0 and the MovenRun account service.</p>
+<p class="meta">Version v2-2026-12-12 · Effective [Effective date] (replaces the version of 2 November 2026) · Applies to the MovenRun Android app (package io.movenrun.app) version 1.0 and the MovenRun account service.</p>
 <p class="lede">MovenRun is a walking and running game. It uses your location while you play to draw your route and measure your progress. This policy explains exactly what we collect, why, who processes it, how long we keep it, and how to delete it.</p>
 
 <h2 id="who">Who we are</h2>
-<p>MovenRun is developed and operated by Team MovenRun ("we", "us"). For any privacy question or request, email <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>.</p>
+<p>MovenRun is developed and operated by [Company legal name], [Registered address], India ("we", "us"). For any privacy question or request, email <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>.</p>
+<p><strong>Grievance Officer:</strong> [Grievance Officer name], [Grievance Officer email]. You can write to the Grievance Officer about any concern with how we handle your data.</p>
 
 <h2 id="summary">Summary</h2>
 <ul>
   <li>Location is used <strong>only while the app is open</strong> and you are in a movement session, or when you tap Locate me on a map. MovenRun never tracks you in the background.</li>
   <li>You can play without an account. Your progress then stays on your phone.</li>
   <li>You can sign in with Google or with a crypto wallet. With Google we receive your email address and basic profile; with a wallet we receive only your public wallet address. We also store a summary of each session you save. We do <strong>not</strong> store your raw GPS route on our servers.</li>
+  <li>To keep the game fair, we check saved sessions for cheating and keep the result as short risk flags and a one-way code made from the route.</li>
+  <li>Motion sensors are optional and off unless you switch them on. If you do, only a step total for each session is used.</li>
+  <li>We ask for your agreement once when you use an account, and again if this policy changes in a way that matters. We keep a record of what you agreed to.</li>
   <li>We do not sell your data, show ads, or use advertising or analytics trackers.</li>
   <li>You can delete your account and its data in the app or on our <a href="/account-deletion/">account deletion page</a>.</li>
 </ul>
@@ -46,6 +51,9 @@
     <tr><td>Wallet sign-in: your public wallet address and the signed sign-in message</td><td>When you choose Continue with Wallet</td><td>To prove you control the address and recognise you when you sign in again. We never receive your private key or recovery phrase, never read your balance and never request a transaction</td><td>Held by our sign-in provider (Supabase Auth); our server keeps the sign-in provider's user id, and the signed message for up to a day</td></tr>
     <tr><td>Sign-in sessions: a device label such as "Android device", a one-way hash of the app's user agent, sign-in times</td><td>When you sign in or refresh your session</td><td>To keep you signed in and let you see and sign out your devices</td><td>Stored on our server</td></tr>
     <tr><td>Your network address</td><td>When you sign in</td><td>To limit repeated sign-in attempts and protect accounts from abuse</td><td>Used in memory by our server and seen by our sign-in provider; not stored in our database</td></tr>
+    <tr><td>Fair play result: short risk flags (for example "speed too high" or "mock location detected") and a one-way code made from the route that cannot be turned back into the route</td><td>When a signed-in session is verified</td><td>To keep the game fair: to spot impossible speeds, faked locations and the same route submitted twice</td><td>Stored on our server with the session summary</td></tr>
+    <tr><td>Step total for a session (optional)</td><td>Only if you switch on motion sensors and use an app version that supports it</td><td>To check that a session's distance was walked or run, not ridden</td><td>Sent with the session and checked by our server. You can switch this off at any time in Account security</td></tr>
+    <tr><td>Consent record: the version of the terms and this policy you accepted, your confirmation that you are 18 or older, your motion sensor choice, and when you agreed or changed it</td><td>When you agree with an account, and when you change the motion sensor choice</td><td>To show what you agreed to and when, as Indian law requires us to be able to do</td><td>Stored on our server with your account</td></tr>
     <tr><td>Game progress: XP, level, streak, quests, badges, saved route reviews (without coordinates)</td><td>As you play</td><td>To run the game</td><td>Stored on your phone only</td></tr>
   </tbody>
 </table></div>
@@ -63,10 +71,11 @@
   <li><strong>Google Play</strong> distributes the app and may provide us with aggregated crash and performance statistics under Google's terms.</li>
 </ul>
 <p>The app contains no advertising SDKs and no third-party analytics or crash-reporting SDKs.</p>
+<p><strong>Processing outside India.</strong> As listed above, our sign-in provider and server host keep account data in the United States, and Google processes map requests on its own systems. We transfer data only to providers that need it to run MovenRun, and only to countries the Government of India has not restricted.</p>
 
 <h2 id="retention">How long we keep data</h2>
 <ul>
-  <li><strong>Account data</strong> (your Google email address or wallet sign-in, sign-in sessions, verified session summaries) is kept until you delete your account.</li>
+  <li><strong>Account data</strong> (your Google email address or wallet sign-in, sign-in sessions, verified session summaries with their fair play results, and your consent record) is kept until you delete your account.</li>
   <li><strong>Wallet sign-in messages</strong> expire after 5 minutes and are deleted within a day. One-time codes that carry a wallet sign-in back to the app are stored only as a one-way hash, expire after 5 minutes and are deleted within a day.</li>
   <li><strong>Unsent sessions</strong> waiting for a connection are kept on your phone for up to 7 days, and are deleted when they are sent, expire, are discarded, or you sign out.</li>
   <li><strong>On your phone</strong>, game progress stays until you reset progress, delete your account in the app, or uninstall the app.</li>
@@ -78,26 +87,35 @@
 
 <h2 id="choices">Your choices and rights</h2>
 <ul>
-  <li>Location permission is controlled in your phone's settings. You can deny it; the app then explains that a movement session needs location and you can still browse the rest of the app.</li>
-  <li>You can play without an account, sign out at any time, and sign out all devices from Account security.</li>
-  <li>You can ask us for a copy of your account data, or to correct or delete it, by emailing <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>. Depending on where you live, you may have further rights under local law, including the right to complain to your data protection authority.</li>
+<li>Location permission is controlled in your phone's settings. You can deny it; the app then explains that a movement session needs location and you can still browse the rest of the app.</li>
+<li>You can play without an account, sign out at any time, and sign out all devices from Account security.</li>
+<li>You can switch motion sensors on or off at any time in <strong>Account security</strong>. Switching off is as easy as switching on.</li>
 </ul>
+<p>Under India's Digital Personal Data Protection Act, 2023, you have the right to:</p>
+<ul>
+<li>get a summary of the personal data we hold about you and how we use it, and the names of the providers we share it with;</li>
+<li>have your data corrected, completed, updated or erased;</li>
+<li>withdraw your consent at any time. Withdrawing does not affect what we did before, and it may mean we can no longer provide your account. To withdraw all consent, delete your account;</li>
+<li>name another person to use these rights for you if you die or become unable to;</li>
+<li>have a grievance answered by us.</li>
+</ul>
+<p>To use any of these rights, email our Grievance Officer at [Grievance Officer email] or <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>. We will reply within [30] days. If you are not satisfied with our answer, you can complain to the <strong>Data Protection Board of India</strong>.</p>
 
 <h2 id="security">Security</h2>
 <p>All traffic between the app and our server uses HTTPS. Sign-in tokens are stored in Android's secure keystore. Session tokens and one-time codes are stored on the server only as hashes. Google sign-in uses PKCE, and wallet sign-in uses single-use messages that expire after 5 minutes. No security measure is perfect; if we learn of a breach affecting your data, we will notify you as the law requires.</p>
 
 <h2 id="children">Children</h2>
-<p>MovenRun is not directed at children under 13, and we do not knowingly collect their data. If you believe a child has created an account, contact us and we will delete it.</p>
+<p>MovenRun accounts are for people 18 or older, and everyone who creates one confirms their age. Guests of any age can play without an account, and in that case nothing is sent to us. We do not knowingly create accounts for, track or target anyone under 18. If you believe someone under 18 has an account, contact us and we will delete it.</p>
 
 <h2 id="no-money">No payments or tokens; wallets for sign-in only</h2>
 <p>This version of MovenRun has no purchases, no payouts, no tokens and no digital ownership. A crypto wallet can be used to sign in, and for nothing else: MovenRun does not hold, create or manage wallets, does not read balances, and never asks for a transaction or payment. XP, levels and badges are in-app progress with no cash value.</p>
 
 <h2 id="changes">Changes to this policy</h2>
-<p>If we change how MovenRun handles your data, we will update this page and its effective date, and tell you in the app before the change applies to data already collected.</p>
+<p>If we change how MovenRun handles your data in a way that matters, we will update this page, its version and its effective date, show you the new version in the app, and ask you to agree again before the change applies to your account.</p>
 </main>
 <footer>
-  <p>MovenRun is provided by Team MovenRun. Contact: <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>.</p>
-  <p><a href="/privacy/">Privacy policy</a> · <a href="/account-deletion/">Delete your account</a> · <a href="/support/">Support</a> · <a href="/">MovenRun website</a></p>
+  <p>MovenRun is provided by [Company legal name]. Contact: <a href="mailto:info@movenrun.xyz">info@movenrun.xyz</a>.</p>
+  <p><a href="/terms/">Terms of use</a> · <a href="/privacy/">Privacy policy</a> · <a href="/account-deletion/">Delete your account</a> · <a href="/support/">Support</a> · <a href="/">MovenRun website</a></p>
 </footer>
 </body>
 </html>

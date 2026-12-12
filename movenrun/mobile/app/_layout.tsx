@@ -19,6 +19,7 @@ import { isDecidingStartup, type StartupRoute } from "@/lib/startupDecision";
 import { installExpoSecureSessionStore } from "@/lib/secureSessionExpo";
 import { installAsyncVerificationQueueStore } from "@/services/verificationQueueStorage";
 import { useVerificationRetry } from "@/hooks/useVerificationRetry";
+import { useLegalConsentGate } from "@/hooks/useLegalConsentGate";
 import { ensureShareCacheClean } from "@/services/shareCache";
 import { isRouteInRelease } from "@/lib/releaseScope";
 
@@ -165,6 +166,8 @@ function RootNavigator() {
   }, [resumeRestoreQuietly]);
   const navigationPending = useStartupRouting(decision.route);
   useReleaseRouteGuard();
+  // Signed-in players accept the current terms once, recorded on the server.
+  useLegalConsentGate();
 
   const deciding = isDecidingStartup(decision) || navigationPending;
 
@@ -198,6 +201,7 @@ function RootNavigator() {
         <Stack.Screen name="settings/technical" />
         <Stack.Screen name="help" />
         <Stack.Screen name="legal" />
+        <Stack.Screen name="consent" options={{ gestureEnabled: false }} />
         <Stack.Screen name="route/review-history" />
         <Stack.Screen name="route/passport" />
         <Stack.Screen name="route/proof" />
