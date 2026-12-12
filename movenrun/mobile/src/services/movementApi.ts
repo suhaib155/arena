@@ -32,6 +32,8 @@ import type { AuthedJsonTransport } from "./authedTransport";
 /** One raw device observation. Exactly the fields the server accepts. */
 export interface ObservedPoint {
   breakBefore?: boolean;
+  /** Present, and true, only when the phone reported a fake location for this fix. */
+  mocked?: boolean;
   lat: number;
   lng: number;
   /** Reported horizontal accuracy in metres. */
@@ -86,7 +88,7 @@ function serializeRequest(request: SubmitMovementRequest): {
   sessionId: string;
   startTime: number;
   endTime: number;
-  points: { lat: number; lng: number; accuracy: number; timestamp: number; breakBefore?: boolean }[];
+  points: { lat: number; lng: number; accuracy: number; timestamp: number; breakBefore?: boolean; mocked?: boolean }[];
   session?: {
     mode: string;
     rulesVersion: number;
@@ -105,6 +107,7 @@ function serializeRequest(request: SubmitMovementRequest): {
       accuracy: p.accuracy,
       timestamp: p.timestamp,
       ...(p.breakBefore === true ? { breakBefore: true } : {}),
+      ...(p.mocked === true ? { mocked: true } : {}),
     })),
   };
   if (!request.session) return body;

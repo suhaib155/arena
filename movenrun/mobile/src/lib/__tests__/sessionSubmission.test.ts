@@ -452,6 +452,21 @@ test("unknown accuracy is reported as the honest ceiling, never as perfect", () 
   assert.notEqual(obs.points[0].accuracy, 0, "0 would claim a perfect fix we did not observe");
 });
 
+test("a fix the phone reported as fake keeps that flag, and an honest fix gets none", () => {
+  const obs = toObservations({
+    points: [
+      { latitude: 51.5, longitude: -0.12, timestamp: START, accuracy: 5 },
+      { latitude: 51.5001, longitude: -0.12, timestamp: START + 5_000, accuracy: 5, mocked: true },
+      { latitude: 51.5002, longitude: -0.12, timestamp: START + 10_000, accuracy: 5, mocked: false },
+    ],
+    durationMs: 10_000,
+    finishedAt: START + 10_000,
+  });
+  assert.ok(!("mocked" in obs.points[0]));
+  assert.equal(obs.points[1].mocked, true);
+  assert.ok(!("mocked" in obs.points[2]), "only true is ever sent");
+});
+
 /* ── completion, XP and territory are untouched ───────────────────────────── */
 
 test("the orchestrator never touches the game store, rewards, or zones", () => {

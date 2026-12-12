@@ -207,6 +207,38 @@ test("an authority field cannot reach the wire even from untyped input", async (
   }
 });
 
+test("a fake location flag goes on the wire only as true, and only on the fix that had it", async () => {
+  const h = harness(() => ({ status: 201, body: verifiedBody }));
+  try {
+    await h.client.submit({
+      ...request,
+      points: [{ ...request.points[0], mocked: true }, { ...request.points[1], mocked: false }],
+    });
+    const sent = JSON.parse(h.calls[0].body as string);
+    assert.equal(sent.points[0].mocked, true);
+    assert.deepEqual(Object.keys(sent.points[1]).sort(), ["accuracy", "lat", "lng", "timestamp"],
+      "an honest fix sends no flag, so an older server's strict check still accepts it");
+  } finally {
+    h.restore();
+  }
+});
+
+test("only a real true counts as a fake location flag from untyped input", async () => {
+  const h = harness(() => ({ status: 201, body: verifiedBody }));
+  try {
+    const odd = {
+      ...request,
+      points: [{ ...request.points[0], mocked: "yes" }, { ...request.points[1], mocked: 1 }],
+    } as unknown as SubmitMovementRequest;
+    await h.client.submit(odd);
+    const sent = JSON.parse(h.calls[0].body as string);
+    assert.ok(!("mocked" in sent.points[0]));
+    assert.ok(!("mocked" in sent.points[1]));
+  } finally {
+    h.restore();
+  }
+});
+
 /* ── decoding ─────────────────────────────────────────────────────────────── */
 
 test("a valid verified response decodes, and 201 vs 200 distinguishes a replay", async () => {

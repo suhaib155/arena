@@ -18,6 +18,12 @@ export interface TrackPoint {
   accuracy: number | null;
   /** Optional native speed in m/s, used only for measurement quality. */
   speed?: number | null;
+  /**
+   * True only when the phone itself says this fix came from a fake location
+   * app (Android's mock provider flag). Absent otherwise, including on iOS,
+   * which does not report it.
+   */
+  mocked?: boolean;
 }
 
 /** Shared geodesic used by canonical evidence and server measurement. */
