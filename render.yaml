@@ -37,6 +37,11 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         value: https://movenrun.xyz
+      # Admin panel: 32 random bytes in base64 (openssl rand -base64 32). Seals
+      # admin authenticator secrets. Set in the dashboard, never here; without it
+      # the admin panel stays switched off. See docs/security/ADMIN_PANEL.md.
+      - key: ADMIN_TOTP_KEY
+        sync: false
       # Sign-in: Supabase Auth (Google and wallet). Set in the dashboard, never here.
       - key: SUPABASE_URL
         value: https://tavxmwuwkeynbnzfwove.supabase.co

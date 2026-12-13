@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MovenRun Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#F8FAF7" />
+<meta name="movenrun-api" content="{{API_BASE_URL}}" />
+<meta name="movenrun-supabase-url" content="https://tavxmwuwkeynbnzfwove.supabase.co" />
+<meta name="movenrun-supabase-publishable-key" content="{{SUPABASE_PUBLISHABLE_KEY}}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/admin/admin.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5' fill='%23111827'/%3E%3C/svg%3E" />
+</head>
+<body>
+<noscript><p class="noscript">The admin panel needs JavaScript.</p></noscript>
+
+<!-- Sign-in: Google (or wallet), then an authenticator code. -->
+<section id="gate" class="gate" aria-labelledby="gate-title">
+  <div class="gate-card glass">
+    <div class="brand-row">
+      <svg class="hex" viewBox="0 0 40 44" aria-hidden="true"><polygon points="20,2 38,12 38,32 20,42 2,32 2,12"/></svg>
+      <span class="brand-name">MovenRun</span><span class="tag">Admin</span>
+    </div>
+    <h1 id="gate-title" class="gate-title">Sign in to the admin panel</h1>
+    <ol class="steps" aria-label="Sign-in steps">
+      <li data-step="1" class="on"><span>1</span>Your MovenRun account</li>
+      <li data-step="2"><span>2</span>Authenticator code</li>
+    </ol>
+
+    <div id="gate-account" class="gate-body">
+      <p class="lede">Use the same Google account or wallet you play MovenRun with. Only accounts an owner has added to the admin team can go on.</p>
+      <button id="btn-google" class="btn primary wide" type="button">Continue with Google</button>
+      <button id="btn-wallet" class="btn ghost wide" type="button" hidden>Continue with wallet</button>
+      <div id="wallet-chooser" class="chooser" hidden></div>
+    </div>
+
+    <div id="gate-enroll" class="gate-body" hidden>
+      <p class="lede">First time here: set up two-step sign-in. Every admin needs it, every time.</p>
+      <ol class="howto">
+        <li>Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password.</li>
+        <li>Add an account and type in this key, or tap the button if you're on that phone.</li>
+      </ol>
+      <div class="secret"><code id="secret-text" class="mono"></code><button id="btn-copy-secret" class="btn small ghost" type="button">Copy</button></div>
+      <a id="otpauth-link" class="btn ghost wide" href="#">Open in authenticator app</a>
+      <p class="hint">Keep this key private. Anyone with it could make your codes.</p>
+    </div>
+
+    <form id="gate-code" class="gate-body" hidden autocomplete="off">
+      <label for="code-input" class="label">6-digit code from your authenticator app</label>
+      <input id="code-input" class="code-input mono" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+      <button class="btn primary wide" type="submit">Verify and sign in</button>
+      <button id="btn-use-backup" class="link" type="button">Lost your phone? Use a backup code</button>
+      <div id="backup-row" hidden>
+        <label for="backup-input" class="label">Backup code (looks like ABCDE-FGHJK)</label>
+        <input id="backup-input" class="code-input mono" maxlength="16" autocapitalize="characters" />
+      </div>
+    </form>
+
+    <div id="gate-recovery" class="gate-body" hidden>
+      <p class="lede"><strong>Save these 10 backup codes now.</strong> Each one signs you in once if you lose your phone. They won't be shown again.</p>
+      <ul id="recovery-list" class="recovery mono"></ul>
+      <div class="row">
+        <button id="btn-copy-recovery" class="btn ghost" type="button">Copy all</button>
+        <button id="btn-download-recovery" class="btn ghost" type="button">Download</button>
+      </div>
+      <label class="check"><input id="recovery-saved" type="checkbox" /> I've saved my backup codes somewhere safe</label>
+      <button id="btn-recovery-done" class="btn primary wide" type="button" disabled>Open the admin panel</button>
+    </div>
+
+    <p id="gate-msg" class="msg" role="alert" hidden></p>
+    <p class="fine">Admin sessions end after 15 quiet minutes and after one hour at most. Everything you do here is recorded.</p>
+  </div>
+</section>
+
+<!-- The panel. -->
+<div id="app" class="app" hidden>
+  <aside class="side glass" aria-label="Admin sections">
+    <div class="brand-row">
+      <svg class="hex" viewBox="0 0 40 44" aria-hidden="true"><polygon points="20,2 38,12 38,32 20,42 2,32 2,12"/></svg>
+      <span class="brand-name">MovenRun</span><span class="tag">Admin</span>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-foot">
+      <div id="me-card" class="me-card"></div>
+    </div>
+  </aside>
+
+  <header class="top glass">
+    <div class="brand-row compact">
+      <svg class="hex" viewBox="0 0 40 44" aria-hidden="true"><polygon points="20,2 38,12 38,32 20,42 2,32 2,12"/></svg>
+      <span class="brand-name">Admin</span>
+    </div>
+    <div class="chips">
+      <span id="chip-role" class="chip"></span>
+      <span id="chip-fresh" class="chip fresh" hidden></span>
+      <span id="chip-session" class="chip quiet"></span>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1"></main>
+
+  <nav id="tabbar" class="tabbar glass" aria-label="Admin sections"></nav>
+</div>
+
+<!-- One sheet for every confirmation: plain words on what will happen, a reason, and a fresh code when needed. -->
+<div id="sheet" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <form id="sheet-form" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheet-title" autocomplete="off">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2 id="sheet-title" class="sheet-title"></h2>
+    <p id="sheet-what" class="sheet-what"></p>
+    <div id="sheet-fields"></div>
+    <label for="sheet-reason" class="label">Reason (kept in the audit log)</label>
+    <textarea id="sheet-reason" rows="2" maxlength="500" minlength="5" required placeholder="For example: player asked by email on 12 Dec"></textarea>
+    <div id="sheet-code-row" hidden>
+      <label for="sheet-code" class="label">Fresh 6-digit code (this action is high risk)</label>
+      <input id="sheet-code" class="code-input mono" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
+    </div>
+    <p id="sheet-msg" class="msg" role="alert" hidden></p>
+    <div class="row end">
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button id="sheet-go" class="btn primary" type="submit">Confirm</button>
+    </div>
+  </form>
+</div>
+
+<div id="drawer" class="drawer-wrap" hidden>
+  <div class="sheet-backdrop" data-close-drawer></div>
+  <aside class="drawer glass" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <h2 id="drawer-title" class="drawer-title"></h2>
+      <button class="btn small ghost" type="button" data-close-drawer>Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/js/account-auth.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

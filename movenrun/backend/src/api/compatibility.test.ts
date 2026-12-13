@@ -84,8 +84,8 @@ test("compatibility candidate: app client, security API and movement rules on Po
       ["../node_modules/drizzle-kit/bin.cjs", "migrate"], { env: process.env }, (error) => {
         if (error) reject(new Error("Migration command failed")); else resolve();
       }));
-    assert.equal((await pool.query("select count(*)::int as n from drizzle.__drizzle_migrations")).rows[0].n, 13,
-      "the candidate carries migrations 0000 to 0012 only");
+    assert.equal((await pool.query("select count(*)::int as n from drizzle.__drizzle_migrations")).rows[0].n, 14,
+      "the candidate carries migrations 0000 to 0013 only");
     assert.equal((await pool.query("select count(*)::int as n from pg_tables where tablename like 'gameplay%'")).rows[0].n, 0,
       "no gameplay (0011) table exists");
 
