@@ -67,7 +67,29 @@ function handle(fn: (req: Request, res: Response) => Promise<void>) {
 /** The public shape. No internal row id, no confidence, no wallet, no chain
  *  artefact — and `traversedHexIds` is named for what it is: where the user
  *  moved, not what they own. */
-function toPublicVerification(record: MovementVerificationRecord) {
+export function toPublicVerification(record: MovementVerificationRecord) {
+  /* A rejected session is public as a rejection and nothing else: no measured
+     distance, no cells, no seal. The verifier already stores most refusals
+     that way, but a run voided later by a moderator keeps its original
+     measurement and seal on the row for the review record. Sending those
+     beside "rejected" breaks the app's decoder, and one such row made the
+     whole history list unreadable. Normalising here also covers rows voided
+     before this change. Duration stays: it is how long the person moved, not
+     a game award. */
+  if (record.status === "rejected") {
+    return {
+      sessionId: record.clientSessionId,
+      status: record.status,
+      distanceMeters: null,
+      durationSeconds: record.durationSeconds,
+      traversedHexIds: [] as string[],
+      rejectionReasons: record.rejectionReasons,
+      sealed: null,
+      sealMethods: null,
+      sealCount: null,
+      verifiedAt: record.createdAt.toISOString(),
+    };
+  }
   return {
     sessionId: record.clientSessionId,
     status: record.status,
