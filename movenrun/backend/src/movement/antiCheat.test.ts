@@ -270,7 +270,7 @@ test("a step count sent to the server reaches the check, and the flag stays serv
   const { service: svc, repository } = service();
   const app = express();
   app.use(express.json({ limit: "2mb" }));
-  app.use("/movement", createMovementRouter({ service: svc, verifyBearer: async () => ({ userId: "runner-g" }) }));
+  app.use("/movement", createMovementRouter({ service: svc, verifyBearer: async () => ({ userId: "runner-g" }), motionAllowed: async () => true }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));
   try {
@@ -291,6 +291,41 @@ test("a step count sent to the server reaches the check, and the flag stays serv
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+for (const [label, motionAllowed] of [
+  ["no motion choice wired", undefined],
+  ["motion switched off", async () => false],
+  ["the choice cannot be read", async () => { throw new Error("consent store down"); }],
+] as const) {
+  test(`a step count is dropped, and the run still verifies, when ${label}`, async () => {
+    const { service: svc, repository } = service();
+    const app = express();
+    app.use(express.json({ limit: "2mb" }));
+    app.use("/movement", createMovementRouter({
+      service: svc,
+      verifyBearer: async () => ({ userId: "runner-m" }),
+      ...(motionAllowed ? { motionAllowed } : {}),
+    }));
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const { points, session } = capture(scenario(331, { legs: [warm, { kind: "move", path: line(2400), speedMps: 3.0 }] }));
+      const res = await fetch(`http://127.0.0.1:${port}/movement/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer t" },
+        body: JSON.stringify({ sessionId: "ac-motion-off-01", ...observationOf(points, session), motion: { steps: 9 } }),
+      });
+      assert.equal(res.status, 201, await res.text());
+      const stored = await repository.findByUserSession("runner-m", "ac-motion-off-01");
+      assert.equal(stored?.status, "verified");
+      assert.ok(!(stored?.riskFlags ?? []).includes("too_few_steps"), "the step count was not used");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+}
 
 /* ── drawn and copied routes ──────────────────────────────────────────────── */
 
