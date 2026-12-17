@@ -38,6 +38,14 @@ export interface MovementRouterDeps {
    *  CPU over at most MAX_POINTS, but it is still work a caller can ask for
    *  repeatedly. */
   writeLimiter?: RequestHandler;
+  /**
+   * Whether this account has switched motion sensors on, on the current terms
+   * version. A step count is used only when this answers true. Missing, false,
+   * or a failed lookup all mean off: the count is dropped before verification,
+   * and a run without one is judged exactly like a run from a phone with no
+   * step sensor, so nobody loses anything by saying no.
+   */
+  motionAllowed?: (userId: string) => Promise<boolean>;
 }
 
 function handle(fn: (req: Request, res: Response) => Promise<void>) {
@@ -120,6 +128,12 @@ export function createMovementRouter(deps: MovementRouterDeps): Router {
     limit,
     authed(async (req, res, user) => {
       const body = parseBody(submitMovementSchema, req.body);
+      /* A step count is the player's optional choice, so it counts only while
+         the account has it switched on. A phone may still send one: an older
+         build, a route queued before the switch was turned off, or a phone
+         whose own permission is on while the in-app choice is off. */
+      const useMotion = body.motion !== undefined && deps.motionAllowed !== undefined &&
+        await deps.motionAllowed(user.userId).catch(() => false);
       const { record, created } = await deps.service.submit({
         userId: user.userId,
         clientSessionId: body.sessionId,
@@ -128,7 +142,7 @@ export function createMovementRouter(deps: MovementRouterDeps): Router {
           endTime: body.endTime,
           points: body.points,
           session: body.session,
-          ...(body.motion ? { motion: body.motion } : {}),
+          ...(useMotion && body.motion ? { motion: body.motion } : {}),
         },
       });
       res.status(created ? 201 : 200).json(toPublicVerification(record));
