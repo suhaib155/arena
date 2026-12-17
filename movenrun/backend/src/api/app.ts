@@ -5,6 +5,7 @@ import {
   legalConsents,
 } from "../db/identity.schema.js";
 import { movementVerifications } from "../db/movement.schema.js";
+import { adminAuditLog, adminFlags, adminMembers, adminSessions, runReviews, userModeration } from "../db/admin.schema.js";
 import { getDb } from "../db/client.js";
 import { getIdentityConfig } from "../identity/config.js";
 import { createDrizzleStores } from "../identity/repositories/drizzle/stores.js";
@@ -22,6 +23,7 @@ import { createGlobalRateLimiter, createWriteRateLimiter } from "../middleware/r
 import type { ApiConfig } from "./config.js";
 import { createErrorHandler } from "./errorHandler.js";
 import { createMaintenance } from "./maintenance.js";
+import { createMovementPauseGate } from "./movementGate.js";
 import { trustProxySetting } from "./trustedProxies.js";
 import { AdminService } from "../admin/service.js";
 import { createAdminRouter } from "../admin/router.js";
@@ -114,6 +116,21 @@ export function createApiApp(config: ApiConfig) {
       res.status(503).json({ status: "unavailable" });
     }
   });
+  // Operational readiness, separate from /ready so the host's health check
+  // does not depend on it: the admin and safety tables can be read and the
+  // upload kill switch has a known state. A monitor should alert on a 503
+  // here; competitive features should stay off while it fails.
+  app.get("/ready/ops", async (_req, res) => {
+    try {
+      for (const table of [adminMembers, adminSessions, adminAuditLog, userModeration, runReviews, adminFlags]) {
+        await db.select().from(table).limit(0);
+      }
+      const uploadsPaused = await readFlag(db, "movement_uploads_paused");
+      res.json({ status: "ready", safetyControls: "known", uploadsPaused });
+    } catch {
+      res.status(503).json({ status: "unavailable", safetyControls: "unknown" });
+    }
+  });
   // Authentication entry is public, but still subject to the write limit,
   // checked before any body is read.
   app.use("/identity/auth", createWriteRateLimiter(config));
@@ -132,20 +149,9 @@ export function createApiApp(config: ApiConfig) {
   }));
   app.use("/admin", createAdminRouter(admin));
   // Kill switch: while an admin has paused uploads, new runs are refused with
-  // a clear code the app can show. Read at most every few seconds.
-  let pausedCache = { value: false, at: 0 };
-  app.use("/movement", (req, res, next) => {
-    if (req.method !== "POST") { next(); return; }
-    const fresh = Date.now() - pausedCache.at < 5_000;
-    const check = fresh ? Promise.resolve(pausedCache.value) : readFlag(db, "movement_uploads_paused").then((value) => {
-      pausedCache = { value, at: Date.now() };
-      return value;
-    }, () => pausedCache.value); // a failed read keeps the last known state, never blocks runs by mistake
-    check.then((paused) => {
-      if (paused) { res.status(503).json({ error: { code: "movement_paused" } }); return; }
-      next();
-    }, next);
-  });
+  // a clear code the app can show. An unreadable switch also refuses uploads
+  // (see movementGate.ts); the phone keeps the run and retries.
+  app.use("/movement", createMovementPauseGate(() => readFlag(db, "movement_uploads_paused")));
   app.use("/movement", createProductionMovementRouter(config));
   app.use((_req, res) => { res.status(404).json({ error: "not_found" }); });
   // Logs one line per unhandled error; never request bodies, tokens, provider responses or raw GPS (errorHandler.ts).
