@@ -377,3 +377,45 @@ test("verified history lists only the caller's own sessions, newest first, withi
     assert.ok(!JSON.stringify(mine).includes("12.97"));
   });
 });
+
+test("a run voided after review reads back as a plain rejection the app can decode, alone and in a list", async () => {
+  await withServer(async (base, { repository }) => {
+    const transport = new AuthedJsonTransport({ baseUrl: base.replace("/movement/verify", ""),
+      loadAccessToken: async () => "user-a-token", performRefresh: async () => ({ kind: "rejected" }),
+      error: (_status, code) => new Error(code) });
+    const client = new MovementApiClient(transport);
+    const kept = await client.submit(requestBody("session-void-keep1"));
+    assert.equal(kept.verification.status, "verified");
+    const voided = await client.submit(requestBody("session-void-gone1", 3));
+    assert.equal(voided.verification.status, "verified");
+
+    /* What the admin void does to the row: status and reasons change, the
+       measurement and seal stay for the review record. */
+    const row = await repository.findByUserSession("user-a", "session-void-gone1");
+    assert.ok(row && row.distanceMeters !== null);
+    Object.assign(row, {
+      status: "rejected",
+      rejectionReasons: [...row.rejectionReasons, "voided_by_review"],
+      sealed: row.sealed ?? false,
+      sealMethods: row.sealMethods ?? [],
+      sealEventCount: row.sealEventCount ?? 0,
+    });
+
+    const one = await client.get("session-void-gone1");
+    assert.equal(one.status, "rejected");
+    assert.equal(one.distanceMeters, null);
+    assert.deepEqual(one.traversedHexIds, []);
+    assert.equal(one.sealed, null);
+    assert.deepEqual(one.rejectionReasons, ["voided_by_review"]);
+
+    const list = await client.list();
+    assert.deepEqual(list.map((v) => [v.sessionId, v.status]).sort(), [
+      ["session-void-gone1", "rejected"],
+      ["session-void-keep1", "verified"],
+    ]);
+
+    /* The private row is untouched: only the public shape is normalised. */
+    const after = await repository.findByUserSession("user-a", "session-void-gone1");
+    assert.ok(after && after.distanceMeters !== null);
+  });
+});
