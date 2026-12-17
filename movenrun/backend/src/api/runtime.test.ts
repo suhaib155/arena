@@ -369,6 +369,14 @@ test("built API, migrations and real session/PostgreSQL flow (Supabase Auth stan
     assert.equal(adminListings, 1);
     const pruneLeft = await pool.query("select id from auth_sessions where user_id = 'prune-check' order by id");
     assert.deepEqual(pruneLeft.rows.map(r => r.id), ["prune-live"]);
+    // Operational readiness: admin and safety tables readable, kill switch known.
+    const ops = await request("/ready/ops");
+    assert.equal(ops.status, 200);
+    assert.deepEqual(await ops.json(), { status: "ready", safetyControls: "known", uploadsPaused: false });
+    await pool.query("alter table admin_flags rename to admin_flags_unavailable");
+    assert.equal((await request("/ready/ops")).status, 503);
+    assert.equal((await request("/ready")).status, 200, "the host health check does not depend on admin tables");
+    await pool.query("alter table admin_flags_unavailable rename to admin_flags");
     await pool.query("alter table auth_identities rename column provider_subject to unavailable_provider_subject");
     assert.equal((await request("/ready")).status, 503);
   } finally {
