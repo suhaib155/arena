@@ -166,3 +166,28 @@ test("the capture celebration makes no geographic claim", () => {
   assert.match(screen, /styles\.ring/);
   assert.match(screen, /borderColor: canvas\.ring/);
 });
+
+test("a second workout on the same day can still be saved, honestly, with no extra XP", () => {
+  const before = resolveCompletion({ ...base(), alreadySavedToday: true });
+  assert.equal(before.kind, "already-saved");
+  assert.match(before.detail, /Saving keeps this route in your history/);
+  assert.equal(before.showRewards, false, "no XP preview for XP that will not come");
+  const after = resolveCompletion({ ...base(), alreadySavedToday: true, saved: true, outcome: "saved", xpAlreadyCounted: true });
+  assert.equal(after.kind, "saved-no-xp");
+  assert.equal(after.progressPersisted, true);
+  assert.equal(after.xpAwardedNow, false);
+  assert.equal(after.showRewards, false);
+  /* The first save of the day is unchanged. */
+  assert.equal(resolveCompletion({ ...base(), saved: true, outcome: "saved" }).kind, "saved");
+});
+
+test("Save is no longer tied to the daily task; only XP and territory are once a day", () => {
+  const summary = readFileSync(resolve(__dirname, "../../../app/move/summary.tsx"), "utf8");
+  const save = summary.slice(summary.indexOf("const save = () => {"), summary.indexOf("\n  const showFooterSave"));
+  assert.match(save, /if \(!saveable \|\| saved \|\| savingRef\.current\) return;/, "an earlier save today does not block this one");
+  assert.match(save, /const territoryToday = !alreadySavedToday;/);
+  assert.match(save, /territoryToday && evidenceComplete && movedOverGround/, "defence refreshes once a day");
+  assert.match(save, /if \(territoryToday\) \{\s*if \(candidate/, "capture stays once a day");
+  assert.match(summary, /const showFooterSave = saveable && !saved;/);
+  assert.match(save, /void submitCompletedSession\(/, "every saved workout is sent for checking");
+});

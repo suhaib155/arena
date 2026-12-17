@@ -28,7 +28,10 @@ export type CompletionKind =
   | "saved-defended"
   | "saved"
   /** Kept in route history; earned nothing, because nothing moved. */
-  | "saved-unqualified";
+  | "saved-unqualified"
+  /** A later workout on a day whose session XP was already counted: kept and
+   *  sent for checking, with no XP or territory change. */
+  | "saved-no-xp";
 
 export interface CompletionInput {
   mode: "gps" | "demo";
@@ -53,6 +56,9 @@ export interface CompletionInput {
   alreadySavedToday: boolean;
   /** The user has completed the save action this session. */
   saved: boolean;
+  /** The save happened after today's session XP was already counted, so it
+   *  banked no XP and changed no territory. */
+  xpAlreadyCounted?: boolean;
   /** Set once saved: what happened to territory. */
   outcome: SaveOutcome | null;
   /** Owned zones refreshed by the route (defence). */
@@ -114,6 +120,19 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
         xpAwardedNow: false,
         rewardStatus,
         tone: "neutral",
+        showRewards: false,
+      };
+    }
+    if (input.xpAlreadyCounted) {
+      return {
+        kind: "saved-no-xp",
+        kicker: "Session saved",
+        headline: "Route saved",
+        detail: "It is in your route history and is being checked. Today's session XP was already counted, so it adds no XP or territory.",
+        progressPersisted: true,
+        xpAwardedNow: false,
+        rewardStatus,
+        tone: "primary",
         showRewards: false,
       };
     }
@@ -196,9 +215,9 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
     return {
       kind: "already-saved",
       kicker: "Session complete",
-      headline: "Already saved today",
+      headline: "Save this one too",
       detail:
-        "Today's session XP was already counted.",
+        "Today's session XP was already counted. Saving keeps this route in your history and sends it for checking. It adds no XP or territory.",
       progressPersisted: false,
       xpAwardedNow: false,
       rewardStatus,
