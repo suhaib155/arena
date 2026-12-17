@@ -12,6 +12,7 @@ import { ANTI_CHEAT_REJECTIONS } from "../domain/antiCheat.js";
 import { sameSessionMetadata, type SessionMetadata } from "@movenrun/shared/session";
 
 import {
+  MovementCrossCheckConflictError,
   MovementDailyLimitError,
   MovementSessionConflictError,
   MovementSessionMetadataConflictError,
@@ -89,24 +90,39 @@ export class MovementVerificationService {
       verifyMovement(input.observation, this.deps),
     );
 
+    const toRow = (r: MovementVerificationResult) => ({
+      id: this.deps.generateId(),
+      userId: input.userId,
+      clientSessionId: input.clientSessionId,
+      status: r.status,
+      distanceMeters: r.distanceMeters,
+      durationSeconds: r.durationSeconds,
+      traversedHexIds: r.traversedHexIds,
+      confidence: r.confidence,
+      rejectionReasons: r.rejectionReasons,
+      startTime: input.observation.startTime,
+      endTime: input.observation.endTime,
+      ...sessionColumns(input.observation.session),
+      ...sealColumns(r),
+      riskFlags: r.riskFlags,
+      routeFingerprint: r.routeFingerprint,
+    });
+    const admission = { since, max: MAX_NEW_VERIFICATIONS_PER_DAY };
+
     try {
-      const record = await this.deps.repository.create({
-        id: this.deps.generateId(),
-        userId: input.userId,
-        clientSessionId: input.clientSessionId,
-        status: result.status,
-        distanceMeters: result.distanceMeters,
-        durationSeconds: result.durationSeconds,
-        traversedHexIds: result.traversedHexIds,
-        confidence: result.confidence,
-        rejectionReasons: result.rejectionReasons,
-        startTime: input.observation.startTime,
-        endTime: input.observation.endTime,
-        ...sessionColumns(input.observation.session),
-        ...sealColumns(result),
-        riskFlags: result.riskFlags,
-        routeFingerprint: result.routeFingerprint,
-      }, { since, max: MAX_NEW_VERIFICATIONS_PER_DAY });
+      let record: MovementVerificationRecord;
+      try {
+        record = await this.deps.repository.create(toRow(result), admission);
+      } catch (err) {
+        /* A concurrent upload stored an overlapping run on this account, or
+           the same route on any account, between the early check above and
+           this insert. The repository saw it under its locks; store this one
+           as the same refusal the early check would have given. A rejected
+           row is never rechecked, so this second attempt cannot loop. */
+        if (!(err instanceof MovementCrossCheckConflictError)) throw err;
+        const reason = err.kind === "overlap" ? ANTI_CHEAT_REJECTIONS.overlappingRun : ANTI_CHEAT_REJECTIONS.replayedRoute;
+        record = await this.deps.repository.create(toRow(demote(result, reason)), admission);
+      }
       return { record, created: true };
     } catch (err) {
       if (!(err instanceof MovementSessionConflictError)) throw err;
