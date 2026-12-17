@@ -19,6 +19,8 @@ import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { useAuthStore } from "@/store/useAuthStore";
+import { motionEnabledFrom, setAccountMotionChoice } from "@/lib/motionChoice";
+import { askMotionAccessOnce } from "@/services/stepCounter";
 import { education } from "@/services/education";
 import { IdentityApiError } from "@/services/identityApi";
 import {
@@ -82,8 +84,14 @@ export default function ConsentScreen() {
     setBusy(true);
     setErrorCode(null);
     try {
-      await client.acceptLegalConsent(body);
+      const state = await client.acceptLegalConsent(body);
       void education.acknowledge(true).catch(() => {});
+      /* The motion choice made here takes effect now. Only a yes asks the
+         phone for motion access, and only because the player just chose it. */
+      const userId = useAuthStore.getState().user?.id ?? null;
+      const motionOn = motionEnabledFrom(state);
+      setAccountMotionChoice(userId, motionOn);
+      if (motionOn) void askMotionAccessOnce(true);
       leave();
     } catch (err) {
       setErrorCode(err instanceof IdentityApiError ? err.code : "request_failed");

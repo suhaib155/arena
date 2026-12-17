@@ -553,3 +553,22 @@ test("verification state is its own axis, not a flag on completion", () => {
     "the XP award path reads verification state — reward authority has not moved",
   );
 });
+
+/* ── the motion choice ────────────────────────────────────────────────────── */
+
+for (const [label, motionAllowed, sent] of [
+  ["no choice wired", undefined, false],
+  ["motion switched off", () => false, false],
+  ["motion switched on", () => true, true],
+] as const) {
+  test(`a step count goes with the run only when the account's choice is on (${label})`, async () => {
+    __resetInFlight();
+    const s = session({ clientSessionId: `mv-motion-${sent ? "on" : "off"}-${label.length}`, motion: { steps: 640 } });
+    const cell = stateCell(s.clientSessionId);
+    const fake = fakeClient(async () => verifiedReply);
+    await submitCompletedSession(s, { client: fake.client, ...cell, ...(motionAllowed ? { motionAllowed } : {}) });
+    assert.equal(fake.requests.length, 1);
+    if (sent) assert.deepEqual(fake.requests[0].motion, { steps: 640 });
+    else assert.ok(!("motion" in fake.requests[0]), "no motion field at all");
+  });
+}

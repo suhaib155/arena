@@ -67,6 +67,7 @@ import {
   type SealPreviewTracker,
 } from "@/lib/sealPreview";
 import { successFeedback, tapFeedback } from "@/lib/haptics";
+import { currentAccountMotionAllowed } from "@/services/accountMotion";
 import type { IoniconName } from "@/types";
 
 /**
@@ -416,7 +417,9 @@ export default function MoveSessionScreen() {
         stepCounterRef.current?.stop();
         stepCounterRef.current = null;
         if (evidenceSourceRef.current === "gps") {
-          const counter = new SessionStepCounter();
+          /* Counts only while this account's own motion choice is on, read
+             live so switching it off or signing out mid-run stops it. */
+          const counter = new SessionStepCounter(currentAccountMotionAllowed);
           stepCounterRef.current = counter;
           void counter.start();
         }

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { AuthedJsonTransport } from "../authedTransport";
 import { IdentityApiClient } from "../identityApi";
 import { verificationGeneration, captureVerificationScope, setVerificationAccount, resetVerificationAccountForTests } from "../verificationPrivacy";
-import { clearPendingQueue, installVerificationQueueStore, loadPendingQueue, savePendingItem, VERIFICATION_QUEUE_KEY } from "../verificationQueue";
+import { clearPendingQueue, installVerificationQueueStore, loadPendingQueue, savePendingItem, stripMotionFromPendingQueue, VERIFICATION_QUEUE_KEY } from "../verificationQueue";
 import { buildPendingItem, serializeQueue } from "../../lib/pendingVerification";
 import { __resetInFlight, submitCompletedSession, retryPendingVerifications } from "../verifySession";
 import { MovementApiError } from "../movementApi";
@@ -152,6 +152,24 @@ test("restart preserves honest bounded retry but corrupt queue is durably remove
   data.set(VERIFICATION_QUEUE_KEY, "corrupt");
   assert.deepEqual(await loadPendingQueue(), []);
   assert.equal(data.size, 0);
+});
+
+test("a queued step count is resent only while the account's choice is on, and switching off strips it", async () => {
+  const withMotion = (id: string) => ({ ...item("account-a", id), motion: { steps: 512 } });
+  await savePendingItem(withMotion("mv-session-motion1"));
+  const sent: any[] = [];
+  await retryPendingVerifications({ client: { submit: async (req: any) => { sent.push(req); throw offline(); } } as any,
+    ownerUserId: "account-a", now: () => END + 120_000, motionAllowed: () => false, writeState: () => {} });
+  assert.equal(sent.length, 1);
+  assert.ok(!("motion" in sent[0]), "an off choice sends no count");
+  assert.equal((await loadPendingQueue())[0].motion, undefined, "and the queue entry no longer holds one");
+
+  await savePendingItem(withMotion("mv-session-motion2"));
+  assert.deepEqual((await loadPendingQueue()).find((i) => i.clientSessionId === "mv-session-motion2")?.motion, { steps: 512 });
+  await stripMotionFromPendingQueue();
+  const after = await loadPendingQueue();
+  assert.equal(after.length, 2, "the routes stay");
+  assert.ok(after.every((i) => i.motion === undefined));
 });
 
 test("queue deletion falls back to an empty tombstone and reports total storage failure", async () => {

@@ -71,6 +71,23 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
     try { await write(adapter, next); } catch { /* Durability unavailable. */ }
   });
 }
+/**
+ * Remove the step count from every waiting route, keeping the routes.
+ * Called when the player switches motion sensors off, so a count recorded
+ * under the earlier choice is never sent later.
+ */
+export function stripMotionFromPendingQueue(scope = captureVerificationScope(null)): Promise<void> {
+  const adapter = store;
+  return serialize(async () => {
+    if (!adapter || !isVerificationScopeCurrent(scope)) return;
+    let raw: string | null;
+    try { raw = await adapter.getItem(VERIFICATION_QUEUE_KEY); } catch { return; }
+    const queue = parseQueue(raw);
+    if (!queue.some((i) => i.motion) || !isVerificationScopeCurrent(scope)) return;
+    const next = queue.map(({ motion: _motion, ...rest }) => rest);
+    try { await write(adapter, next); } catch { /* Durability unavailable. */ }
+  });
+}
 /** Invalidation is synchronous. Removal is ordered after any already-started
  * write and before later-generation writes. Await for a durable checkpoint;
  * total storage failure rejects instead of claiming erasure. */

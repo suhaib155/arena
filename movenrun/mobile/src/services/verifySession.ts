@@ -118,6 +118,12 @@ export interface PipelineDeps {
   ownerUserId?: string | null;
   /** Injected clock, so every bound in the retry policy is testable. */
   now?: () => number;
+  /**
+   * Whether the account's motion choice is on right now. The step count goes
+   * with a run, and stays in the retry queue, only while this answers true.
+   * Missing means off, so a caller that does not wire it never sends one.
+   */
+  motionAllowed?: () => boolean;
 }
 
 export interface SubmitDeps extends PipelineDeps {
@@ -168,6 +174,21 @@ function runSubmission(
 
   const now = deps.now ?? Date.now;
   const owner = deps.ownerUserId ?? null;
+
+  /* A step count is used only while the account's choice is on, checked now,
+     at send time: a run saved before the player switched motion off, or one
+     queued under another setting, goes without it, and the queue entry is
+     rewritten without it too. */
+  if (deps.motionAllowed?.() !== true) {
+    if (submission.motion) {
+      const { motion: _dropped, ...rest } = submission;
+      submission = rest;
+    }
+    if (existing?.motion) {
+      const { motion: _droppedQueued, ...restQueued } = existing;
+      existing = restQueued;
+    }
+  }
 
   deps.writeState(clientSessionId, { kind: "submitting" });
 
