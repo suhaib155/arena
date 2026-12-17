@@ -16,6 +16,7 @@
     "src/lib/__tests__/collectionsView.test.ts",
     "src/lib/__tests__/colorTokens.test.ts",
     "src/lib/__tests__/completionSummary.test.ts",
+    "src/lib/__tests__/consentCheck.test.ts",
     "src/lib/__tests__/consumerPreview.test.ts",
     "src/lib/__tests__/deedsView.test.ts",
     "src/lib/__tests__/designSystem.test.ts",
