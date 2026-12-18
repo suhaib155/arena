@@ -31,7 +31,7 @@ test("Finish sheet defaults to Keep moving, handles Back safely and blocks dupli
   assert.match(session, /finishLifecycle\(lifecycleRef\.current, at\)/);
 });
 
-test("live screen uses acquisition status immediately and retains cell-based memoization", () => {
+test("live screen uses acquisition status immediately and draws no cell geometry", () => {
   const session = source("app/move/session.tsx");
   assert.match(session, /if \(!cancelled\) setAcquisitionState\(state\)/);
   /* Readiness is derived from the display location, never announced by the
@@ -39,6 +39,6 @@ test("live screen uses acquisition status immediately and retains cell-based mem
      `gpsPresence` is the only thing that decides which word. */
   assert.match(session, /presenceLabel\(presence\)/);
   assert.match(session, /displayLocation: head/);
-  assert.match(session, /contextCells\(head\), \[cellKey\]/);
+  assert.doesNotMatch(session, /contextCells|currentCellKey|cells=\{/);
   assert.match(session, /if \(controlsAvailable\) gpsTimings\.live\(\)/);
 });

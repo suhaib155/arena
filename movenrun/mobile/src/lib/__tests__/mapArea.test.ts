@@ -283,7 +283,7 @@ test("a failed refresh keeps geography already on screen rather than replacing i
   } finally { area.dispose(); }
 });
 
-test("map-area source has no tracking/storage/logging path and memoizes render geometry", () => {
+test("map-area source has no tracking/storage/logging path and draws no cell grid", () => {
   const root = resolve(__dirname, "../..");
   const hook = readFileSync(resolve(root, "hooks/useMapArea.ts"), "utf8");
   const component = readFileSync(resolve(root, "components/AreaMap.tsx"), "utf8");
@@ -293,8 +293,7 @@ test("map-area source has no tracking/storage/logging path and memoizes render g
      the marker, camera and waiting overlay must not hang off route evidence. */
   assert.ok(component.includes("currentLocation={area.point}"));
   assert.ok(!/\bpoints=\{/.test(component), "an area map draws no route");
-  assert.ok(component.includes("areaCells(cells, area.point)"));
-  assert.ok(component.includes("[cells, cellKey]"));
+  assert.ok(!/areaCells|cellKey|onPressCell|cells=/.test(component), "an area map draws no cells");
   assert.ok(component.includes("onPress={() => void area.locate()}"));
   assert.ok(component.includes("key={area.viewportGeneration}"));
   /* The automatic path may only read permission. `requestForegroundPermissionsAsync`

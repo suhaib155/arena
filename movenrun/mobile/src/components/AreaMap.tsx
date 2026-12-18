@@ -1,16 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Linking, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { MovenMap, type MovenMapHandle } from "./map/MovenMap";
 import { Button } from "./Button";
 import { useMapArea } from "@/hooks/useMapArea";
-import { areaCells, currentCellKey, type OverlayCell } from "@/lib/mapCells";
 import { colors, spacing, type } from "@/theme";
 
-const EMPTY_CELLS: readonly OverlayCell[] = [];
-
 /**
- * The map on Home and Territory: the player's own area, the grid over it, and
- * whatever ground they have recorded.
+ * The map on Home and Territory: the player's own area on a real basemap.
  *
  * The position goes in as `currentLocation` and never as a one-point route.
  * Passing it as `points` made the player's position and the app's route
@@ -19,9 +15,7 @@ const EMPTY_CELLS: readonly OverlayCell[] = [];
  * waiting overlay all hung off an array that on this screen never holds a
  * route.
  */
-export function AreaMap({ cells = EMPTY_CELLS, onPressCell, style }: {
-  cells?: readonly OverlayCell[];
-  onPressCell?: (cell: OverlayCell) => void;
+export function AreaMap({ style }: {
   style?: StyleProp<ViewStyle>;
 }) {
   const area = useMapArea();
@@ -29,15 +23,8 @@ export function AreaMap({ cells = EMPTY_CELLS, onPressCell, style }: {
   // Each new point recenters, whether it came from entering the screen or from
   // an explicit Locate me. Ordinary renders and user pans never do.
   useEffect(() => { if (area.point) map.current?.recenter(); }, [area.point]);
-  /* Keyed on the cell rather than the fix: while the player stays inside one
-     cell the grid is identical, so a refreshed fix rebuilds no polygons. */
-  const cellKey = currentCellKey(area.point);
-  const overlay = useMemo(
-    () => areaCells(cells, area.point),
-    [cells, cellKey], // eslint-disable-line react-hooks/exhaustive-deps
-  );
   return <View style={[styles.root, style]}>
-    <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} cells={overlay} onPressCell={onPressCell} live={!!area.point} showStartMarker={false} style={styles.map} accessibilityLabel="Map of your area and preview zones" />
+    <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} live={!!area.point} showStartMarker={false} style={styles.map} accessibilityLabel="Map of your area" />
     <View style={styles.controls}>
       <Text style={styles.status} accessibilityLiveRegion="polite">{area.status}</Text>
       {/* After a permanent refusal the system prompt never shows again, so a

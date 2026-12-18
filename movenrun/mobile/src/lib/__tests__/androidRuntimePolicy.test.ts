@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The established light canvas (Morning White) — see the design system. */
-const MORNING_WHITE = "#F8FAF7";
+const MORNING_WHITE = "#F6F4F0";
 
 const MOBILE = process.cwd();
 

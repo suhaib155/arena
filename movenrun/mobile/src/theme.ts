@@ -1,9 +1,11 @@
 /**
- * MovenRun design tokens — “Daylight Cartography”.
+ * MovenRun design tokens — “Routes”.
  *
- * Bright white/light-mode, soft frosted-glass cards, hex-native identity and
- * vibrant territory accents (Base Blue / Pulse Green / Deed Violet). This is
- * the native counterpart of the marketing site in `movenrun/website/`.
+ * Warm ivory page, white cards, near-black text, forest-green actions, mint
+ * washes and a bright green for progress. `baseBlue` and the other hues stay
+ * for informational and deferred-feature surfaces; they are no longer the
+ * brand. This is the native counterpart of the marketing site in
+ * `movenrun/website/`.
  * Centralized so screens/components stay visually consistent.
  */
 import { Platform, type TextStyle, type ViewStyle } from "react-native";
@@ -12,7 +14,13 @@ import { Platform, type TextStyle, type ViewStyle } from "react-native";
  *  screens; reach for the palette when a token is brand-specific (hex zone
  *  states, Locked MOVE gold, Deed violet, …). */
 export const palette = {
-  morningWhite: "#F8FAF7",
+  /** Routes system: warm ivory page, forest action, mint wash, bright progress. */
+  ivory: "#F6F4F0",
+  charcoal: "#1C1C19",
+  forest: "#106C4D",
+  mint: "#DCF7EC",
+  progressGreen: "#1ED760",
+  morningWhite: "#F6F4F0",
   cloudCard: "#FFFFFF",
   mistPanel: "#F1F6F3",
   paleSky: "#EAF6FF",
@@ -32,16 +40,16 @@ export const palette = {
 /** Semantic colors. Key names are kept from the previous (dark) theme so all
  *  existing call sites keep compiling; the values are Daylight Cartography. */
 export const colors = {
-  bg: palette.morningWhite,
+  bg: palette.ivory,
   surface: palette.cloudCard,
-  surfaceAlt: palette.mistPanel,
-  border: "#E7ECEF",
-  primary: palette.baseBlue,
-  primaryDim: palette.paleSky,
-  accent: palette.pulseGreen,
+  surfaceAlt: "#EFEDE7",
+  border: "#E6E2DA",
+  primary: palette.forest,
+  primaryDim: palette.mint,
+  accent: palette.progressGreen,
   danger: palette.rivalRed,
   warning: palette.moveGold,
-  text: palette.deepInk,
+  text: palette.charcoal,
   textDim: palette.softGraphite,
   textFaint: palette.silverTrail,
 } as const;
@@ -73,8 +81,8 @@ export const difficultyColor: Record<string, string> = {
  * follow-up PR can switch to real gradients without retouching screens.
  */
 export const gradients = {
-  cta: [palette.baseBlue, palette.deedViolet],
-  xp: [palette.pulseGreen, palette.voltMint],
+  cta: [palette.forest, palette.forest],
+  xp: [palette.progressGreen, palette.voltMint],
   reward: [palette.moveGold, palette.heatCoral],
 } as const;
 
