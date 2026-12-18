@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -10,8 +10,8 @@ import { tapFeedback } from "@/lib/haptics";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 /**
- * Five-destination floating bottom navigation: Home · Territory · Move · Clubs
- * · Profile, with Move as the elevated primary center action.
+ * Floating bottom navigation: Play · Map · Move · Me, with Move as the raised
+ * centre action. Progress lives under Me.
  *
  * Home / Clubs / Profile are real tab screens (their routes and deep links are
  * unchanged). Territory and Move are push destinations to the existing
@@ -21,7 +21,7 @@ import { isFeatureInRelease } from "@/lib/releaseScope";
  *
  * Clubs is a deferred feature in the Play v1 release scope (see
  * `lib/releaseScope.ts`), so its slot is only rendered when that feature ships;
- * until then the bar is Home · Territory · Move · Profile.
+ * until then the bar is Play · Map · Move · Me.
  */
 
 /** Tab-screen route names, in navigator order. */
@@ -30,6 +30,9 @@ type TabName = "index" | "clubs" | "profile";
 export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  /* Map is a pushed route, so it claims the active state from the path rather
+     than from the tab state. */
+  const onMap = usePathname().startsWith("/territory");
   const activeName = state.routes[state.index]?.name as TabName | undefined;
 
   const goTab = (name: TabName) => {
@@ -58,16 +61,16 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
     >
       <View style={styles.bar}>
         <TabButton
-          label="Home"
-          icon={activeName === "index" ? "home" : "home-outline"}
-          active={activeName === "index"}
+          label="Play"
+          icon={activeName === "index" && !onMap ? "home" : "home-outline"}
+          active={activeName === "index" && !onMap}
           onPress={() => goTab("index")}
         />
         <TabButton
-          label="Territory"
+          label="Map"
           isTab={false}
-          icon="map-outline"
-          active={false}
+          icon={onMap ? "map" : "map-outline"}
+          active={onMap}
           onPress={() => push("/territory/map")}
         />
 
@@ -82,9 +85,9 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
           />
         ) : null}
         <TabButton
-          label="Profile"
-          icon={activeName === "profile" ? "person" : "person-outline"}
-          active={activeName === "profile"}
+          label="Me"
+          icon={activeName === "profile" && !onMap ? "person" : "person-outline"}
+          active={activeName === "profile" && !onMap}
           onPress={() => goTab("profile")}
         />
       </View>
@@ -131,7 +134,7 @@ function MoveButton({ onPress }: { onPress: () => void }) {
         accessibilityRole="button"
         accessibilityLabel="Move — start a movement session"
       >
-        <Ionicons name="play" size={26} color={colors.surface} />
+        <Ionicons name="navigate" size={26} color={colors.surface} />
       </ScalePress>
       <Text style={styles.moveLabel}>Move</Text>
     </View>
@@ -155,6 +158,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     ...shadows.float,
   },
   tab: {
@@ -167,7 +172,7 @@ const styles = StyleSheet.create({
   },
   tabLabel: { ...type.caption, fontSize: 10.5, textAlign: "center", flexShrink: 1 },
   moveSlot: { flex: 1, minWidth: 56, alignItems: "center", justifyContent: "center" },
-  moveButton: { ...avatar(56), marginTop: -22, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg, ...glow(colors.primary) },
+  moveButton: { ...avatar(60), marginTop: -26, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg, ...glow(colors.primary) },
   moveLabel: {
     ...type.caption,
     fontSize: 10.5,
