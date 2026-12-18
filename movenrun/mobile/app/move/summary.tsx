@@ -29,6 +29,7 @@ import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification
 import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
+import { formatLoopArea, loopGeometryForRoute } from "@/lib/loopGeometry";
 import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { scoreRoute, type TrustTone } from "@/lib/routeTrust";
@@ -114,6 +115,10 @@ export default function MoveSummaryScreen() {
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
+  /* The shape the recorded path enclosed, if it enclosed one. Review-only and
+     in memory: it is never written to the session result, the store, the
+     queue or any log, and it goes with this screen. */
+  const loopShape = useMemo(() => session ? loopGeometryForRoute(session) : null, [session]);
   /* The session's own pauses, so the drawn line breaks exactly where the
      measured distance stops counting. */
   const mapPauses = useMemo(() => session?.session?.pauses ?? [], [session]);
@@ -456,6 +461,10 @@ export default function MoveSummaryScreen() {
               <CountUpText value={km} decimals={2} style={styles.statValue} />
               <Text style={styles.statLabel}>km</Text>
             </View>
+            {loopShape ? <>
+              <View style={styles.statDivider} />
+              <MovementMetric value={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} label="area" />
+            </> : null}
             <View style={styles.statDivider} />
             <MovementMetric value={formatDuration(session.durationMs)} label="time" />
             <View style={styles.statDivider} />
@@ -471,6 +480,7 @@ export default function MoveSummaryScreen() {
             state={mapState}
             points={session.points}
             pauses={mapPauses}
+            loops={loopShape?.rings}
             style={styles.routeMap}
           />
         </FadeSlideIn>

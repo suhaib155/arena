@@ -63,6 +63,8 @@ import { FloatingMapControl } from "@/components/FloatingMapControl";
 
 import { MapView, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from "./provider";
 import { RoutePolyline } from "./RoutePolyline";
+import { LoopOverlay } from "./LoopOverlay";
+import type { LoopRing } from "@/lib/loopGeometry";
 import { CurrentLocationMarker } from "./CurrentLocationMarker";
 import { StartMarker } from "./StartMarker";
 import { useMapCamera } from "./useMapCamera";
@@ -105,6 +107,11 @@ interface MovenMapProps {
   /** Session pauses, so the drawn line breaks where the measured route does. */
   pauses?: PauseSource;
   /**
+   * Rings the recorded path enclosed, already validated by `lib/loopGeometry`.
+   * Disposable review geometry: held in memory only. Omit for no fill.
+   */
+  loops?: readonly LoopRing[];
+  /**
    * A session is being recorded: show the live head marker and follow it.
    * Off for a finished route, which is framed once and left alone.
    */
@@ -118,6 +125,8 @@ interface MovenMapProps {
   /** Describes the map to a screen reader. */
   accessibilityLabel?: string;
 }
+
+const NO_LOOPS: readonly LoopRing[] = [];
 
 function currentPlatform(): MapPlatform {
   if (Platform.OS === "android") return "android";
@@ -157,6 +166,7 @@ function MovenMapView(
     points = [],
     currentLocation = null,
     pauses = [],
+    loops = NO_LOOPS,
     live = false,
     showStartMarker = true,
     paused = false,
@@ -297,6 +307,7 @@ function MovenMapView(
         toolbarEnabled={false}
         accessibilityLabel={accessibilityLabel}
       >
+        {loops.length > 0 ? <LoopOverlay rings={loops} /> : null}
         <RoutePolyline points={points} pauses={pauses} />
         {showStartMarker && start !== null ? <StartMarker coordinate={start} /> : null}
         {live && head !== null ? (
