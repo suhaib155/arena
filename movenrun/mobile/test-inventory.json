@@ -34,6 +34,7 @@
     "src/lib/__tests__/introFlow.test.ts",
     "src/lib/__tests__/legalConsent.test.ts",
     "src/lib/__tests__/locationRecovery.test.ts",
+    "src/lib/__tests__/loopGeometry.test.ts",
     "src/lib/__tests__/mapArea.test.ts",
     "src/lib/__tests__/mapCameraLifecycle.test.ts",
     "src/lib/__tests__/mapConfig.test.ts",
