@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { MovenMap } from "./map/MovenMap";
 import { RouteMotif } from "./RouteMotif";
-import type { OverlayCell } from "@/lib/mapCells";
 import { colors, radius, spacing, type } from "@/theme";
 import type { RouteMapState } from "@/lib/routeMapState";
 import type { PauseSource } from "@movenrun/shared/sealing";
@@ -20,13 +19,11 @@ export function RouteMapPanel({
   state,
   points,
   pauses,
-  cells,
   style,
 }: {
   state: RouteMapState;
   points: readonly TrackPoint[];
   pauses?: PauseSource;
-  cells?: readonly OverlayCell[];
   style?: StyleProp<ViewStyle>;
 }) {
   if (state.kind === "none") {
@@ -46,7 +43,6 @@ export function RouteMapPanel({
       points={state.drawsRoute ? points : EMPTY_POINTS}
       currentLocation={state.currentLocation}
       pauses={pauses}
-      cells={state.drawsRoute ? cells : EMPTY_CELLS}
       live={state.kind === "seed"}
       showStartMarker={state.drawsRoute}
       style={style}
@@ -60,7 +56,6 @@ export function RouteMapPanel({
 }
 
 const EMPTY_POINTS: readonly TrackPoint[] = [];
-const EMPTY_CELLS: readonly OverlayCell[] = [];
 
 const styles = StyleSheet.create({
   empty: {
