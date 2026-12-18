@@ -9,6 +9,7 @@ import { buildPendingItem, serializeQueue } from "../../lib/pendingVerification"
 import { __resetInFlight, submitCompletedSession, retryPendingVerifications } from "../verifySession";
 import { MovementApiError } from "../movementApi";
 import { getLastSession, setLastSession, type FinishedSession } from "../moveSession";
+import { stripMotionFromPendingQueue } from "../verificationQueue";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -284,4 +285,22 @@ test("signout finalizer cannot clear an intervening B login", async () => {
   await identity.completeEmailOtp("b@example.test", "123456");
   revoke.resolve(new Response("{}", { status: 200 })); await rejected;
   assert.equal(tokens.accessToken, "b");
+});
+
+test("a queued step count is resent only while the account's choice is on, and switching off strips it", async () => {
+  const withMotion = (id: string) => ({ ...item("account-a", id), motion: { steps: 512 } });
+  await savePendingItem(withMotion("mv-session-motion1"));
+  const sent: any[] = [];
+  await retryPendingVerifications({ client: { submit: async (req: any) => { sent.push(req); throw offline(); } } as any,
+    ownerUserId: "account-a", now: () => END + 120_000, motionAllowed: () => false, writeState: () => {} });
+  assert.equal(sent.length, 1);
+  assert.ok(!("motion" in sent[0]), "an off choice sends no count");
+  assert.equal((await loadPendingQueue())[0].motion, undefined, "and the queue entry no longer holds one");
+
+  await savePendingItem(withMotion("mv-session-motion2"));
+  assert.deepEqual((await loadPendingQueue()).find((i) => i.clientSessionId === "mv-session-motion2")?.motion, { steps: 512 });
+  await stripMotionFromPendingQueue();
+  const after = await loadPendingQueue();
+  assert.equal(after.length, 2, "the routes stay");
+  assert.ok(after.every((i) => i.motion === undefined));
 });

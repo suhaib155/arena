@@ -3,6 +3,9 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "@/components/Card";
 import { useAuthStore } from "@/store/useAuthStore";
+import { motionEnabledFrom, setAccountMotionChoice } from "@/lib/motionChoice";
+import { askMotionAccessOnce } from "@/services/stepCounter";
+import { stripMotionFromPendingQueue } from "@/services/verificationQueue";
 import { MOTION_SENSOR_EXPLAINER, consentErrorMessage } from "@/lib/legalConsent";
 import { IdentityApiError } from "@/services/identityApi";
 import { colors, pressFade, spacing, type } from "@/theme";
@@ -37,7 +40,15 @@ export function MotionSensorChoice() {
     setErrorCode(null);
     try {
       const state = await client.setMotionSensorConsent(!enabled);
+      const nowOn = motionEnabledFrom(state);
       setEnabled(state.consent ? state.consent.motionSensors : !enabled);
+      /* The phone follows the account at once: a running session stops
+         counting, and routes waiting to be sent lose their step count. A yes
+         asks for the phone's motion access here, because the player just
+         chose it, and nowhere else. */
+      setAccountMotionChoice(useAuthStore.getState().user?.id ?? null, nowOn);
+      if (nowOn) void askMotionAccessOnce(true);
+      else void stripMotionFromPendingQueue();
     } catch (err) {
       setErrorCode(err instanceof IdentityApiError ? err.code : "request_failed");
     } finally {
