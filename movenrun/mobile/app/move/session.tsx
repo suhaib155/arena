@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { MovenMap } from "@/components/map/MovenMap";
-import { contextCells, currentCellKey } from "@/lib/mapCells";
 import { ReadinessChip } from "@/components/ReadinessChip";
 import { MovementMetric } from "@/components/MovementMetric";
 import { MovementControlBar } from "@/components/MovementControlBar";
@@ -729,11 +728,6 @@ export default function MoveSessionScreen() {
     displayLocation: head,
     degraded: signal === "degraded",
   });
-  const cellKey = currentCellKey(head);
-  /* Keyed on the cell and not on `head` deliberately: while the player stays
-     inside one cell the answer is identical, so recomputing it per fix would
-     produce the same seven polygons over and over. */
-  const cells = useMemo(() => contextCells(head), [cellKey]); // eslint-disable-line
 
   if (!controlsAvailable && captureState !== "finished") {
     /* The same vocabulary the chip uses once the session is running, so the
@@ -798,7 +792,6 @@ export default function MoveSessionScreen() {
         points={routePreview}
         currentLocation={head}
         pauses={pauseSource}
-        cells={cells}
         live
         paused={paused}
         style={styles.map}

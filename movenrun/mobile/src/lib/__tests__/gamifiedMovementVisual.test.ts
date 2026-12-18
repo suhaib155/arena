@@ -28,10 +28,10 @@ test("visual share keeps real route conditions and endpoint privacy intact", () 
   assert.doesNotMatch(source, /styles\.road|styles\.mapHex/);
 });
 
-test("gamified live controls retain isolated clock and cell-keyed geometry", () => {
+test("gamified live controls retain isolated clock and draw no cell geometry", () => {
   const source = read("app/move/session.tsx");
   assert.match(source, /<SessionClock readElapsed=\{readElapsed\}/);
-  assert.match(source, /contextCells\(head\), \[cellKey\]/);
+  assert.doesNotMatch(source, /contextCells|currentCellKey|cells=\{/);
   assert.match(source, /onPauseResume=\{togglePause\}/);
   assert.match(source, /onFinish=\{confirmFinish\}/);
   assert.doesNotMatch(source, /<ScrollView|<Animated\.ScrollView/);

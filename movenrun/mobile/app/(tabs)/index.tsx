@@ -1,10 +1,8 @@
-import { useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { AreaMap } from "@/components/AreaMap";
 import { Button } from "@/components/Button";
-import { heldCells } from "@/lib/mapCells";
 import { TaskRow } from "@/components/TaskRow";
 import { SectionHeader } from "@/components/SectionHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
@@ -48,7 +46,6 @@ export default function TodayScreen() {
   const zones = useGameStore((s) => s.zones);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const totalXp = useGameStore((s) => s.totalXp);
-  const mapCells = useMemo(() => heldCells(zones), [zones]);
 
   /* Every derivation lives in lib/tasks.ts, so it can be unit-tested. Doing it
      inline here is how "Move today" once counted an indoor warmup quest as a
@@ -98,7 +95,7 @@ export default function TodayScreen() {
 
         <View style={styles.mapHero}>
           <SectionHeader title="Your ground" trailing="Preview" />
-          <AreaMap cells={mapCells} style={styles.mapArea} onPressCell={() => go("territory")} />
+          <AreaMap style={styles.mapArea} />
           <Button label="Start Move" icon="walk-outline" onPress={() => go("move")} />
         </View>
 

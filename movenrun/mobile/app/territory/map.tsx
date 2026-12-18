@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -11,11 +11,10 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
-import { colors, ink, palette, spacing, tints, type } from "@/theme";
+import { colors, ink, palette, pressFade, selectionRing, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { HEALTH_LABEL } from "@/lib/territory";
 import { buildTerritoryOverview } from "@/lib/territoryMap";
-import { heldCells } from "@/lib/mapCells";
 import { tapFeedback } from "@/lib/haptics";
 
 export default function TerritoryMapScreen() {
@@ -25,7 +24,6 @@ export default function TerritoryMapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const overview = useMemo(() => buildTerritoryOverview(zones, Date.now()), [zones]);
-  const cells = useMemo(() => heldCells(zones, selectedId), [zones, selectedId]);
   const selected = overview.cells.find(cell => cell.zone.id === selectedId);
   const atRisk = overview.atRisk + overview.contestedPreview + overview.dormant;
 
@@ -33,12 +31,20 @@ export default function TerritoryMapScreen() {
     <ScreenHeader title="Territory" trailing={<Button label="Help" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <DisplayHeading eyebrow="YOUR GROUND" title="Make your mark." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
-      <AreaMap cells={cells} style={styles.map} onPressCell={cell => {
-        tapFeedback(); setExpanded(false); setSelectedId(cell.id === selectedId ? null : cell.id);
-      }} />
-      <View style={styles.legend} accessibilityLabel="Map legend: neutral nearby cells, outlined current cell, green held preview cells">
-        <Text style={styles.label}>Nearby</Text><Text style={styles.currentLegend}>Current cell</Text><Text style={styles.heldLegend}>Held · Preview</Text>
-      </View>
+      <AreaMap style={styles.map} />
+      {overview.cells.length > 0 ? <View style={styles.zoneList} accessibilityRole="list">
+        {overview.cells.map(cell => <Pressable
+          key={cell.zone.id}
+          accessibilityRole="button"
+          accessibilityState={{ selected: cell.zone.id === selectedId }}
+          accessibilityLabel={`${cell.zone.name}, preview, ${HEALTH_LABEL[cell.status.health]}`}
+          onPress={() => { tapFeedback(); setExpanded(false); setSelectedId(cell.zone.id === selectedId ? null : cell.zone.id); }}
+          style={pressFade([styles.zoneRow, selectionRing(cell.zone.id === selectedId, palette.pulseGreen)])}
+        >
+          <Text style={styles.zoneName}>{cell.zone.name}</Text>
+          <Text style={styles.zoneHealth}>{HEALTH_LABEL[cell.status.health]}</Text>
+        </Pressable>)}
+      </View> : null}
       {selected ? <ZoneSheet
         zoneName={selected.zone.name}
         statusLabel={`Preview · ${HEALTH_LABEL[selected.status.health]}`}
@@ -71,9 +77,10 @@ const styles = StyleSheet.create({
   preview: { ...type.caption, color: ink.green },
   map: { minHeight: 410 },
   context: { gap: spacing.sm },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  currentLegend: { ...type.caption, color: ink.green, borderWidth: 1, borderColor: palette.pulseGreen, paddingHorizontal: spacing.xs },
-  heldLegend: { ...type.caption, color: ink.green, backgroundColor: tints.green, paddingHorizontal: spacing.xs },
+  zoneList: { gap: spacing.sm },
+  zoneRow: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, paddingHorizontal: spacing.md, borderRadius: 16, backgroundColor: colors.surface },
+  zoneName: { ...type.body, flexShrink: 1 },
+  zoneHealth: { ...type.caption, color: ink.green },
   stats: { flexDirection: "row", gap: spacing.lg },
   stat: { flex: 1, gap: spacing.xs },
   number: { ...type.display, lineHeight: 42, includeFontPadding: true },

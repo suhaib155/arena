@@ -28,7 +28,6 @@ import { serverSealLabel, toVerifiedRecord, verificationLabel } from "@/lib/veri
 import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification";
 import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
-import { touchedCells } from "@/lib/mapCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
 import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -115,13 +114,6 @@ export default function MoveSummaryScreen() {
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
-  /* The same cells, as map overlay input. `touched` and never `held`: the map
-     shows where the route went, which is evidence of movement. Whether any of
-     it becomes ground is the server's answer from verified evidence, and the
-     summary must not colour it in ahead of that.
-     Declared here, above the no-session early return, because a hook after a
-     conditional return is a hook that does not always run. */
-  const mapCells = useMemo(() => touchedCells(zonesTouched), [zonesTouched]);
   /* The session's own pauses, so the drawn line breaks exactly where the
      measured distance stops counting. */
   const mapPauses = useMemo(() => session?.session?.pauses ?? [], [session]);
@@ -479,7 +471,6 @@ export default function MoveSummaryScreen() {
             state={mapState}
             points={session.points}
             pauses={mapPauses}
-            cells={mapCells}
             style={styles.routeMap}
           />
         </FadeSlideIn>
