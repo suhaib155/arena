@@ -4,7 +4,7 @@ import { colors, glow, ink, radius, shadows, spacing } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark";
 
 interface ButtonProps {
   label: string;
@@ -45,7 +45,11 @@ export function Button({
   const isDisabled = Boolean(disabled);
   const isBusy = Boolean(loading);
   const textColor =
-    variant === "primary" || variant === "danger" ? colors.surface : variant === "ghost" ? colors.textDim : colors.text;
+    variant === "primary" || variant === "danger" || variant === "dark"
+      ? colors.surface
+      : variant === "ghost"
+        ? colors.primary
+        : colors.text;
 
   const variantStyle = variantStyles[variant];
 
@@ -81,9 +85,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     // Minimum practical touch target, preserved at large font sizes.
-    minHeight: 48,
+    minHeight: 52,
   },
   label: {
     fontFamily: "PlusJakartaSans_700Bold",
@@ -101,6 +105,8 @@ const styles = StyleSheet.create({
 
 const variantStyles: Record<Variant, ViewStyle> = {
   primary: { backgroundColor: colors.primary, ...glow(colors.primary) },
+  /* Finish: the one action that ends something, so it is the darkest. */
+  dark: { backgroundColor: colors.text },
   secondary: { backgroundColor: colors.surface, ...shadows.card },
   ghost: { backgroundColor: "transparent" },
   danger: { backgroundColor: ink.coral },

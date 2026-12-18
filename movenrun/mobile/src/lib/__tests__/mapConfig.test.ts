@@ -55,7 +55,7 @@ function fixtureConfig(): Record<string, any> {
     android: {
       package: "io.movenrun.app",
       permissions: ["android.permission.ACCESS_FINE_LOCATION"],
-      adaptiveIcon: { backgroundColor: "#F8FAF7" },
+      adaptiveIcon: { backgroundColor: "#F6F4F0" },
     },
     ios: { bundleIdentifier: "io.movenrun.app" },
     extra: { eas: { projectId: "abc" } },
