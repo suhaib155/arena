@@ -5,6 +5,7 @@ import { colors, radius, spacing, type } from "@/theme";
 import type { RouteMapState } from "@/lib/routeMapState";
 import type { PauseSource } from "@movenrun/shared/sealing";
 import type { TrackPoint } from "@/lib/geo";
+import type { LoopRing } from "@/lib/loopGeometry";
 
 /**
  * The map slot on a finished session, in whichever of its three states applies.
@@ -19,11 +20,14 @@ export function RouteMapPanel({
   state,
   points,
   pauses,
+  loops,
   style,
 }: {
   state: RouteMapState;
   points: readonly TrackPoint[];
   pauses?: PauseSource;
+  /** Validated enclosed rings, in memory only. */
+  loops?: readonly LoopRing[];
   style?: StyleProp<ViewStyle>;
 }) {
   if (state.kind === "none") {
@@ -43,6 +47,7 @@ export function RouteMapPanel({
       points={state.drawsRoute ? points : EMPTY_POINTS}
       currentLocation={state.currentLocation}
       pauses={pauses}
+      loops={state.drawsRoute ? loops : undefined}
       live={state.kind === "seed"}
       showStartMarker={state.drawsRoute}
       style={style}
