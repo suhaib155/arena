@@ -59,3 +59,19 @@ test("no artwork file is named for a hexagon or grid", () => {
   ];
   for (const rel of all) assert.doesNotMatch(rel, /hex|grid/i);
 });
+
+test("the player UI draws no hexagons or grid icons", () => {
+  const { readdirSync, statSync } = require("node:fs") as typeof import("node:fs");
+  const walk = (dir: string): string[] =>
+    readdirSync(join(ROOT, dir)).flatMap((name) => {
+      const rel = `${dir}/${name}`;
+      if (name === "__tests__" || name === "node_modules") return [];
+      return statSync(join(ROOT, rel)).isDirectory() ? walk(rel) : /\.tsx?$/.test(name) ? [rel] : [];
+    });
+  assert.equal(existsSync(join(ROOT, "src/components/Hexagon.tsx")), false, "the hexagon component is gone");
+  for (const rel of [...walk("app"), ...walk("src")]) {
+    const code = read(rel);
+    assert.doesNotMatch(code, /<Hexagon\b|components\/Hexagon/, `${rel} draws a hexagon`);
+    assert.doesNotMatch(code, /"(grid|apps)-outline"/, `${rel} uses a grid icon`);
+  }
+});

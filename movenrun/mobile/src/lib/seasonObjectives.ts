@@ -210,7 +210,7 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
     description: "Grow your local territory to three zones.",
     group: "territory",
     action: "move",
-    icon: "grid-outline",
+    icon: "map-outline",
     target: 3,
     priority: 60,
     current: (i) => i.zonesOwned,

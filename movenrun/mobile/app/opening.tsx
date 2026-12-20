@@ -20,7 +20,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { LoopMark } from "@/components/LoopMark";
 import { FadeSlideIn } from "@/components/FadeSlideIn";
 import { avatar, colors, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import type { IoniconName } from "@/types";
@@ -116,7 +116,7 @@ export default function IntroScreen() {
     <Screen>
       <View style={styles.top}>
         <View style={styles.brandRow}>
-          <Hexagon size={18} color={tints.green} coreColor={palette.pulseGreen} />
+          <LoopMark size={18} color={tints.green} coreColor={palette.pulseGreen} />
           <Text style={styles.brand}>MovenRun</Text>
         </View>
         <Pressable

@@ -17,7 +17,7 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { LegalAcceptance } from "@/components/LegalAcceptance";
 import { SignInOptions } from "@/components/SignInOptions";
-import { Hexagon } from "@/components/Hexagon";
+import { LoopMark } from "@/components/LoopMark";
 import { colors, palette, radius, shadows, spacing, tints, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useGameStore } from "@/store/useGameStore";
@@ -66,7 +66,7 @@ export default function WelcomeScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>
-          <Hexagon size={20} color={tints.green} coreColor={palette.pulseGreen} />
+          <LoopMark size={20} color={tints.green} coreColor={palette.pulseGreen} />
           <Text style={styles.brand}>MovenRun</Text>
         </View>
 

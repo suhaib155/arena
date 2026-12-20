@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { canvas, colors, glow, palette, radius, type } from "@/theme";
 import { downsample, projectToBox, type TrackPoint } from "@/lib/geo";
-import { Hexagon } from "./Hexagon";
+import { LoopMark } from "./LoopMark";
 
 interface RouteCanvasProps {
   points: TrackPoint[];
@@ -16,7 +16,7 @@ const MAX_DOTS = 110;
 
 /**
  * Map-free route preview: the session trace drawn as a glowing dotted Base
- * Blue line over a pale, map-like panel with faint roads and hex accents —
+ * Blue line over a pale, map-like panel with faint roads and loop accents —
  * the same route motif as the website and the Today screen.
  */
 function RouteCanvasView({ points, height = 240, live = false }: RouteCanvasProps) {
@@ -36,12 +36,12 @@ function RouteCanvasView({ points, height = 240, live = false }: RouteCanvasProp
       <View style={[styles.road, { top: "64%" }]} />
       <View style={[styles.roadV, { left: "30%" }]} />
       <View style={[styles.roadV, { left: "74%" }]} />
-      {/* hex accents */}
+      {/* loop accents */}
       <View style={styles.hexTL}>
-        <Hexagon size={34} color={canvas.cell} />
+        <LoopMark size={34} color={canvas.cell} />
       </View>
       <View style={styles.hexBR}>
-        <Hexagon size={46} color={canvas.cellHeld} />
+        <LoopMark size={46} color={canvas.cellHeld} />
       </View>
 
       {dots.length < 2 ? (

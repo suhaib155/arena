@@ -3,19 +3,21 @@ import { Animated, BackHandler, Easing, ScrollView, StyleSheet, Text, View } fro
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
+import { LoopMark } from "@/components/LoopMark";
 import { canvas, colors, glow, ink, palette, radius, shadows, spacing, tints, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { clearLastSession } from "@/services/moveSession";
 import { successFeedback } from "@/lib/haptics";
 
-const HEX = 120;
-/** Flat-to-flat hexagon vertex angles (matches the 3-rect Hexagon). */
-const VERTEX_ANGLES = [30, 90, 150, 210, 270, 330];
+const MARK = 120;
+/** LoopMark height for MARK (it is 90 % as tall as it is wide). */
+const MARK_H = MARK * 0.9;
+/** Six trail dots placed round the loop, lit clockwise from the top. */
+const VERTEX_ANGLES = [-90, -30, 30, 90, 150, 210];
 
 /**
- * The capture moment: the zone hex fills Dust Gray → Pulse Green, the route
- * touches it, six vertices light clockwise, the stamp pops, and a small
+ * The capture moment: the zone loop fills Dust Gray → Pulse Green, the route
+ * touches it, six trail dots light clockwise round it, the stamp pops, and a small
  * gold/green particle burst celebrates. Core Animated only.
  */
 export default function ZoneCapturedScreen() {
@@ -123,14 +125,14 @@ export default function ZoneCapturedScreen() {
         <View style={styles.stage}>
           {/* An abstract lattice, and deliberately not a map.
               This stage used to draw two horizontal "roads", one vertical
-              cross-street and a nine-dot route line leading into the hex. None
+              cross-street and a nine-dot route line leading into the loop. None
               of it came from the session: the roads were painted at fixed
               percentages and the route was a fixed row of dots. On a capture
               screen — the one moment the app tells you you have taken ground —
               that reads as the streets you walked to take it, which is a
               geographic claim the screen cannot support and never could.
               What replaces it makes no claim: concentric rings around the cell,
-              which say "this hex, and its surroundings" without asserting
+              which say "this area, and its surroundings" without asserting
               anything about what is in them. */}
           {[1, 0.72, 0.46].map((scale) => (
             <View
@@ -139,24 +141,23 @@ export default function ZoneCapturedScreen() {
             />
           ))}
 
-          {/* hex fills dust → pulse green */}
-          <View style={styles.hexWrap}>
-            <Hexagon size={HEX} color={tints.neutral} />
+          {/* the loop fills dust → pulse green */}
+          <View style={styles.markWrap}>
+            <LoopMark size={MARK} color={tints.neutral} />
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fill }]}>
-              <Hexagon size={HEX} color={tints.green} coreColor={palette.pulseGreen} />
+              <LoopMark size={MARK} color={tints.green} coreColor={palette.pulseGreen} />
             </Animated.View>
-            {/* six vertices light clockwise */}
+            {/* six trail dots light clockwise */}
             {VERTEX_ANGLES.map((deg, i) => {
               const rad = (deg * Math.PI) / 180;
-              const R = (HEX * 1.1547) / 2;
               return (
                 <Animated.View
                   key={deg}
                   style={[
                     styles.vertex,
                     {
-                      left: HEX / 2 + Math.cos(rad) * (HEX / 2) - 5,
-                      top: (HEX * 1.1547) / 2 + Math.sin(rad) * R * 0.86 - 5,
+                      left: MARK / 2 + Math.cos(rad) * (MARK / 2) - 5,
+                      top: MARK_H / 2 + Math.sin(rad) * (MARK_H / 2) - 5,
                       opacity: vertices[i],
                       transform: [{ scale: vertices[i] }],
                     },
@@ -269,14 +270,14 @@ const styles = StyleSheet.create({
     marginVertical: spacing.sm,
   },
   /* Non-geographic by construction: a ring has no direction and cannot be
-     read as a street. Bordered rather than filled so the hex stays the
+     read as a street. Bordered rather than filled so the loop stays the
      brightest thing on the stage. */
   ring: {
     position: "absolute",
     borderWidth: 1,
     borderColor: canvas.ring,
   },
-  hexWrap: { width: HEX, height: HEX * 1.1547 },
+  markWrap: { width: MARK, height: MARK_H },
   vertex: {
     position: "absolute",
     width: 10,

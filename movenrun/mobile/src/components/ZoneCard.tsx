@@ -3,10 +3,10 @@ import { colors, ink, palette, radius, shadows, softTint, spacing, tints, tones,
 import type { ToneName } from "@/theme";
 import type { Zone, ZoneState } from "@/types";
 import { HEALTH_LABEL, zoneStatus, type ZoneHealth } from "@/lib/territory";
-import { Hexagon } from "./Hexagon";
+import { LoopMark } from "./LoopMark";
 import { ScalePress } from "./ScalePress";
 
-/** Solid pastel fills per state (pre-blended for the 3-rect hexagon). */
+/** Solid pastel fills per state (pre-blended; the loop mark draws no translucency). */
 const STATE_FILL: Record<ZoneState, string> = {
   unclaimed: tints.neutral,
   yours: tints.green,
@@ -59,7 +59,7 @@ interface ZoneCardProps {
   onPress?: () => void;
 }
 
-/** Glass card for a captured zone: hex emblem, derived health badge, and the
+/** Glass card for a captured zone: loop emblem, derived health badge, and the
  *  decayed control/defense meters from the local defend simulation. */
 export function ZoneCard({ zone, onPress }: ZoneCardProps) {
   const status = zoneStatus(zone);
@@ -67,7 +67,7 @@ export function ZoneCard({ zone, onPress }: ZoneCardProps) {
   return (
     <ScalePress onPress={onPress} to={0.98} style={styles.card}>
       <View style={styles.emblem}>
-        <Hexagon size={40} color={visual.fill} coreColor={visual.core} />
+        <LoopMark size={40} color={visual.fill} coreColor={visual.core} />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>

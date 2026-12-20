@@ -91,9 +91,9 @@ const BADGE_DEFS: BadgeDef[] = [
   { id: "first-defend", title: "First Zone Defended", description: "Defend a zone by moving over it.", collection: "First Steps", icon: "shield-checkmark-outline", target: 1, current: (i) => Math.min(i.timesDefended, 1) },
 
   // Territory Keeper
-  { id: "keep-3", title: "3 Zones Captured", description: "Hold three captured zones.", collection: "Territory Keeper", icon: "grid-outline", target: 3, current: (i) => i.zonesCaptured },
-  { id: "keep-5", title: "5 Zones Captured", description: "Hold five captured zones.", collection: "Territory Keeper", icon: "grid-outline", target: 5, current: (i) => i.zonesCaptured },
-  { id: "keep-10", title: "10 Zones Captured", description: "Hold ten captured zones.", collection: "Territory Keeper", icon: "apps-outline", target: 10, current: (i) => i.zonesCaptured },
+  { id: "keep-3", title: "3 Zones Captured", description: "Hold three captured zones.", collection: "Territory Keeper", icon: "ellipse-outline", target: 3, current: (i) => i.zonesCaptured },
+  { id: "keep-5", title: "5 Zones Captured", description: "Hold five captured zones.", collection: "Territory Keeper", icon: "ellipse-outline", target: 5, current: (i) => i.zonesCaptured },
+  { id: "keep-10", title: "10 Zones Captured", description: "Hold ten captured zones.", collection: "Territory Keeper", icon: "layers-outline", target: 10, current: (i) => i.zonesCaptured },
 
   // Defender
   { id: "first-fortify", title: "First Fortify", description: "Fortify a zone for the first time.", collection: "Defender", icon: "construct-outline", target: 1, current: (i) => Math.min(i.fortifyCount, 1) },

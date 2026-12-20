@@ -8,7 +8,7 @@ import { DisplayHeading } from "@/components/DisplayHeading";
 import { mapBasemapAvailable } from "@/components/map/MovenMap";
 import { RouteMapPanel } from "@/components/RouteMapPanel";
 import { CountUpText } from "@/components/CountUpText";
-import { Hexagon } from "@/components/Hexagon";
+import { LoopMark } from "@/components/LoopMark";
 import { MovementMetric } from "@/components/MovementMetric";
 import { LoopClosedCelebration } from "@/components/LoopClosedCelebration";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
@@ -545,7 +545,7 @@ export default function MoveSummaryScreen() {
                 const owned = ownedZones.some((z) => z.id === t.id);
                 const isCandidate = captureEligible && candidate?.id === t.id;
                 return (
-                  <Hexagon
+                  <LoopMark
                     key={t.id}
                     size={i === 0 ? 36 : 30}
                     color={owned ? tints.green : isCandidate ? tints.greenSoft : tints.neutral}
