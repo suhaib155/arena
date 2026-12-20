@@ -254,7 +254,17 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [fontsReady, fontError] = useFonts({ Sora_700Bold, Sora_800ExtraBold, PlusJakartaSans_400Regular, PlusJakartaSans_700Bold });
+  const [fontsReady, fontError] = useFonts({
+    Sora_700Bold,
+    Sora_800ExtraBold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_700Bold,
+    // Lora (SIL Open Font License, assets/fonts/lora/OFL.txt): the Routes
+    // display face for titles and hero lines.
+    Lora_400Regular: require("../assets/fonts/lora/Lora_400Regular.ttf"),
+    Lora_400Regular_Italic: require("../assets/fonts/lora/Lora_400Regular_Italic.ttf"),
+    Lora_700Bold: require("../assets/fonts/lora/Lora_700Bold.ttf"),
+  });
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

@@ -75,3 +75,14 @@ test("the player UI draws no hexagons or grid icons", () => {
     assert.doesNotMatch(code, /"(grid|apps)-outline"/, `${rel} uses a grid icon`);
   }
 });
+
+test("Lora is bundled with its licence and drives titles", () => {
+  for (const face of ["Lora_400Regular", "Lora_400Regular_Italic", "Lora_700Bold"]) {
+    assert.ok(existsSync(join(ROOT, `assets/fonts/lora/${face}.ttf`)), `${face} is bundled`);
+    assert.match(read("app/_layout.tsx"), new RegExp(`${face}: require\\("\\.\\./assets/fonts/lora/${face}\\.ttf"\\)`));
+  }
+  assert.match(read("assets/fonts/lora/OFL.txt"), /SIL Open Font License/);
+  const theme = read("src/theme.ts");
+  assert.match(theme, /display: \{\s*fontFamily: "Lora_700Bold"/);
+  assert.match(theme, /title: \{\s*fontFamily: "Lora_700Bold"/);
+});

@@ -194,26 +194,29 @@ export function glow(color: string): ViewStyle {
 /**
  * Typography scale.
  *
- * Bundled Sora establishes mission/level identity; Plus Jakarta Sans handles
+ * Lora (bundled, OFL) carries titles and hero lines, the Routes field-guide
+ * voice; Sora stays for card headings and numerals; Plus Jakarta Sans handles
  * body and controls. Technical monospace remains the platform's existing face.
+ * Lora ships one bold file, so its tokens ask for weight 700, never 800, and
+ * Android never synthesises a heavier face.
  */
 export const type = {
-  /** Hero numerals and wordmark moments. (Sora target) */
+  /** Hero lines and wordmark moments. (Lora) */
   display: {
-    fontFamily: "Sora_800ExtraBold",
+    fontFamily: "Lora_700Bold",
     fontSize: 30,
-    lineHeight: 36,
-    fontWeight: "800",
-    letterSpacing: -0.8,
+    lineHeight: 37,
+    fontWeight: "700",
+    letterSpacing: -0.4,
     color: colors.text,
   } satisfies TextStyle,
-  /** Screen titles. (Sora target) */
+  /** Screen titles. (Lora) */
   title: {
-    fontFamily: "Sora_800ExtraBold",
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: "800",
-    letterSpacing: -0.4,
+    fontFamily: "Lora_700Bold",
+    fontSize: 23,
+    lineHeight: 29,
+    fontWeight: "700",
+    letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
   /** Card titles / section headings. */
