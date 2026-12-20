@@ -23,9 +23,9 @@ export function GroundPanel({ kicker, title, detail, icon, tone = "green", child
   </View>;
 }
 const styles = StyleSheet.create({
-  root: { backgroundColor: palette.deepInk, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  root: { backgroundColor: palette.forest, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   compact: { padding: spacing.md, gap: spacing.sm }, row: { flexDirection: "row", alignItems: "center", gap: spacing.md, flexWrap: "wrap" },
-  words: { flex: 1, minWidth: 130, gap: spacing.xs }, kicker: { ...type.kicker, fontSize: 10, color: palette.voltMint },
+  words: { flex: 1, minWidth: 130, gap: spacing.xs }, kicker: { ...type.kicker, fontSize: 10, color: palette.mint },
   title: { ...type.title, color: colors.surface }, smallTitle: { fontSize: 16, lineHeight: 22 },
-  detail: { ...type.body, fontSize: 13, lineHeight: 19, color: palette.dustGray }, trailing: { flexShrink: 1 },
+  detail: { ...type.body, fontSize: 13, lineHeight: 19, color: palette.mint }, trailing: { flexShrink: 1 },
 });
