@@ -1,0 +1,61 @@
+/**
+ * Artwork guards for the Routes stamps and the loop-closed moment: every image
+ * a component requires exists at each density, every stamp belongs to a real
+ * collection badge, and the celebration only appears behind a rebuilt loop.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+
+function requiredAssets(source: string): string[] {
+  return [...source.matchAll(/require\("\.\.\/\.\.\/(assets\/[^"]+\.png)"\)/g)].map((m) => m[1]);
+}
+
+test("every badge stamp exists at 1x, 2x and 3x", () => {
+  const files = requiredAssets(read("src/components/BadgeStamp.tsx"));
+  assert.ok(files.length >= 14, "13 badge stamps and the locked stamp");
+  for (const rel of files) {
+    for (const suffix of ["", "@2x", "@3x"]) {
+      const path = join(ROOT, rel.replace(/\.png$/, `${suffix}.png`));
+      assert.ok(existsSync(path), `${rel} ${suffix || "@1x"} exists`);
+    }
+  }
+});
+
+test("stamps are keyed by real collection badge ids", () => {
+  const stamp = read("src/components/BadgeStamp.tsx");
+  const defs = read("src/lib/zoneCollections.ts");
+  const ids = [...stamp.matchAll(/^\s+"([a-z0-9-]+)": require\(/gm)].map((m) => m[1]);
+  assert.equal(ids.length, 13);
+  for (const id of ids) assert.ok(defs.includes(`id: "${id}"`), `${id} is a badge`);
+});
+
+test("a stamp carries no reward, rarity or value", () => {
+  // Code only: the header comment names these words to rule them out.
+  const code = read("src/components/BadgeStamp.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(code, /\b(rarity|rare|legendary|reward|MOVE|token|price|value)\b/i);
+});
+
+test("the loop-closed layers exist and the moment is gated on a rebuilt loop", () => {
+  const celebration = read("src/components/LoopClosedCelebration.tsx");
+  const files = requiredAssets(celebration);
+  assert.equal(files.length, 6);
+  for (const rel of files) assert.ok(existsSync(join(ROOT, rel)), `${rel} exists`);
+  assert.match(celebration, /useReducedMotion\(\)/);
+  assert.match(celebration, /extrapolate: "clamp"/);
+
+  const summary = read("app/move/summary.tsx");
+  assert.match(summary, /\{loopShape \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
+});
+
+test("no artwork file is named for a hexagon or grid", () => {
+  const all = [
+    ...requiredAssets(read("src/components/BadgeStamp.tsx")),
+    ...requiredAssets(read("src/components/LoopClosedCelebration.tsx")),
+  ];
+  for (const rel of all) assert.doesNotMatch(rel, /hex|grid/i);
+});

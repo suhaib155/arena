@@ -64,6 +64,7 @@
     "src/lib/__tests__/responsiveNavigation.test.ts",
     "src/lib/__tests__/routeEvidenceIntegration.test.ts",
     "src/lib/__tests__/routeMapState.test.ts",
+    "src/lib/__tests__/routesArtwork.test.ts",
     "src/lib/__tests__/screenAwake.test.ts",
     "src/lib/__tests__/screenHeader.test.ts",
     "src/lib/__tests__/sealing.test.ts",

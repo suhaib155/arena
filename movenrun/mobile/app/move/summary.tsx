@@ -10,6 +10,7 @@ import { RouteMapPanel } from "@/components/RouteMapPanel";
 import { CountUpText } from "@/components/CountUpText";
 import { Hexagon } from "@/components/Hexagon";
 import { MovementMetric } from "@/components/MovementMetric";
+import { LoopClosedCelebration } from "@/components/LoopClosedCelebration";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import { formatDuration, formatPace } from "@/lib/geo";
@@ -450,6 +451,14 @@ export default function MoveSummaryScreen() {
               or strengthen territory and will be saved locally without a server route check.
             </Text>
           </View>
+        ) : null}
+
+        {/* The loop-closed moment, only for a loop rebuilt from the recorded
+            path (the same shape the map fills below). */}
+        {loopShape ? (
+          <FadeSlideIn>
+            <LoopClosedCelebration areaLabel={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} />
+          </FadeSlideIn>
         ) : null}
 
         {/* What the session measured. Ahead of the map now: for a session with
