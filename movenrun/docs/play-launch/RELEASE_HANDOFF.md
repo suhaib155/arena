@@ -47,8 +47,8 @@ The shortest path, in order. Each step names the item in `EXTERNAL_ACTIONS.md`.
   it they skip, so record the skipped count with any result.
 - Regenerate `mobile/test-inventory.json` with `yarn test:inventory` after
   adding a mobile test file.
-- Store artwork is rendered by `store-assets/render-artwork.mjs` (Playwright
-  Chromium).
+- Store and launcher artwork come from the SVG masters in
+  `store-assets/source/`; its README lists every exported size.
 - The web e2e (`evidence/web-sign-in-deletion-e2e.mjs`) binds 127.0.0.1:443 for
   its Supabase stand-in and needs a migrated database; see its header.
 - `mobile/app/auth/callback.tsx` and `auth/wallet.tsx` are the deep-link
