@@ -149,7 +149,7 @@ export const tones = buildTones({
   positive: palette.pulseGreen,
   caution: palette.moveGold,
   urgent: palette.heatCoral,
-  info: palette.baseBlue,
+  info: palette.forest,
   deed: palette.deedViolet,
   neutral: palette.silverTrail,
 });

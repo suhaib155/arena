@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   currentCard: { borderWidth: 1, borderColor: colors.primary },
-  noteCard: { backgroundColor: palette.paleSky, marginTop: spacing.md },
+  noteCard: { backgroundColor: palette.mint, marginTop: spacing.md },
   noteTitle: { ...type.heading, fontSize: 15 },
   method: { ...type.heading, fontSize: 15 },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

@@ -45,7 +45,7 @@ import {
   type IntroStep,
 } from "@/lib/introFlow";
 
-const STEP_TINTS = [palette.pulseGreen, palette.forest, palette.deedViolet];
+const STEP_TINTS = [palette.pulseGreen, palette.forest, palette.progressGreen];
 
 export default function IntroScreen() {
   const router = useRouter();

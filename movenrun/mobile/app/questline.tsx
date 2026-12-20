@@ -107,15 +107,15 @@ export default function QuestlineScreen() {
         <FadeSlideIn>
           <View style={styles.hero}>
             <Text style={styles.heroKicker}>MovenRun Questline</Text>
-            <Text style={styles.heroTitle}>Learn the local beta loop step by step.</Text>
+            <Text style={styles.heroTitle}>Learn the loop, step by step.</Text>
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
                 <Ionicons name="phone-portrait-outline" size={13} color={palette.forest} />
                 <Text style={[styles.badgeText, { color: palette.forest }]}>Local only</Text>
               </View>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.deedViolet) }]}>
-                <Ionicons name="sparkles-outline" size={13} color={palette.deedViolet} />
-                <Text style={[styles.badgeText, { color: palette.deedViolet }]}>Preview beta</Text>
+              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
+                <Ionicons name="eye-outline" size={13} color={colors.textDim} />
+                <Text style={[styles.badgeText, { color: colors.textDim }]}>Preview</Text>
               </View>
             </View>
           </View>
@@ -126,7 +126,7 @@ export default function QuestlineScreen() {
           <View style={styles.card}>
             <View style={styles.progressHead}>
               <Text style={styles.progressTitle}>
-                {q.allComplete ? "Local beta loop complete" : "Your progress"}
+                {q.allComplete ? "Questline complete" : "Your progress"}
               </Text>
               <Text style={styles.progressCount}>
                 {q.completedCount}/{q.total}
@@ -174,7 +174,7 @@ export default function QuestlineScreen() {
 
 function StepCard({ step, onPress }: { step: QuestlineStep; onPress: () => void }) {
   const meta = STATUS_META[step.status];
-  const accent = step.futureAccent ? palette.deedViolet : palette.forest;
+  const accent = palette.forest;
   const iconColor =
     step.status === "complete" ? palette.pulseGreen : step.status === "locked" ? colors.textFaint : accent;
   return (
@@ -193,6 +193,7 @@ function StepCard({ step, onPress }: { step: QuestlineStep; onPress: () => void 
         {step.status !== "complete" ? (
           <ScalePress
             to={0.97}
+            hitSlop={5}
             style={[
               styles.cta,
               { backgroundColor: step.status === "ready" ? accent : colors.surfaceAlt },
@@ -266,8 +267,10 @@ const styles = StyleSheet.create({
   stepDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   cta: {
     alignSelf: "flex-start",
+    // A fixed height keeps the pill from stretching inside the scroll view.
+    height: 34,
+    justifyContent: "center",
     borderRadius: radius.pill,
-    paddingVertical: 7,
     paddingHorizontal: spacing.lg,
     marginTop: 2,
   },

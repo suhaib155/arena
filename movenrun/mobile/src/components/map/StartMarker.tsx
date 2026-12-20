@@ -57,12 +57,12 @@ const styles = StyleSheet.create({
     ...avatar(20),
     backgroundColor: colors.surface,
     borderWidth: 2.5,
-    borderColor: palette.baseBlue,
+    borderColor: palette.forest,
   },
   core: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: palette.baseBlue,
+    backgroundColor: palette.forest,
   },
 });

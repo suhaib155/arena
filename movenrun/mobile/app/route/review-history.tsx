@@ -104,7 +104,7 @@ export default function RouteReviewHistoryScreen() {
             }}
           >
             <View style={styles.passportIcon}>
-              <Ionicons name="shield-half-outline" size={18} color={palette.deedViolet} />
+              <Ionicons name="shield-half-outline" size={18} color={palette.forest} />
             </View>
             <View style={styles.passportBody}>
               <Text style={styles.passportName}>Route Passport</Text>
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     ...shadows.card,
   },
-  passportIcon: { ...iconTile(34), backgroundColor: softTint(palette.deedViolet) },
+  passportIcon: { ...iconTile(34), backgroundColor: colors.primaryDim },
   passportBody: { flex: 1, gap: 2 },
   passportName: { ...type.heading, fontSize: 14.5 },
   passportNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint },

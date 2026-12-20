@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
   root: { gap: spacing.sm }, row: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   identity: { flex: 1, minWidth: 100, gap: 2 }, name: { ...type.heading },
   level: { ...type.kicker, fontSize: 10, color: colors.textDim, letterSpacing: .7 },
-  xp: { ...type.heading, fontSize: 14, color: ink.violet }, progress: { gap: spacing.xs },
+  xp: { ...type.heading, fontSize: 14, color: ink.green }, progress: { gap: spacing.xs },
   next: { ...type.caption, fontSize: 10, textAlign: "right", color: colors.textDim },
 });
