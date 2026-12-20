@@ -77,6 +77,9 @@ export const ink = {
   coral: "#B4442B",
   /** Informational and navigational emphasis. Core `#246BFE`. */
   blue: "#0A56F6",
+  /** Information in the Routes palette: the forest action, one step deeper so
+   *  it holds the floor on a mint chip. */
+  forest: "#0E5E43",
   /** Deeds and ownership. Core `#7657FF`. */
   violet: "#6543F7",
   /**
@@ -210,7 +213,8 @@ export function buildTones(cores: Record<ToneName, string>): Record<ToneName, To
     positive: { core: cores.positive, ink: ink.green, tint: tints.green },
     caution: { core: cores.caution, ink: ink.gold, tint: tints.gold },
     urgent: { core: cores.urgent, ink: ink.coral, tint: tints.coral },
-    info: { core: cores.info, ink: ink.blue, tint: tints.blue },
+    // Routes palette: information reads in forest on a soft mint, not blue.
+    info: { core: cores.info, ink: ink.forest, tint: tints.greenSoft },
     deed: { core: cores.deed, ink: ink.violet, tint: tints.violet },
     neutral: { core: cores.neutral, ink: ink.neutral, tint: tints.neutral },
   };

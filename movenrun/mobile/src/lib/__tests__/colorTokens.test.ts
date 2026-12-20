@@ -95,6 +95,7 @@ const PAIRS: [keyof typeof ink, string][] = [
   ["coral", "#FF6B4A"],
   ["blue", "#246BFE"],
   ["violet", "#7657FF"],
+  ["forest", "#106C4D"],
   ["neutral", "#A3AAB8"],
 ];
 

@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   stat: { flexGrow: 1, flexBasis: 84, alignItems: "center", gap: 2, paddingVertical: spacing.xs },
-  statValue: { ...type.title, fontSize: 22, lineHeight: 34, includeFontPadding: true, fontVariant: ["tabular-nums"] },
+  statValue: { ...type.title, fontFamily: fonts.heading, fontSize: 22, lineHeight: 34, includeFontPadding: true, fontVariant: ["tabular-nums"] },
   statLabel: { ...type.caption, fontSize: 11 },
   statDivider: { width: 1, alignSelf: "stretch", marginVertical: 6, backgroundColor: colors.surfaceAlt },
   rewardCard: {

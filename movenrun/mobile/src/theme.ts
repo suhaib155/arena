@@ -66,7 +66,7 @@ export const categoryColor: Record<string, string> = {
   Cardio: palette.heatCoral,
   Mobility: palette.pulseGreen,
   Strength: palette.moveGold,
-  Mindful: palette.deedViolet,
+  Mindful: palette.forest,
 };
 
 export const difficultyColor: Record<string, string> = {
