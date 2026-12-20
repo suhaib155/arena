@@ -762,13 +762,13 @@ export default function MoveSessionScreen() {
   }
 
   /* One colour and one icon for the route's state, never colour alone. Sealed
-     is Pulse Green; an open route is Base Blue, which is information rather
+     is Pulse Green; an open route is forest, which is information rather
      than warning — Rival Red would say an open route was a problem, and it is
      not. There is no animation to reduce: the chip changes, the route does
      not move, and nothing pulses. */
   const sealed = preview.sealedLoops > 0;
-  const sealCore = sealed ? palette.pulseGreen : palette.baseBlue;
-  const sealInk = sealed ? ink.green : ink.blue;
+  const sealCore = sealed ? palette.pulseGreen : palette.forest;
+  const sealInk = sealed ? ink.green : ink.green;
 
   return (
     <Screen>

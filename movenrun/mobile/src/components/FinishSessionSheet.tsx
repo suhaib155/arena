@@ -31,7 +31,7 @@ export function FinishSessionSheet({ visible, onKeepMoving, onFinish }: Props) {
       <View style={[styles.overlay, { paddingTop: insets.top + spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         <ScrollView style={styles.sheet} contentContainerStyle={styles.content} bounces={false}
           accessibilityViewIsModal importantForAccessibility="yes">
-          <View style={styles.motif}><GameBadge icon="flag-outline" tone="blue" size={64} /></View>
+          <View style={styles.motif}><GameBadge icon="flag-outline" tone="green" size={64} /></View>
           <Text style={styles.eyebrow}>YOUR MOVE</Text>
           <Text style={styles.title} accessibilityRole="header">Ready to finish?</Text>
           <Text style={styles.detail}>End this move and see your route.</Text>
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   sheet: { flexGrow: 0, backgroundColor: colors.surface, borderRadius: radius.xl },
   content: { padding: spacing.lg, gap: spacing.md },
   motif: { alignSelf: "center" },
-  eyebrow: { ...type.kicker, color: ink.blue, textAlign: "center" },
+  eyebrow: { ...type.kicker, color: ink.green, textAlign: "center" },
   title: { ...type.display, fontSize: 26, lineHeight: 34, textAlign: "center" },
   detail: { ...type.caption, textAlign: "center", marginBottom: spacing.sm },
   safeAction: { minHeight: 56, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },

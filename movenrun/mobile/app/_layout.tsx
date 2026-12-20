@@ -74,7 +74,7 @@ function StartupErrorView({
 }) {
   return (
     <View style={styles.splash}>
-      <LoopMark size={40} color={palette.baseBlue} coreColor={colors.surface} />
+      <LoopMark size={40} color={palette.forest} coreColor={colors.surface} />
       <Text style={styles.errorTitle} accessibilityRole="header">
         Can&apos;t reach MovenRun
       </Text>

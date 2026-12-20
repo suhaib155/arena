@@ -17,7 +17,7 @@ import type { TaskTone } from "@/lib/tasks";
  * error, not a silent fallback.
  */
 export const TASK_TINT: Record<TaskTone, string> = {
-  primary: palette.baseBlue,
+  primary: palette.forest,
   danger: palette.heatCoral,
   gold: palette.moveGold,
   green: palette.pulseGreen,

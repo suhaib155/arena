@@ -70,7 +70,7 @@ const STATUS_META: Record<
   { label: string; color: string; soft: string }
 > = {
   complete: { label: "Complete", color: ink.green, soft: softTint(palette.pulseGreen) },
-  ready: { label: "Ready", color: palette.baseBlue, soft: softTint(palette.baseBlue) },
+  ready: { label: "Ready", color: palette.forest, soft: softTint(palette.forest) },
   locked: { label: "Locked", color: colors.textFaint, soft: colors.surfaceAlt },
 };
 
@@ -109,9 +109,9 @@ export default function QuestlineScreen() {
             <Text style={styles.heroKicker}>MovenRun Questline</Text>
             <Text style={styles.heroTitle}>Learn the local beta loop step by step.</Text>
             <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="phone-portrait-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local only</Text>
+              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
+                <Ionicons name="phone-portrait-outline" size={13} color={palette.forest} />
+                <Text style={[styles.badgeText, { color: palette.forest }]}>Local only</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: softTint(palette.deedViolet) }]}>
                 <Ionicons name="sparkles-outline" size={13} color={palette.deedViolet} />
@@ -174,7 +174,7 @@ export default function QuestlineScreen() {
 
 function StepCard({ step, onPress }: { step: QuestlineStep; onPress: () => void }) {
   const meta = STATUS_META[step.status];
-  const accent = step.futureAccent ? palette.deedViolet : palette.baseBlue;
+  const accent = step.futureAccent ? palette.deedViolet : palette.forest;
   const iconColor =
     step.status === "complete" ? palette.pulseGreen : step.status === "locked" ? colors.textFaint : accent;
   return (
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     ...shadows.card,
   },
-  stepReady: { backgroundColor: tints.blueWash },
+  stepReady: { backgroundColor: tints.greenWash },
   stepIcon: { ...iconTile(38) },
   stepBody: { flex: 1, gap: 5 },
   stepTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

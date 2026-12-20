@@ -254,7 +254,7 @@ export default function ZoneDetailScreen() {
         {/* Timeline */}
         <View style={styles.timeline}>
           <TimeRow icon="flag" tint={palette.pulseGreen} label="Captured" when={formatWhen(zone.capturedAt)} />
-          <TimeRow icon="navigate" tint={palette.baseBlue} label="Last defended" when={formatWhen(zone.lastDefendedAt)} />
+          <TimeRow icon="navigate" tint={palette.forest} label="Last defended" when={formatWhen(zone.lastDefendedAt)} />
           <TimeRow
             icon="shield"
             tint={palette.deedViolet}
@@ -265,7 +265,7 @@ export default function ZoneDetailScreen() {
 
         {justFortified ? (
           <View style={styles.fortifiedNote}>
-            <Ionicons name="shield-checkmark" size={15} color={palette.baseBlue} />
+            <Ionicons name="shield-checkmark" size={15} color={palette.forest} />
             <Text style={styles.fortifiedNoteText}>
               Fortified — defense +{FORTIFY_DEFENSE_GAIN}. Come back tomorrow to
               fortify again.
@@ -282,7 +282,7 @@ export default function ZoneDetailScreen() {
               router.push("/territory/map");
             }}
           >
-            <Ionicons name="map-outline" size={18} color={palette.baseBlue} />
+            <Ionicons name="map-outline" size={18} color={palette.forest} />
             <Text style={styles.relatedText}>Territory Map</Text>
           </Pressable>
           <Pressable
@@ -446,16 +446,16 @@ const styles = StyleSheet.create({
     height: SHIELD_SIZE + 18,
     borderRadius: (SHIELD_SIZE + 18) / 2,
     borderWidth: 2.5,
-    borderColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
+    borderColor: palette.forest,
+    ...glow(palette.forest),
   },
   shieldLine: {
     position: "absolute",
     width: 34,
     height: 3.5,
     borderRadius: 2,
-    backgroundColor: palette.baseBlue,
-    ...glow(palette.baseBlue),
+    backgroundColor: palette.forest,
+    ...glow(palette.forest),
   },
   name: { ...type.display, fontSize: 26 },
   chipsRow: { flexDirection: "row", gap: spacing.sm },
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    backgroundColor: softTint(palette.baseBlue),
+    backgroundColor: softTint(palette.forest),
     borderRadius: radius.md,
     padding: spacing.md,
   },

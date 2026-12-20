@@ -20,7 +20,7 @@ function toneColor(tone: ReadinessTone): { bar: string; text: string } {
     case "strong":
       return { bar: palette.pulseGreen, text: ink.green };
     case "clean":
-      return { bar: palette.baseBlue, text: palette.baseBlue };
+      return { bar: palette.forest, text: palette.forest };
     case "building":
       return { bar: palette.moveGold, text: ink.gold };
     default:
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   checkText: { flex: 1, ...type.body, fontSize: 13.5, color: colors.textDim },
   checkTextDone: { color: colors.text, fontWeight: "600" },
 
-  privacyCard: { backgroundColor: softTint(palette.baseBlue) },
+  privacyCard: { backgroundColor: softTint(palette.forest) },
   privacyHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   privacyTitle: { ...type.heading, fontSize: 14 },
   privacyLine: { ...type.caption, fontSize: 12.5, color: colors.textDim },

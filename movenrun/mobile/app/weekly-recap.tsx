@@ -18,7 +18,7 @@ import { tapFeedback, successFeedback } from "@/lib/haptics";
 
 const MOMENTUM_TINT: Record<MomentumTone, string> = {
   surging: palette.pulseGreen,
-  climbing: palette.baseBlue,
+  climbing: palette.forest,
   building: palette.moveGold,
   warming: palette.moveGold,
   resting: colors.textFaint,
@@ -76,9 +76,9 @@ export default function WeeklyRecapScreen() {
             </Text>
             <Text style={styles.heroTitle}>Your week in motion.</Text>
             <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
+              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
+                <Ionicons name="eye-outline" size={13} color={palette.forest} />
+                <Text style={[styles.badgeText, { color: palette.forest }]}>Local preview</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: softTint(palette.pulseGreen) }]}>
                 <Ionicons name="lock-closed-outline" size={13} color={ink.green} />
@@ -93,7 +93,7 @@ export default function WeeklyRecapScreen() {
             {/* One dominant metric */}
             <FadeSlideIn delay={STAGGER_MS}>
               <View style={styles.dominantCard}>
-                <MovementMetric value={view.dominant.value} label={view.dominant.label} size="hero" tint={palette.baseBlue} />
+                <MovementMetric value={view.dominant.value} label={view.dominant.label} size="hero" tint={palette.forest} />
                 {view.supporting.length > 0 ? (
                   <View style={styles.supportingRow}>
                     {view.supporting.map((s, i) => (

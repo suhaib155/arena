@@ -56,7 +56,7 @@ export default function TerritoryMapScreen() {
         onToggle={() => setExpanded(value => !value)}
         onClose={() => setSelectedId(null)}
         meters={[
-          { label: "Control", value: selected.status.control, color: palette.baseBlue },
+          { label: "Control", value: selected.status.control, color: palette.forest },
           { label: "Defence", value: selected.status.defense, color: palette.pulseGreen },
         ]}
       /> : <View style={styles.context}>

@@ -12,7 +12,7 @@ interface ProgressHeroProps {
   percent: number;
   /** Editorial one-liner under the bar. */
   statement: string;
-  /** Bar/accent colour. Defaults to Base Blue; pass Pulse Green at 100%. */
+  /** Bar/accent colour. Defaults to forest green; pass Pulse Green at 100%. */
   accent?: string;
 }
 
@@ -22,7 +22,7 @@ interface ProgressHeroProps {
  * surfaces) — replaces a wall of equal cards with one clear answer to "how far
  * am I?". Progress is conveyed by the value/percent text, not colour alone.
  */
-export function ProgressHero({ value, outOf, label, percent, statement, accent = palette.baseBlue }: ProgressHeroProps) {
+export function ProgressHero({ value, outOf, label, percent, statement, accent = palette.forest }: ProgressHeroProps) {
   const pct = Math.max(0, Math.min(100, percent));
   return (
     <View

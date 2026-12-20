@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     marginLeft: -3.5,
     marginTop: -3.5,
     borderRadius: 4,
-    backgroundColor: palette.baseBlue,
+    backgroundColor: palette.forest,
   },
   runner: {
     position: "absolute",

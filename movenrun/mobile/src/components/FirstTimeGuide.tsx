@@ -24,7 +24,7 @@ const GUIDES: Record<EducationTopic, { title: string; color: string; steps: Step
     { title: "See its progress", detail: "Open a card to see the zone behind it.", icon: "map-outline" },
     { title: "Watch it grow", detail: "Deeds are previews. Ownership and minting are not available.", icon: "lock-closed-outline" },
   ] },
-  clubs: { title: "Move together", color: ink.blue, steps: [
+  clubs: { title: "Move together", color: ink.green, steps: [
     { title: "Choose a club", detail: "Find a club identity that fits your style.", icon: "people-outline" },
     { title: "Explore its territory", detail: "See your club’s territory preview and your contributions.", icon: "map-outline" },
     { title: "Keep showing up", detail: "Your movement builds your progress. Live club competition is coming later.", icon: "footsteps-outline" },

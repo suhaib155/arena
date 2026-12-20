@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     ...shadows.float,
   },
-  avatarRing: { ...avatar(88), borderWidth: 3, borderColor: palette.baseBlue, marginBottom: spacing.sm },
+  avatarRing: { ...avatar(88), borderWidth: 3, borderColor: palette.forest, marginBottom: spacing.sm },
   avatar: { ...avatar(72), backgroundColor: colors.primaryDim },
   name: { ...type.title, fontSize: 24 },
   subtitle: { ...type.caption, fontSize: 14 },

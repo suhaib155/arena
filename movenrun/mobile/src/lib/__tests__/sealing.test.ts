@@ -397,7 +397,7 @@ test("the live seal state never claims capture, and never uses a warning colour"
   /* State is carried by an icon as well as a colour. */
   assert.match(card, /<Ionicons/);
   assert.match(card, /palette\.pulseGreen/);
-  assert.match(card, /palette\.baseBlue/);
+  assert.match(card, /palette\.forest/);
 });
 
 test("no screen prints a raw cell id or any geometry debug value", () => {

@@ -4,7 +4,7 @@ import { GameBadge, type GameTone } from "./GameBadge";
 import { colors, palette, radius, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 
-export function GroundPanel({ kicker, title, detail, icon, tone = "blue", children, trailing, compact = false }: {
+export function GroundPanel({ kicker, title, detail, icon, tone = "green", children, trailing, compact = false }: {
   kicker?: string; title: string; detail?: string; icon?: IoniconName; tone?: GameTone;
   children?: ReactNode; trailing?: ReactNode; compact?: boolean;
 }) {

@@ -54,7 +54,7 @@ export default function CollectionsScreen() {
     return buildCollectionsView(overview);
   }, [zones, timesDefended, selectedClubId, routeTrustHistory, viewedRoutePassport, viewedRouteProof]);
 
-  const heroAccent = view.completionPct === 100 ? palette.pulseGreen : palette.baseBlue;
+  const heroAccent = view.completionPct === 100 ? palette.pulseGreen : palette.forest;
   const inProgressRest = view.nextBadge
     ? view.inProgress.filter((b) => b.id !== view.nextBadge!.id)
     : view.inProgress;
@@ -69,9 +69,9 @@ export default function CollectionsScreen() {
             <DisplayHeading eyebrow="Collections" title="Small moves. Lasting marks."
               trailing={<GameBadge icon="ribbon-outline" tone="gold" size={68} locked={!view.hasProgress} />} />
             <View style={styles.chipRow}>
-              <View style={[styles.chip, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.chipText, { color: palette.baseBlue }]}>Progress badges</Text>
+              <View style={[styles.chip, { backgroundColor: softTint(palette.forest) }]}>
+                <Ionicons name="eye-outline" size={13} color={palette.forest} />
+                <Text style={[styles.chipText, { color: palette.forest }]}>Progress badges</Text>
               </View>
             </View>
           </View>
@@ -151,7 +151,7 @@ export default function CollectionsScreen() {
             <View style={styles.rowList}>
               {view.collections.map((c) => {
                 const done = c.unlocked === c.total;
-                const tint = done ? palette.pulseGreen : palette.baseBlue;
+                const tint = done ? palette.pulseGreen : palette.forest;
                 return (
                   <View
                     key={c.name}
@@ -312,12 +312,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: hairline(palette.baseBlue),
+    borderColor: hairline(palette.forest),
     padding: spacing.lg,
     ...shadows.card,
   },
   nearestBody: { flex: 1, gap: 3 },
-  nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.baseBlue },
+  nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.forest },
   nearestTitle: { ...type.heading, fontSize: 15.5 },
   nearestDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   nearestBarTrack: {
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginTop: 4,
   },
-  nearestBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: palette.baseBlue },
+  nearestBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: palette.forest },
   nearestProgress: { ...type.mono, fontSize: 12.5, color: colors.textDim },
 
   section: { gap: spacing.sm },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   badgeTitle: { ...type.heading, fontSize: 14, flexShrink: 1 },
   badgeProgress: { ...type.mono, fontSize: 11.5, color: colors.textFaint },
   badgeBarTrack: { height: 5, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
-  badgeBarFill: { height: 5, borderRadius: radius.pill, backgroundColor: palette.baseBlue },
+  badgeBarFill: { height: 5, borderRadius: radius.pill, backgroundColor: palette.forest },
 
   groupRow: {
     flexDirection: "row",

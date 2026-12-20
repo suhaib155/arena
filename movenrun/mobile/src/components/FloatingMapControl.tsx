@@ -33,5 +33,5 @@ export function FloatingMapControl({ icon, accessibilityLabel, onPress, active =
 
 const styles = StyleSheet.create({
   button: { ...iconTile(44), backgroundColor: colors.surface, ...shadows.float },
-  active: { backgroundColor: palette.baseBlue },
+  active: { backgroundColor: palette.forest },
 });

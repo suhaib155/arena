@@ -7,7 +7,7 @@ import type { IoniconName } from "@/types";
 
 export type GameTone = "blue" | "green" | "gold" | "violet" | "neutral";
 export const gamePaint = {
-  blue: { ink: ink.blue, fill: tints.blue },
+  blue: { ink: ink.green, fill: tints.green },
   green: { ink: ink.green, fill: tints.green },
   gold: { ink: ink.gold, fill: tints.gold },
   violet: { ink: ink.violet, fill: tints.violet },
@@ -15,7 +15,7 @@ export const gamePaint = {
 };
 
 /** An identity emblem, never a map or an assertion of an earned achievement. */
-export const GameBadge = memo(function GameBadge({ icon, tone = "blue", size = 48, label, locked = false }: {
+export const GameBadge = memo(function GameBadge({ icon, tone = "green", size = 48, label, locked = false }: {
   icon: IoniconName; tone?: GameTone; size?: number; label?: string; locked?: boolean;
 }) {
   const paint = gamePaint[locked ? "neutral" : tone];

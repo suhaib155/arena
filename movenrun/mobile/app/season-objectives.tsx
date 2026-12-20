@@ -121,7 +121,7 @@ export default function SeasonObjectivesScreen() {
     }
   };
 
-  const heroAccent = view.progressPct === 100 ? palette.pulseGreen : palette.baseBlue;
+  const heroAccent = view.progressPct === 100 ? palette.pulseGreen : palette.forest;
 
   return (
     <Screen>
@@ -136,9 +136,9 @@ export default function SeasonObjectivesScreen() {
             </Text>
             <Text style={styles.heroTitle}>Shape your season.</Text>
             <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
+              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
+                <Ionicons name="eye-outline" size={13} color={palette.forest} />
+                <Text style={[styles.badgeText, { color: palette.forest }]}>Local preview</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
                 <Ionicons name="gift-outline" size={13} color={colors.textDim} />
@@ -263,7 +263,7 @@ export default function SeasonObjectivesScreen() {
 }
 
 function CategoryRow({ category, onPress }: { category: CategorySummary; onPress?: () => void }) {
-  const tint = category.allComplete ? palette.pulseGreen : palette.baseBlue;
+  const tint = category.allComplete ? palette.pulseGreen : palette.forest;
   const body = (
     <View style={styles.categoryRow}>
       <View style={[styles.categoryIcon, { backgroundColor: softTint(tint) }]}>
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: hairline(palette.baseBlue),
+    borderColor: hairline(palette.forest),
     padding: spacing.lg,
     gap: spacing.sm,
     ...shadows.card,

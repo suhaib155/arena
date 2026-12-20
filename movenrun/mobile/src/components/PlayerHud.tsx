@@ -12,7 +12,7 @@ export function PlayerHud({ totalXp, name = "Mover", streak, trailing, compact =
   const { fontScale } = useWindowDimensions();
   return <View style={styles.root}>
     <View style={styles.row}>
-      <GameBadge icon="navigate" size={compact ? 36 : 44} tone="blue" />
+      <GameBadge icon="navigate" size={compact ? 36 : 44} tone="green" />
       <View style={[styles.identity, { minWidth: Math.min(200, 100 * Math.max(1, fontScale)) }]}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.level}>LEVEL {level.level}{streak !== undefined ? ` · ${streak} DAY STREAK` : ""}</Text>

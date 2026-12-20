@@ -12,7 +12,7 @@ interface StatusPillProps {
 }
 
 const TONE: Record<StatusTone, string> = {
-  primary: palette.baseBlue,
+  primary: palette.forest,
   success: palette.pulseGreen,
   neutral: palette.silverTrail,
   warning: palette.moveGold,

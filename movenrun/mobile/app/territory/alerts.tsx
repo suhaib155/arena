@@ -21,7 +21,7 @@ import { tapFeedback } from "@/lib/haptics";
 /**
  * Alert severity is domain vocabulary and stays here; the paint it resolves to
  * is not, and no longer does. Note `info` in particular: it used to write its
- * label in `palette.baseBlue`, the *brand* hue, at 4.56:1 on a white card but
+ * label in `palette.forest`, the *brand* hue, at 4.56:1 on a white card but
  * only 4.34:1 on the page and 4.19:1 on its own chip — the one severity that
  * had never been given a hand-mixed readable variant. Going through `tones`
  * fixes that without this screen having to know it was broken.
@@ -88,9 +88,9 @@ export default function TerritoryAlertsScreen() {
             <Text style={styles.heroKicker}>Territory Alerts</Text>
             <Text style={styles.heroTitle}>Local reminders for what needs attention next.</Text>
             <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="phone-portrait-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>In-app only</Text>
+              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
+                <Ionicons name="phone-portrait-outline" size={13} color={palette.forest} />
+                <Text style={[styles.badgeText, { color: palette.forest }]}>In-app only</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
                 <Ionicons name="eye-outline" size={13} color={colors.textDim} />

@@ -63,7 +63,7 @@ function toneAccent(tone: ReturnType<typeof resolveCompletion>["tone"]): string 
     case "green": return ink.green;
     case "warning": return ink.gold;
     case "neutral": return colors.textDim;
-    default: return palette.baseBlue;
+    default: return palette.forest;
   }
 }
 
@@ -73,7 +73,7 @@ function toneColor(tone: TrustTone): { bar: string; text: string } {
     case "strong":
       return { bar: palette.pulseGreen, text: ink.green };
     case "good":
-      return { bar: palette.baseBlue, text: palette.baseBlue };
+      return { bar: palette.forest, text: palette.forest };
     case "caution":
       return { bar: palette.moveGold, text: ink.gold };
     default:
@@ -836,12 +836,12 @@ const styles = StyleSheet.create({
   trustHead: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, minHeight: 48, justifyContent: "space-between", alignItems: "center" },
   trustTitle: { ...type.heading, fontSize: 15 },
   previewBadge: {
-    backgroundColor: softTint(palette.baseBlue),
+    backgroundColor: softTint(palette.forest),
     borderRadius: radius.pill,
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: palette.baseBlue },
+  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: palette.forest },
   trustScoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   trustScoreWrap: { flexDirection: "row", alignItems: "baseline" },
   trustScore: { ...type.title, fontSize: 34, fontVariant: ["tabular-nums"] },
