@@ -768,7 +768,7 @@ export default function MoveSessionScreen() {
      not move, and nothing pulses. */
   const sealed = preview.sealedLoops > 0;
   const sealCore = sealed ? palette.pulseGreen : palette.forest;
-  const sealInk = sealed ? ink.green : ink.green;
+  const sealInk = sealed ? ink.green : colors.text;
 
   return (
     <Screen>

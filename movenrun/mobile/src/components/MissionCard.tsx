@@ -10,7 +10,7 @@ export function MissionCard({ task, progressLabel, onPress }: { task: Task; prog
   return <ScalePress onPress={onPress} accessibilityRole="button" accessibilityLabel={`${task.title}. ${task.detail}. ${task.cta}`} style={styles.root}>
     <View style={styles.top}><Text style={styles.kicker}>TODAY'S MISSION</Text><Text style={styles.progress}>{progressLabel}</Text></View>
     <View style={styles.row}>
-      <GameBadge icon={task.icon} tone={task.tone === "gold" ? "gold" : task.tone === "green" ? "green" : "blue"} size={42} />
+      <GameBadge icon={task.icon} tone={task.tone === "gold" ? "gold" : task.tone === "green" ? "green" : "green"} size={42} />
       <View style={styles.words}><Text style={styles.title}>{task.title}</Text><Text style={styles.detail}>{task.detail}</Text></View>
       <Ionicons name="arrow-forward" size={21} color={colors.surface} />
     </View>
