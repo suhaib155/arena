@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   meterBlock: { gap: 6 },
   meterRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   meterTitle: { ...type.heading, fontSize: 14.5 },
-  meterValue: { ...type.mono, fontSize: 13, color: colors.text },
+  meterValue: { ...type.mono, fontSize: 13, color: colors.text, fontWeight: "700" },
   meterTrack: {
     height: 8,
     borderRadius: radius.pill,
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   riskLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
   riskLabel: { ...type.heading, fontSize: 14.5 },
-  riskValue: { ...type.mono, fontSize: 12.5, },
+  riskValue: { ...type.mono, fontSize: 12.5, fontWeight: "700" },
   meterNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint, lineHeight: 16 },
   timeline: { gap: spacing.sm },
   timeRow: {

@@ -15,7 +15,7 @@ on:
   push:
     branches:
       - "mobile/checklist-fixes-26nov"
-      - "claude/project-thread-dg39hq"
+      - "*/project-thread-dg39hq"
     paths:
       - "movenrun/mobile/**"
       - "movenrun/shared/**"
@@ -97,7 +97,7 @@ jobs:
     # Routes branch as review evidence (only on that branch).
     name: Android screenshots (emulator)
     needs: apk
-    if: github.ref == 'refs/heads/claude/project-thread-dg39hq'
+    if: endsWith(github.ref, '/project-thread-dg39hq')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -156,8 +156,8 @@ jobs:
           cp "${{ runner.temp }}"/shots/*.png "$dest/" 2>/dev/null || true
           cp "${{ runner.temp }}"/shots/*.xml "$dest/" 2>/dev/null || true
           cp "${{ runner.temp }}"/shots/logcat-tail.txt "$dest/" 2>/dev/null || true
-          git config user.name "suhaib155"
-          git config user.email "assampharmatraders@gmail.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "$dest"
           if git diff --cached --quiet; then echo "No screenshots to commit"; exit 0; fi
           git commit -m "Update Android screenshots of the Routes redesign (${GITHUB_SHA::7})"

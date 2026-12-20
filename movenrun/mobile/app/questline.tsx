@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   ctaText: { fontSize: 12.5, fontFamily: fonts.bold },
-  stepProgress: { ...type.mono, fontSize: 11, color: ink.green, },
+  stepProgress: { ...type.mono, fontSize: 11, color: ink.green, fontWeight: "700" },
 
   safety: {
     flexDirection: "row",

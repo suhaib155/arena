@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowTitle: { ...type.heading, fontSize: 14.5 },
   rowTime: { ...type.caption, fontSize: 12, color: colors.textFaint },
-  rowXp: { ...type.mono, fontSize: 13, color: ink.gold, },
+  rowXp: { ...type.mono, fontSize: 13, color: ink.gold, fontWeight: "700" },
   resetLink: {
     flexDirection: "row",
     alignItems: "center",
