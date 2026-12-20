@@ -11,16 +11,34 @@ appId: io.movenrun.app
     permissions:
       all: allow
 - extendedWaitUntil:
-    visible: "Start exploring"
-    timeout: 90000
-- takeScreenshot: shots/01-welcome
-- tapOn: "Start exploring"
+    visible: "Start exploring|Skip the introduction|Start Move|Your next move starts here\\."
+    timeout: 120000
 - waitForAnimationToEnd
-- takeScreenshot: shots/02-intro
-- tapOn:
-    text: "Skip the introduction"
-    optional: true
-- waitForAnimationToEnd
+- takeScreenshot: shots/01-first-screen
+- runFlow:
+    when:
+      visible: "Start exploring"
+    commands:
+      - takeScreenshot: shots/01-welcome
+      - tapOn: "Start exploring"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Skip the introduction"
+    commands:
+      - takeScreenshot: shots/02-intro
+      - tapOn: "Skip the introduction"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Start exploring"
+    commands:
+      - takeScreenshot: shots/02-welcome-after-intro
+      - tapOn: "Start exploring"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Start Move"
+    timeout: 30000
 - takeScreenshot: shots/03-play
 - tapOn:
     text: "Start Move"

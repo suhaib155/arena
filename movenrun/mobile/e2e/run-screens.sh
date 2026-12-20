@@ -11,5 +11,7 @@ status=0
 "$HOME/.maestro/bin/maestro" test routes-screens.yaml --format junit --output "$out/routes.xml" || status=1
 "$HOME/.maestro/bin/maestro" test tour-screens.yaml --format junit --output "$out/tour.xml" || status=1
 mv shots/*.png "$out/" 2>/dev/null || true
+# Maestro keeps a screenshot of the screen at any failed step.
+find "$HOME/.maestro/tests" -name "*.png" -exec cp {} "$out/" \; 2>/dev/null || true
 adb logcat -d -t 400 > "$out/logcat-tail.txt" 2>/dev/null || true
 exit $status

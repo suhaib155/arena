@@ -158,7 +158,7 @@ jobs:
           cp "${{ runner.temp }}"/shots/logcat-tail.txt "$dest/" 2>/dev/null || true
           git config user.name "suhaib155"
           git config user.email "assampharmatraders@gmail.com"
-          git add "$dest"
+          git add -f "$dest"
           if git diff --cached --quiet; then echo "No screenshots to commit"; exit 0; fi
           git commit -m "Update Android screenshots of the Routes redesign (${GITHUB_SHA::7})"
           git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
