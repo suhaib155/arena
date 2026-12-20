@@ -950,7 +950,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
   },
   zoneCard: {
-    backgroundColor: colors.text,
+    backgroundColor: colors.primaryDim,
     borderRadius: radius.lg,
     padding: spacing.lg,
     gap: spacing.sm,
@@ -959,7 +959,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   zoneHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  zoneTitle: { ...type.heading, fontSize: 14.5, color: colors.surface },
+  zoneTitle: { ...type.heading, fontSize: 14.5, color: colors.text },
   /* Icon + label, never colour alone: the chip says what state the route is in
      for a reader who cannot tell green from blue. */
   sealChip: {
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   sealChipText: { ...type.kicker, fontSize: 12, letterSpacing: 0 },
-  zoneNote: { ...type.caption, fontSize: 12, color: colors.surface },
+  zoneNote: { ...type.caption, fontSize: 12, color: colors.textDim },
   /* No `marginTop: "auto"` any more — the map above flexes, so the controls
      sit directly under the scrollable middle and are always on screen. */
   controls: { flexShrink: 0, paddingTop: spacing.sm, paddingBottom: spacing.sm },

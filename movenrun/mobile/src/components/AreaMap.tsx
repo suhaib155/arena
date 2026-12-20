@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Linking, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { MovenMap, type MovenMapHandle } from "./map/MovenMap";
 import { Button } from "./Button";
 import { useMapArea } from "@/hooks/useMapArea";
-import { colors, spacing, type } from "@/theme";
+import { colors, radius, spacing, type } from "@/theme";
 
 /**
  * The map on Home and Territory: the player's own area on a real basemap.
@@ -15,17 +15,23 @@ import { colors, spacing, type } from "@/theme";
  * waiting overlay all hung off an array that on this screen never holds a
  * route.
  */
-export function AreaMap({ style }: {
+export function AreaMap({ style, hero = false, overlay }: {
   style?: StyleProp<ViewStyle>;
+  /** Edge-to-edge map with rounded lower corners, for the top of Play. The
+   *  caller sizes it through `style`; status and Locate me sit underneath. */
+  hero?: boolean;
+  /** Chips drawn over the map. Decorative layout only: no map behaviour. */
+  overlay?: ReactNode;
 }) {
   const area = useMapArea();
   const map = useRef<MovenMapHandle>(null);
   // Each new point recenters, whether it came from entering the screen or from
   // an explicit Locate me. Ordinary renders and user pans never do.
   useEffect(() => { if (area.point) map.current?.recenter(); }, [area.point]);
-  return <View style={[styles.root, style]}>
-    <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} live={!!area.point} showStartMarker={false} style={styles.map} accessibilityLabel="Map of your area" />
-    <View style={styles.controls}>
+  const mapView = <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} live={!!area.point} showStartMarker={false} style={hero ? styles.heroMap : styles.map} accessibilityLabel="Map of your area" />;
+  return <View style={hero ? styles.root : [styles.root, style]}>
+    {hero ? <View style={[styles.hero, style]}>{mapView}{overlay}</View> : mapView}
+    <View style={[styles.controls, hero ? styles.heroControls : null]}>
       <Text style={styles.status} accessibilityLiveRegion="polite">{area.status}</Text>
       {/* After a permanent refusal the system prompt never shows again, so a
           "Locate me" that only re-asks would do nothing. Offer the one path
@@ -39,6 +45,9 @@ export function AreaMap({ style }: {
 const styles = StyleSheet.create({
   root: { gap: spacing.xs },
   map: { flex: 1, minHeight: 250 },
+  hero: { overflow: "hidden", borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  heroMap: { flex: 1, borderRadius: 0 },
+  heroControls: { paddingHorizontal: spacing.lg },
   controls: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" },
   status: { ...type.caption, color: colors.textDim, flexShrink: 1 },
 });

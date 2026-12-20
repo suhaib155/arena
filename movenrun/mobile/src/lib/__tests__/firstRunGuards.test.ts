@@ -481,9 +481,12 @@ function assertHomeBoard(src: string): void {
   assert.match(buttons[0], /label="Start Move"/);
   assert.match(buttons[0], /onPress=\{\(\) => go\("move"\)\}/);
   assert.ok(!/\bvariant=/.test(buttons[0]) || /variant="primary"/.test(buttons[0]), "Start Move stays primary");
-  const positions = ["<PlayerHud", "<MissionCard", "<AreaMap", '<Button label="Start Move"'].map((part) => src.indexOf(part));
-  assert.ok(positions.every((position) => position >= 0), "all four Home blocks exist");
-  assert.ok(positions.every((position, index) => index === 0 || position > positions[index - 1]), "Home orders player, mission, map, then Start Move");
+  /* Routes layout: the player's map first, then today's quest, then the one
+     primary action. The level now rides on a chip over the map. */
+  const positions = ["<AreaMap", "<MissionCard", '<Button label="Start Move"'].map((part) => src.indexOf(part));
+  assert.ok(positions.every((position) => position >= 0), "all three Home blocks exist");
+  assert.ok(positions.every((position, index) => index === 0 || position > positions[index - 1]), "Home orders map, mission, then Start Move");
+  assert.match(src, /getLevelInfo\(totalXp\)/, "the level chip is derived from real XP");
 }
 
 test("Home decides nothing — it renders one board and no second opinion", () => {

@@ -41,16 +41,16 @@ export function MovementControlBar({
         to={0.96}
         onPress={onPauseResume}
         disabled={disabled}
-        style={[styles.control, styles.secondary, disabled && styles.inert]}
+        style={[styles.control, paused ? styles.resume : styles.pause, disabled && styles.inert]}
         accessibilityRole="button"
         accessibilityLabel={paused ? "Resume session" : "Pause session"}
       >
         <Ionicons
           name={paused ? "play" : "pause"}
           size={22}
-          color={paused ? ink.green : colors.text}
+          color={paused ? ink.green : colors.surface}
         />
-        <Text style={[styles.controlLabel, paused && { color: ink.green }]}>
+        <Text style={[styles.controlLabel, { color: paused ? ink.green : colors.surface }]}>
           {paused ? "Resume" : "Pause"}
         </Text>
       </ScalePress>
@@ -64,7 +64,7 @@ export function MovementControlBar({
         accessibilityLabel="Finish session"
         accessibilityHint="Ends and reviews this movement session"
       >
-        <Ionicons name="flag" size={20} color={colors.surface} />
+        <Ionicons name="stop" size={20} color={colors.surface} />
         <Text style={[styles.controlLabel, styles.finishLabel]}>Finish</Text>
       </ScalePress>
     </View>
@@ -80,16 +80,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     minWidth: 44,
   },
-  secondary: { backgroundColor: colors.surface, ...shadows.card },
+  /* Pause is the forest action; Resume sits on mint so the paused state reads
+     at a glance; Finish is the dark, separate one. */
+  pause: { backgroundColor: colors.primary, ...glow(colors.primary) },
+  resume: { backgroundColor: colors.primaryDim, borderWidth: 1.5, borderColor: colors.primary },
   /* Dimmed, not removed. The control keeps its box so the layout cannot shift
      between "starting" and "moving" while a thumb is on the way to it. */
   inert: { opacity: 0.5 },
-  finish: { backgroundColor: colors.primary, ...glow(colors.primary) },
+  finish: { backgroundColor: colors.text, ...shadows.card },
   controlLabel: { ...type.heading, fontSize: 16, color: colors.text, flexShrink: 1, textAlign: "center" },
   finishLabel: { color: colors.surface },
 });

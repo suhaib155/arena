@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, spacing, type } from "@/theme";
+import { colors, fonts, spacing, type } from "@/theme";
 
 interface MovementMetricProps {
   value: string;
@@ -19,32 +19,36 @@ export function MovementMetric({ value, label, size = "tile", tint }: MovementMe
   const hero = size === "hero";
   return (
     <View style={hero ? styles.heroWrap : styles.tile} accessibilityLabel={`${label}: ${value}`}>
+      <Text style={hero ? styles.heroLabel : styles.tileLabel}>{label}</Text>
       <Text style={[hero ? styles.heroValue : styles.tileValue, tint ? { color: tint } : null]}>
         {value}
       </Text>
-      <Text style={hero ? styles.heroLabel : styles.tileLabel}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroWrap: { alignItems: "center", gap: 2, paddingVertical: spacing.xs },
+  /* Live numerals in Sora, left-aligned under a quiet label, as on the
+     Routes live screen: the distance is the one number read mid-stride. */
+  heroWrap: { alignItems: "flex-start", gap: 0, paddingVertical: spacing.xs },
   heroValue: {
     ...type.display,
-    fontSize: 52,
-    lineHeight: 66,
+    fontFamily: fonts.heading,
+    fontSize: 58,
+    lineHeight: 72,
     includeFontPadding: true,
     letterSpacing: -1.5,
     fontVariant: ["tabular-nums"],
   },
   heroLabel: { ...type.kicker, color: colors.textDim },
-  tile: { flex: 1, alignItems: "center", gap: 2, paddingVertical: spacing.xs },
+  tile: { flex: 1, alignItems: "flex-start", gap: 2, paddingVertical: spacing.xs, paddingHorizontal: spacing.xs },
   tileValue: {
     ...type.title,
+    fontFamily: fonts.heading,
     fontSize: 22,
     lineHeight: 30,
     includeFontPadding: true,
     fontVariant: ["tabular-nums"],
   },
-  tileLabel: { ...type.caption, fontSize: 11 },
+  tileLabel: { ...type.caption, fontSize: 12, color: colors.textDim },
 });
