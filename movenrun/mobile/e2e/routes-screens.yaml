@@ -10,6 +10,11 @@ appId: io.movenrun.app
     clearState: true
     permissions:
       all: allow
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "Start exploring|Skip the introduction|Start Move|Your next move starts here\\."
     timeout: 120000

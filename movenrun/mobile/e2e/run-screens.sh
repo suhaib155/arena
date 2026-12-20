@@ -6,6 +6,10 @@ apk="$1"; out="$2"
 mkdir -p "$out"
 adb install -r -g "$apk"
 adb shell settings put system screen_off_timeout 1800000
+# A slow CI emulator can raise "isn't responding" for the launcher, which then
+# covers the app. Hide system error dialogs so the tour sees the app itself.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put secure anr_show_background 0 || true
 cd "$(dirname "$0")"
 status=0
 "$HOME/.maestro/bin/maestro" test routes-screens.yaml --format junit --output "$out/routes.xml" || status=1

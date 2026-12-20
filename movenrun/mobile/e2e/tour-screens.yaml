@@ -3,6 +3,11 @@ appId: io.movenrun.app
 ---
 - launchApp:
     clearState: false
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
 - waitForAnimationToEnd
 - takeScreenshot: shots/20-play-returning
 - openLink: movenrun:///territory/map
