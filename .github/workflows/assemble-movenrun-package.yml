@@ -1,0 +1,28 @@
+name: Assemble MovenRun package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Reassemble and verify package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/movenrun
+          cat movenrun/package-parts/part-* > /tmp/movenrun/movenrun_video_package_fixed.zip
+          expected_sha="f4d26a0c830ef6d5450d7ff387453d2151d70e91465736bb7720b37af27e9f14"
+          actual_sha="$(sha256sum /tmp/movenrun/movenrun_video_package_fixed.zip | awk '{print $1}')"
+          test "$actual_sha" = "$expected_sha"
+          test "$(stat -c %s /tmp/movenrun/movenrun_video_package_fixed.zip)" = "64187651"
+          cp /tmp/movenrun/movenrun_video_package_fixed.zip movenrun/movenrun_video_package_fixed.zip
+          rm -rf movenrun/package-parts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A movenrun
+          git commit -m "Assemble verified MovenRun video package"
+          git push
