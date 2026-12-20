@@ -8,7 +8,7 @@ import { GameBadge } from "@/components/GameBadge";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { tapFeedback } from "@/lib/haptics";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { formatDistance, formatDuration } from "@/lib/geo";
 import { trustTone, type RouteTrustRecord, type TrustTone } from "@/lib/routeTrust";
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   passportCta: {
     flexDirection: "row",
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  outcomeText: { fontSize: 10.5, fontWeight: "800", color: palette.forest },
+  outcomeText: { fontSize: 10.5, fontFamily: fonts.bold, color: palette.forest },
   rowMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 2 },
   riskChip: {
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  riskChipText: { fontSize: 10, fontWeight: "700", color: ink.coral },
+  riskChipText: { fontSize: 10, fontFamily: fonts.bold, color: ink.coral },
 
   footerNote: {
     ...type.mono,

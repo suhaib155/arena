@@ -12,7 +12,7 @@ import { ProgressHero } from "@/components/ProgressHero";
 import { StatusPill } from "@/components/StatusPill";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   featuredName: { ...type.heading, fontSize: 16 },
   featuredDistrict: { ...type.caption, fontSize: 12, color: colors.textFaint },
   tierChip: { borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: spacing.sm },
-  tierChipText: { fontSize: 10.5, fontWeight: "800" },
+  tierChipText: { fontSize: 10.5, fontFamily: fonts.bold },
   featuredStatus: { flexDirection: "row" },
 
   scoreLine: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm },
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
 
   featuredNote: { ...type.mono, fontSize: 10.5, color: colors.textFaint, lineHeight: 15 },
   featuredCta: { flexDirection: "row", alignItems: "center", gap: 3, alignSelf: "flex-start" },
-  featuredCtaText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
+  featuredCtaText: { ...type.captionStrong, fontSize: 12.5, color: colors.primary },
 
   section: { gap: spacing.sm },
   sectionLabel: { ...type.kicker, color: colors.textFaint },

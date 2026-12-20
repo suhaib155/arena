@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
+import { colors, ink, palette, radius, shadows, spacing, type, fonts } from "@/theme";
 import { LoopMark } from "./LoopMark";
 
 interface ShareCardProps {
@@ -69,6 +69,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   stat: { alignItems: "center", flex: 1 },
-  statValue: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4 },
+  statValue: { fontSize: 22, fontFamily: fonts.bold, letterSpacing: -0.4 },
   statLabel: { ...type.caption, fontSize: 11, marginTop: 2 },
 });

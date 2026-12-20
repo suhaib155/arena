@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   // Darkened MOVE Gold — the token itself doesn't clear 4.5:1 on its own tint.
-  rewardText: { ...type.mono, fontSize: 12, fontWeight: "700", color: ink.gold },
+  rewardText: { ...type.mono, fontSize: 12, color: ink.gold },
 });

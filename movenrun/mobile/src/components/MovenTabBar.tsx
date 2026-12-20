@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { avatar, colors, glow, radius, shadows, spacing, type } from "@/theme";
+import { avatar, colors, fonts, glow, radius, shadows, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 import { tapFeedback } from "@/lib/haptics";
@@ -119,7 +119,7 @@ function TabButton({
       accessibilityLabel={label}
     >
       <Ionicons name={icon} size={22} color={color} />
-      <Text style={[styles.tabLabel, { color, fontWeight: active ? "700" : "600" }]}>{label}</Text>
+      <Text style={[styles.tabLabel, { color, fontFamily: active ? fonts.bold : fonts.regular }]}>{label}</Text>
     </ScalePress>
   );
 }
@@ -176,7 +176,6 @@ const styles = StyleSheet.create({
   moveLabel: {
     ...type.caption,
     fontSize: 10.5,
-    fontWeight: "700",
     color: colors.primary,
     marginTop: 2,
   },

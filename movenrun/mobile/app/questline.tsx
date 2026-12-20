@@ -5,7 +5,7 @@ import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import {
   buildQuestline,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   card: {
     backgroundColor: colors.surface,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   stepTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   stepTitle: { ...type.heading, fontSize: 14.5, flex: 1 },
   statusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  statusText: { fontSize: 10, fontWeight: "800" },
+  statusText: { fontSize: 10, fontFamily: fonts.bold },
   stepDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   cta: {
     alignSelf: "flex-start",
@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     marginTop: 2,
   },
-  ctaText: { fontSize: 12.5, fontWeight: "800" },
-  stepProgress: { ...type.mono, fontSize: 11, color: ink.green, fontWeight: "700" },
+  ctaText: { fontSize: 12.5, fontFamily: fonts.bold },
+  stepProgress: { ...type.mono, fontSize: 11, color: ink.green, },
 
   safety: {
     flexDirection: "row",

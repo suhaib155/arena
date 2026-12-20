@@ -12,7 +12,7 @@ import { Button } from "@/components/Button";
 import { ProgressHero } from "@/components/ProgressHero";
 import { CompletedSummary } from "@/components/CompletedSummary";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { avatar, colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { zoneStatus } from "@/lib/territory";
 import { buildCollections, type Badge } from "@/lib/zoneCollections";
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  chipText: { fontSize: 12, fontWeight: "700" },
+  chipText: { fontSize: 12, fontFamily: fonts.bold },
 
   emptyCard: {
     backgroundColor: colors.surface,

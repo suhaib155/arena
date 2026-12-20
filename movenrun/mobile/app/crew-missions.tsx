@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   summaryCard: {
     backgroundColor: colors.surface,
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: spacing.md,
   },
-  priorityCtaText: { ...type.caption, fontSize: 12, fontWeight: "800", color: colors.primary },
+  priorityCtaText: { ...type.captionStrong, fontSize: 12, color: colors.primary },
 
   sectionLabel: { ...type.kicker, color: colors.textFaint, marginBottom: spacing.sm },
   list: { gap: spacing.sm },
@@ -457,13 +457,13 @@ const styles = StyleSheet.create({
   missionTitle: { ...type.heading, fontSize: 14.5, flex: 1 },
   missionTitleLocked: { color: colors.textFaint },
   statusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  statusText: { fontSize: 10, fontWeight: "800" },
+  statusText: { fontSize: 10, fontFamily: fonts.bold },
   missionMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
   track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden", marginTop: 2 },
   fill: { height: 6, borderRadius: radius.pill },
   missionRec: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.caption, fontSize: 12.5, fontWeight: "700" },
+  ctaText: { ...type.captionStrong, fontSize: 12.5 },
 
   linksCard: {
     backgroundColor: colors.surface,
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   linksTitle: { ...type.kicker, color: colors.textFaint, marginBottom: spacing.xs },
   linkRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm },
-  linkText: { ...type.caption, fontSize: 13, color: colors.text, flex: 1, fontWeight: "600" },
+  linkText: { ...type.captionStrong, fontSize: 13, color: colors.text, flex: 1 },
 
   masterCta: {
     flexDirection: "row",

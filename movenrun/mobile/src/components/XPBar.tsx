@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: palette.pulseGreen,
   },
-  label: { ...type.caption, fontWeight: "600" },
+  label: { ...type.captionStrong },
 });

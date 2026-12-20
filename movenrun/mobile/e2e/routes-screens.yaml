@@ -20,6 +20,8 @@ appId: io.movenrun.app
       visible: "Start exploring"
     commands:
       - takeScreenshot: shots/01-welcome
+      - tapOn: "I agree to the Terms.*"
+      - takeScreenshot: shots/01-welcome-agreed
       - tapOn: "Start exploring"
       - waitForAnimationToEnd
 - runFlow:
@@ -34,6 +36,7 @@ appId: io.movenrun.app
       visible: "Start exploring"
     commands:
       - takeScreenshot: shots/02-welcome-after-intro
+      - tapOn: "I agree to the Terms.*"
       - tapOn: "Start exploring"
       - waitForAnimationToEnd
 - extendedWaitUntil:

@@ -12,7 +12,7 @@ import { LoopMark } from "@/components/LoopMark";
 import { MovementMetric } from "@/components/MovementMetric";
 import { LoopClosedCelebration } from "@/components/LoopClosedCelebration";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import { formatDuration, formatPace } from "@/lib/geo";
 import {
   clearLastSession,
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: spacing.sm,
   },
-  pendingText: { ...type.caption, fontSize: 11, fontWeight: "600", color: colors.textDim },
+  pendingText: { ...type.captionStrong, fontSize: 11, color: colors.textDim },
   rewardRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   rewardIcon: { ...iconTile(38) },
   rewardLabel: { ...type.heading, fontSize: 15, flex: 1 },
@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
   rewardLabelPlain: { ...type.heading, fontSize: 15 },
   rewardSub: { ...type.caption, fontSize: 11, color: colors.textFaint },
   xpStatus: { ...type.caption, fontSize: 12, color: colors.textDim, marginTop: spacing.xs },
-  rewardValue: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4 },
+  rewardValue: { fontSize: 22, fontFamily: fonts.bold, letterSpacing: -0.4 },
   rewardDivider: { height: 1, backgroundColor: colors.surfaceAlt },
   zoneCard: {
     backgroundColor: colors.surface,
@@ -818,14 +818,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
   },
-  candidateBadgeText: { fontSize: 11, fontWeight: "700", color: ink.green },
+  candidateBadgeText: { fontSize: 11, fontFamily: fonts.bold, color: ink.green },
   candidateName: { ...type.heading, fontSize: 14, flex: 1 },
   candidateHint: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
   /* Deliberately the same neutral weight whether the route sealed or not.
      Colour is not carrying the meaning here — the sentence is. */
   sealLine: { ...type.caption, color: colors.textDim, marginTop: spacing.sm },
   zoneBeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
-  defendHint: { ...type.caption, fontSize: 12, color: ink.green, fontWeight: "600" },
+  defendHint: { ...type.captionStrong, fontSize: 12, color: ink.green },
   trustCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  previewBadgeText: { fontSize: 10.5, fontWeight: "800", color: palette.forest },
+  previewBadgeText: { fontSize: 10.5, fontFamily: fonts.bold, color: palette.forest },
   trustScoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   trustScoreWrap: { flexDirection: "row", alignItems: "baseline" },
   trustScore: { ...type.title, fontSize: 34, fontVariant: ["tabular-nums"] },
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
   },
   chipGood: { backgroundColor: softTint(palette.pulseGreen) },
   chipRisk: { backgroundColor: softTint(palette.heatCoral) },
-  chipText: { fontSize: 11, fontWeight: "700" },
+  chipText: { fontSize: 11, fontFamily: fonts.bold },
   uploadNote: {
     ...type.body,
     fontSize: 12,

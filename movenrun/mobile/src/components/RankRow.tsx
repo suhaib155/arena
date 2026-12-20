@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LoopMark } from "./LoopMark";
-import { colors, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { colors, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 
 export type RankTrend = "up" | "down" | "steady";
 
@@ -90,9 +90,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  youChipText: { fontSize: 10.5, fontWeight: "800", color: ink.green },
+  youChipText: { fontSize: 10.5, fontFamily: fonts.bold, color: ink.green },
   scoreWrap: { alignItems: "flex-end", gap: 1 },
   score: { ...type.title, fontSize: 17, fontVariant: ["tabular-nums"] },
   trendRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-  trendText: { fontSize: 10.5, fontWeight: "700" },
+  trendText: { fontSize: 10.5, fontFamily: fonts.bold },
 });

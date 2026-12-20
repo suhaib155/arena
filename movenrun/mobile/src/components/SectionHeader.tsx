@@ -24,5 +24,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: { ...type.heading, fontSize: 18 },
-  trailing: { ...type.caption, fontWeight: "600" },
+  trailing: { ...type.captionStrong },
 });

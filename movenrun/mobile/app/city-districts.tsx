@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, radius, selectionRing, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, ink, palette, radius, selectionRing, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import {
   buildCityDistricts,
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   progressCard: {
     backgroundColor: colors.surface,
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   cardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   cardIcon: { ...iconTile(28) },
   cardStatusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  cardStatusText: { fontSize: 10, fontWeight: "800" },
+  cardStatusText: { fontSize: 10, fontFamily: fonts.bold },
   cardName: { ...type.heading, fontSize: 14.5 },
   cardNameLocked: { color: colors.textFaint },
   cardLockedNote: { ...type.caption, fontSize: 11, color: colors.textFaint },
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   selectedIcon: { ...iconTile(38) },
   selectedTitleBox: { flex: 1, gap: 2 },
   selectedName: { ...type.heading, fontSize: 16 },
-  selectedStatus: { ...type.caption, fontSize: 12, fontWeight: "800" },
+  selectedStatus: { ...type.captionStrong, fontSize: 12 },
   selectedMeta: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
   selectedCta: { alignSelf: "flex-start" },
 

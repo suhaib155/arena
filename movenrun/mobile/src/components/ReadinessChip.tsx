@@ -55,5 +55,5 @@ const styles = StyleSheet.create({
   },
   block: { alignSelf: "stretch" },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { ...type.caption, fontSize: 12, fontWeight: "700", color: colors.text },
+  label: { ...type.captionStrong, fontSize: 12, color: colors.text },
 });

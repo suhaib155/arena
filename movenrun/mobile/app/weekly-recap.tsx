@@ -9,7 +9,7 @@ import { LoopMark } from "@/components/LoopMark";
 import { MovementMetric } from "@/components/MovementMetric";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { buildWeeklyRecap, type MomentumTone } from "@/lib/weeklyRecap";
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   dominantCard: {
     backgroundColor: colors.surface,
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: spacing.md,
   },
-  streakPillText: { ...type.caption, fontSize: 12, fontWeight: "700", color: ink.coral },
+  streakPillText: { ...type.captionStrong, fontSize: 12, color: ink.coral },
   clubPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     flexShrink: 1,
   },
-  clubPillText: { ...type.caption, fontSize: 12, fontWeight: "700", color: colors.text, flexShrink: 1 },
+  clubPillText: { ...type.captionStrong, fontSize: 12, color: colors.text, flexShrink: 1 },
   focusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   focusText: { ...type.caption, fontSize: 13, color: colors.text, flex: 1 },
 

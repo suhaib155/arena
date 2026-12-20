@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     minHeight: 44,
   },
-  privacyText: { ...type.caption, fontSize: 11.5, fontWeight: "600" },
+  privacyText: { ...type.captionStrong, fontSize: 11.5 },
   brandRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, backgroundColor: colors.text, padding: spacing.md, borderRadius: radius.lg },
   brand: { ...type.heading, fontSize: 16, letterSpacing: -0.4, color: colors.surface },
   previewTag: { ...type.kicker, color: palette.voltMint },

@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   readyCard: {
     backgroundColor: colors.surface,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   sponsorName: { ...type.heading, fontSize: 14.5, flex: 1 },
   sponsorNameLocked: { color: colors.textFaint },
   statusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  statusText: { fontSize: 10, fontWeight: "800" },
+  statusText: { fontSize: 10, fontFamily: fonts.bold },
   sponsorMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
   scoreRow: { gap: 4, marginTop: 2 },
   scorePill: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   scorePillValue: { ...type.mono, fontSize: 10, color: colors.textDim, width: 22, textAlign: "right" },
   sponsorRec: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.caption, fontSize: 12.5, fontWeight: "700" },
+  ctaText: { ...type.captionStrong, fontSize: 12.5 },
 
   eventCta: {
     flexDirection: "row",

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, ink, palette, radius, shadows, softTint, spacing, tints, tones, type } from "@/theme";
+import { colors, ink, palette, radius, shadows, softTint, spacing, tints, tones, type, fonts } from "@/theme";
 import type { ToneName } from "@/theme";
 import type { Zone, ZoneState } from "@/types";
 import { HEALTH_LABEL, zoneStatus, type ZoneHealth } from "@/lib/territory";
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
   },
-  stateText: { fontSize: 11, fontWeight: "700" },
+  stateText: { fontSize: 11, fontFamily: fonts.bold },
   kind: { ...type.mono, fontSize: 11, color: colors.textFaint },
   meterTrack: {
     height: 6,

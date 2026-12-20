@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   progressFill: { height: "100%", borderRadius: radius.pill },
-  reward: { ...type.caption, fontSize: 14, fontWeight: "600" },
+  reward: { ...type.captionStrong, fontSize: 14 },
   controls: { flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
   controlBtn: { flex: 1 },
   missing: { ...type.body, fontSize: 16 },

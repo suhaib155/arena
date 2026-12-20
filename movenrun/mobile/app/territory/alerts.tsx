@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tones, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tones, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getLocalDateKey } from "@/lib/date";
 import {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   summaryCard: {
     backgroundColor: colors.surface,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  calmBtnText: { ...type.caption, fontSize: 13, fontWeight: "800", color: colors.primary },
+  calmBtnText: { ...type.captionStrong, fontSize: 13, color: colors.primary },
 
   list: { gap: spacing.sm },
   alert: {
@@ -248,10 +248,10 @@ const styles = StyleSheet.create({
   alertTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   alertTitle: { ...type.heading, fontSize: 14.5, flex: 1 },
   sevChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  sevText: { fontSize: 10, fontWeight: "800" },
+  sevText: { fontSize: 10, fontFamily: fonts.bold },
   alertDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.caption, fontSize: 12.5, fontWeight: "700" },
+  ctaText: { ...type.captionStrong, fontSize: 12.5 },
 
   footerNote: {
     ...type.mono,

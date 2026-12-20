@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   stampDefend: { borderColor: palette.forest },
   stampTextDefend: { color: palette.forest },
   kickerDefend: { color: palette.forest },
-  alsoDefended: { ...type.caption, fontSize: 12.5, color: ink.green, fontWeight: "600" },
+  alsoDefended: { ...type.captionStrong, fontSize: 12.5, color: ink.green },
   title: { ...type.display, fontSize: 30 },
   sub: { ...type.body, fontSize: 14.5 },
   noteCard: {

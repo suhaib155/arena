@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: colors.surface,
   },
-  label: { ...type.caption, fontWeight: "600" },
+  label: { ...type.captionStrong },
 });

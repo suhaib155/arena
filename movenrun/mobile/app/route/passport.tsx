@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { StatusPill } from "@/components/StatusPill";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { computePassport, readinessTone, type ReadinessTone } from "@/lib/routePassport";
 import { buildPassportStamps, type PassportStamp } from "@/lib/passportEntries";
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  stampTrustText: { fontSize: 10.5, fontWeight: "800", color: ink.green },
+  stampTrustText: { fontSize: 10.5, fontFamily: fonts.bold, color: ink.green },
 
   emptyCard: {
     backgroundColor: colors.surface,
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
 
   checkRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   checkText: { flex: 1, ...type.body, fontSize: 13.5, color: colors.textDim },
-  checkTextDone: { color: colors.text, fontWeight: "600" },
+  checkTextDone: { color: colors.text, fontFamily: fonts.bold },
 
   privacyCard: { backgroundColor: softTint(palette.forest) },
   privacyHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

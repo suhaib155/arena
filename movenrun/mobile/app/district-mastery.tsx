@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   summaryCard: {
     backgroundColor: colors.surface,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   featuredName: { ...type.heading, fontSize: 16 },
   featuredNote: { ...type.caption, fontSize: 12.5, color: colors.textDim },
   featuredCta: { flexDirection: "row", alignItems: "center", gap: 3 },
-  featuredCtaText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
+  featuredCtaText: { ...type.captionStrong, fontSize: 12.5, color: colors.primary },
 
   sectionLabel: { ...type.kicker, color: colors.textFaint, marginBottom: spacing.sm },
   list: { gap: spacing.sm },
@@ -459,13 +459,13 @@ const styles = StyleSheet.create({
   rowName: { ...type.heading, fontSize: 14.5, flex: 1 },
   rowNameLocked: { color: colors.textFaint },
   levelChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  levelChipText: { fontSize: 10, fontWeight: "800" },
+  levelChipText: { fontSize: 10, fontFamily: fonts.bold },
   lockedNote: { ...type.caption, fontSize: 12, color: colors.textFaint },
   scoreLine: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, flexWrap: "wrap" },
   scoreValue: { ...type.title, fontSize: 20, fontVariant: ["tabular-nums"] },
   scoreUnit: { ...type.caption, fontSize: 11, color: colors.textFaint },
-  penalty: { ...type.caption, fontSize: 11, fontWeight: "700", color: ink.coral },
-  bonus: { ...type.caption, fontSize: 11, fontWeight: "700", color: ink.green },
+  penalty: { ...type.captionStrong, fontSize: 11, color: ink.coral },
+  bonus: { ...type.captionStrong, fontSize: 11, color: ink.green },
   nextTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
   nextFill: { height: 6, borderRadius: radius.pill },
   bars: { gap: 3, marginTop: 2 },
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   barPct: { ...type.mono, fontSize: 9.5, color: colors.textDim, width: 20, textAlign: "right" },
   rowRec: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
+  ctaText: { ...type.captionStrong, fontSize: 12.5, color: colors.primary },
 
   footerNote: {
     ...type.mono,

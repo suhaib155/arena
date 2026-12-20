@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowTitle: { ...type.heading, fontSize: 14.5 },
   rowTime: { ...type.caption, fontSize: 12, color: colors.textFaint },
-  rowXp: { ...type.mono, fontSize: 13, color: ink.gold, fontWeight: "700" },
+  rowXp: { ...type.mono, fontSize: 13, color: ink.gold, },
   resetLink: {
     flexDirection: "row",
     alignItems: "center",
@@ -450,8 +450,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginTop: spacing.md,
   },
-  resetText: { ...type.caption, fontSize: 13, fontWeight: "700", color: ink.coral },
+  resetText: { ...type.captionStrong, fontSize: 13, color: ink.coral },
   version: { ...type.caption, fontSize: 11.5, color: colors.textFaint, textAlign: "center" },
   replayLink: { marginTop: spacing.lg, alignSelf: "center", paddingVertical: spacing.xs },
-  replayText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
+  replayText: { ...type.captionStrong, fontSize: 12.5, color: colors.primary },
 });

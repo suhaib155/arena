@@ -9,7 +9,7 @@ import { CountUpText } from "@/components/CountUpText";
 import { RoutePath } from "@/components/RoutePath";
 import { ShareCard } from "@/components/ShareCard";
 import { LoopMark } from "@/components/LoopMark";
-import { avatar, colors, glow, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, glow, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { resolveQuestResult } from "@/lib/questResult";
 import { formatDuration } from "@/lib/geo";
 import { questService } from "@/services/questService";
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   rewardLabel: { ...type.heading, fontSize: 15, flex: 1 },
   rewardLabelPlain: { ...type.heading, fontSize: 15 },
   rewardSub: { ...type.caption, fontSize: 11, color: colors.textFaint },
-  rewardValue: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4 },
+  rewardValue: { fontSize: 22, fontFamily: fonts.bold, letterSpacing: -0.4 },
   rewardDivider: { height: 1, backgroundColor: colors.surfaceAlt },
   levelUp: {
     flexDirection: "row",
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  levelUpText: { color: ink.green, fontSize: 14, fontWeight: "700" },
+  levelUpText: { color: ink.green, fontSize: 14, fontFamily: fonts.bold },
   card: {
     alignSelf: "stretch",
     backgroundColor: colors.surface,

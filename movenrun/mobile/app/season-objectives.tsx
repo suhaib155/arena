@@ -9,7 +9,7 @@ import { ProgressHero } from "@/components/ProgressHero";
 import { CompletedSummary } from "@/components/CompletedSummary";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
-import { avatar, colors, hairline, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, hairline, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   emptyCard: {
     backgroundColor: colors.surface,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   currentKicker: { ...type.kicker, fontSize: 10.5, color: colors.textFaint },
   currentTitle: { ...type.heading, fontSize: 16 },
   currentChip: { borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: spacing.sm },
-  currentChipText: { fontSize: 11, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  currentChipText: { fontSize: 11, fontFamily: fonts.bold, fontVariant: ["tabular-nums"] },
   currentDesc: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
   currentCta: { marginTop: spacing.xs },
 

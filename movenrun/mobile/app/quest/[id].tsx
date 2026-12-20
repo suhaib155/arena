@@ -5,7 +5,7 @@ import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
-import { avatar, categoryColor, colors, difficultyColor, ink, palette, radius, shadows, spacing, strongTint, type } from "@/theme";
+import { avatar, categoryColor, colors, difficultyColor, ink, palette, radius, shadows, spacing, strongTint, type, fonts } from "@/theme";
 import { questService } from "@/services/questService";
 import { useIsCompletedToday } from "@/store/useGameStore";
 import { tapFeedback } from "@/lib/haptics";
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   steps: { gap: spacing.md },
   step: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   stepNum: { ...avatar(26), backgroundColor: colors.primaryDim },
-  stepNumText: { color: colors.primary, fontSize: 13, fontWeight: "700" },
+  stepNumText: { color: colors.primary, fontSize: 13, fontFamily: fonts.bold },
   stepText: { flex: 1, color: colors.textDim, fontSize: 15, lineHeight: 22 },
   footer: { paddingVertical: spacing.md, gap: spacing.sm },
   doneHint: {

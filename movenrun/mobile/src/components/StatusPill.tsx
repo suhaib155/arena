@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { palette, radius, softTint, spacing, type } from "@/theme";
+import { palette, radius, softTint, spacing, type, fonts } from "@/theme";
 import type { IoniconName } from "@/types";
 
 export type StatusTone = "primary" | "success" | "neutral" | "warning";
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: spacing.md,
   },
-  label: { fontSize: 12, fontWeight: "700" },
+  label: { fontSize: 12, fontFamily: fonts.bold },
 });

@@ -11,7 +11,7 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { ScalePress } from "@/components/ScalePress";
 import { LoopMark } from "@/components/LoopMark";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   clubPrompt: {
     flexDirection: "row",
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   clubPromptBody: { flex: 1, gap: 1 },
   clubPromptName: { ...type.heading, fontSize: 14.5 },
   clubPromptNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
-  clubPromptCta: { ...type.caption, fontSize: 13, fontWeight: "800", color: colors.primary },
+  clubPromptCta: { ...type.captionStrong, fontSize: 13, color: colors.primary },
 
   commandCard: {
     backgroundColor: colors.surface,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   commandTitleBox: { flex: 1, gap: 4 },
   commandName: { ...type.title, fontSize: 18 },
   stanceChip: { alignSelf: "flex-start", borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  stanceText: { fontSize: 10.5, fontWeight: "800" },
+  stanceText: { fontSize: 10.5, fontFamily: fonts.bold },
   scoreRow: { flexDirection: "row", alignItems: "center" },
   score: { flex: 1, alignItems: "center", gap: 2 },
   scoreValue: { ...type.display, fontSize: 26, fontVariant: ["tabular-nums"] },
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   recText: { ...type.caption, fontSize: 12, color: colors.text, flex: 1 },
-  recCta: { ...type.caption, fontSize: 12, fontWeight: "800", color: colors.primary },
+  recCta: { ...type.captionStrong, fontSize: 12, color: colors.primary },
 
   emptyCard: {
     backgroundColor: colors.surface,
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   districtTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   districtName: { ...type.heading, fontSize: 14.5, flex: 1 },
   districtChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  districtChipText: { fontSize: 10, fontWeight: "800" },
+  districtChipText: { fontSize: 10, fontFamily: fonts.bold },
   barRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   barLabel: { ...type.mono, fontSize: 9.5, color: colors.textFaint, width: 54 },
   barTrack: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },

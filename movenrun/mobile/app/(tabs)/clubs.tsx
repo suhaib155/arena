@@ -11,7 +11,7 @@ import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { LoopMark } from "@/components/LoopMark";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { canvas, colors, hairline, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { canvas, colors, hairline, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { CLUBS, getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: spacing.lg,
   },
-  joinChipText: { fontSize: 13, fontWeight: "800", color: colors.surface },
+  joinChipText: { fontSize: 13, fontFamily: fonts.bold, color: colors.surface },
 
   /* home */
   homeWrap: { gap: spacing.lg },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   warDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.baseBlue },
-  warChipText: { fontSize: 11.5, fontWeight: "700", color: palette.baseBlue },
+  warChipText: { fontSize: 11.5, fontFamily: fonts.bold, color: palette.baseBlue },
   warCountdown: { ...type.mono, fontSize: 12, color: colors.textDim },
 
   heroIdentity: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.xs },
@@ -324,14 +324,14 @@ const styles = StyleSheet.create({
   heroNameRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
   heroName: { ...type.heading, fontSize: 17 },
   heroMotto: { ...type.caption, fontSize: 12, fontStyle: "italic" },
-  switchLink: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
+  switchLink: { ...type.captionStrong, fontSize: 12.5, color: colors.primary },
   youChip: {
     backgroundColor: softTint(palette.pulseGreen),
     borderRadius: radius.pill,
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  youChipText: { fontSize: 10.5, fontWeight: "800", color: ink.green },
+  youChipText: { fontSize: 10.5, fontFamily: fonts.bold, color: ink.green },
 
   heroStats: {
     flexDirection: "row",
@@ -400,5 +400,5 @@ const styles = StyleSheet.create({
   warLegend: { flexDirection: "row", justifyContent: "center", gap: spacing.lg, flexWrap: "wrap" },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { ...type.caption, fontSize: 11, fontWeight: "700" },
+  legendText: { ...type.captionStrong, fontSize: 11 },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { categoryColor, colors, difficultyColor, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { categoryColor, colors, difficultyColor, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import type { Quest } from "@/types";
 import { Badge } from "./Badge";
 import { ScalePress } from "./ScalePress";
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: spacing.sm,
   },
-  doneBadgeText: { color: palette.pulseGreen, fontSize: 11, fontWeight: "700" },
+  doneBadgeText: { color: palette.pulseGreen, fontSize: 11, fontFamily: fonts.bold },
   iconWrap: { ...iconTile(48) },
   headerText: { flex: 1, gap: 2 },
   title: { ...type.heading, fontSize: 16 },
@@ -119,5 +119,5 @@ const styles = StyleSheet.create({
   spacer: { flex: 1 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { ...type.mono, fontSize: 12.5 },
-  metaXp: { color: ink.gold, fontWeight: "700" },
+  metaXp: { color: ink.gold, fontFamily: fonts.bold },
 });

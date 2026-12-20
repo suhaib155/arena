@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   scoreCard: {
     backgroundColor: colors.surface,
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
   },
   scoreRow: { flexDirection: "row", alignItems: "center" },
   side: { flex: 1, alignItems: "center", gap: 2 },
-  sideLabel: { ...type.caption, fontSize: 12, fontWeight: "700", color: colors.textDim },
+  sideLabel: { ...type.captionStrong, fontSize: 12, color: colors.textDim },
   sideScore: { ...type.display, fontSize: 32, fontVariant: ["tabular-nums"] },
   scoreMid: { alignItems: "center", gap: 4, paddingHorizontal: spacing.sm },
   vs: { ...type.mono, fontSize: 12, color: colors.textFaint },
   balanceChip: { borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: spacing.sm },
-  balanceText: { fontSize: 10.5, fontWeight: "800" },
+  balanceText: { fontSize: 10.5, fontFamily: fonts.bold },
   balanceTrack: { flexDirection: "row", height: 10, borderRadius: radius.pill, overflow: "hidden", gap: 2 },
   balanceFillPlayer: { backgroundColor: palette.baseBlue, borderRadius: radius.pill },
   balanceFillRival: { backgroundColor: palette.heatCoral, borderRadius: radius.pill },
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: spacing.md,
   },
-  priorityCtaText: { ...type.caption, fontSize: 12, fontWeight: "800", color: colors.primary },
+  priorityCtaText: { ...type.captionStrong, fontSize: 12, color: colors.primary },
 
   sectionLabel: { ...type.kicker, color: colors.textFaint, marginBottom: spacing.sm },
   list: { gap: spacing.sm },
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   battleTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   battleName: { ...type.heading, fontSize: 14.5, flex: 1 },
   battleChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  battleChipText: { fontSize: 10, fontWeight: "800" },
+  battleChipText: { fontSize: 10, fontFamily: fonts.bold },
   barRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   barLabel: { ...type.mono, fontSize: 9.5, color: colors.textFaint, width: 32 },
   barTrack: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   battleFooter: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: 2 },
   battleRec: { ...type.caption, fontSize: 11.5, color: colors.textDim, flex: 1 },
   battleCta: { flexDirection: "row", alignItems: "center", gap: 2 },
-  battleCtaText: { ...type.caption, fontSize: 12, fontWeight: "700" },
+  battleCtaText: { ...type.captionStrong, fontSize: 12 },
 
   momentumCard: {
     flexDirection: "row",

@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   name: { ...type.heading, fontSize: 17 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  status: { ...type.caption, fontSize: 12.5, fontWeight: "700" },
+  status: { ...type.captionStrong, fontSize: 12.5 },
   closeBtn: { ...avatar(32), backgroundColor: colors.surfaceAlt },
   activity: { ...type.caption, fontSize: 12.5, color: colors.textDim },
   expanded: { gap: spacing.md },
@@ -156,6 +156,6 @@ const styles = StyleSheet.create({
   meterFill: { height: 8, borderRadius: radius.pill },
   detailRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   detailLabel: { ...type.caption, fontSize: 12.5, color: colors.textDim },
-  detailValue: { ...type.caption, fontSize: 12.5, fontWeight: "600", color: colors.text },
+  detailValue: { ...type.captionStrong, fontSize: 12.5, color: colors.text },
   action: { marginTop: spacing.xs },
 });

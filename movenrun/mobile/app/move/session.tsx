@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     marginTop: spacing.sm,
   },
-  demoText: { ...type.caption, fontSize: 11.5, fontWeight: "600" },
+  demoText: { ...type.captionStrong, fontSize: 11.5 },
   /* The hero, and the flexible one. A floor rather than a fixed height: on a
      320x640 screen at the largest font scale the map gives up its space to the
      metrics and the controls, and still shows the route. */

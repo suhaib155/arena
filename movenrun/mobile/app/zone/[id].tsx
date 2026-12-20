@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { LoopMark } from "@/components/LoopMark";
 import { healthVisual } from "@/components/ZoneCard";
-import { colors, glow, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, glow, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getLastSession, subscribeVerification } from "@/services/moveSession";
 import {
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: spacing.sm,
   },
-  trendText: { ...type.caption, fontSize: 11, fontWeight: "700", color: colors.textDim },
+  trendText: { ...type.captionStrong, fontSize: 11, color: colors.textDim },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   statCard: {
     width: "31.5%",
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   name: { ...type.display, fontSize: 26 },
   chipsRow: { flexDirection: "row", gap: spacing.sm },
   chip: { paddingVertical: 5, paddingHorizontal: spacing.md, borderRadius: radius.pill },
-  chipText: { fontSize: 12, fontWeight: "700" },
+  chipText: { fontSize: 12, fontFamily: fonts.bold },
   meterCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   meterBlock: { gap: 6 },
   meterRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   meterTitle: { ...type.heading, fontSize: 14.5 },
-  meterValue: { ...type.mono, fontSize: 13, fontWeight: "700", color: colors.text },
+  meterValue: { ...type.mono, fontSize: 13, color: colors.text },
   meterTrack: {
     height: 8,
     borderRadius: radius.pill,
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   riskLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
   riskLabel: { ...type.heading, fontSize: 14.5 },
-  riskValue: { ...type.mono, fontSize: 12.5, fontWeight: "700" },
+  riskValue: { ...type.mono, fontSize: 12.5, },
   meterNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint, lineHeight: 16 },
   timeline: { gap: spacing.sm },
   timeRow: {
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   timeIcon: { ...iconTile(26) },
-  timeLabel: { ...type.caption, fontSize: 13, color: colors.text, fontWeight: "600", flex: 1 },
+  timeLabel: { ...type.captionStrong, fontSize: 13, color: colors.text, flex: 1 },
   timeWhen: { ...type.mono, fontSize: 11, color: colors.textFaint },
   fortifiedNote: {
     flexDirection: "row",

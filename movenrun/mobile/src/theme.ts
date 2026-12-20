@@ -197,16 +197,28 @@ export function glow(color: string): ViewStyle {
  * Lora (bundled, OFL) carries titles and hero lines, the Routes field-guide
  * voice; Sora stays for card headings and numerals; Plus Jakarta Sans handles
  * body and controls. Technical monospace remains the platform's existing face.
- * Lora ships one bold file, so its tokens ask for weight 700, never 800, and
- * Android never synthesises a heavier face.
+ * Every bundled face is one file per weight, so these tokens never set
+ * fontWeight: on Android a weight on a custom family makes React Native look
+ * for a system font of that name and fall back to Roboto.
  */
+/**
+ * Bundled font files by role. A style that needs weight names the bold file
+ * here instead of setting fontWeight, which Android cannot apply to a custom
+ * family without falling back to Roboto.
+ */
+export const fonts = {
+  regular: "PlusJakartaSans_400Regular",
+  bold: "PlusJakartaSans_700Bold",
+  heading: "Sora_700Bold",
+  display: "Lora_700Bold",
+} as const;
+
 export const type = {
   /** Hero lines and wordmark moments. (Lora) */
   display: {
     fontFamily: "Lora_700Bold",
     fontSize: 30,
     lineHeight: 37,
-    fontWeight: "700",
     letterSpacing: -0.4,
     color: colors.text,
   } satisfies TextStyle,
@@ -215,7 +227,6 @@ export const type = {
     fontFamily: "Lora_700Bold",
     fontSize: 23,
     lineHeight: 29,
-    fontWeight: "700",
     letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
@@ -224,7 +235,6 @@ export const type = {
     fontFamily: "Sora_700Bold",
     fontSize: 17,
     lineHeight: 23,
-    fontWeight: "700",
     letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
@@ -242,11 +252,17 @@ export const type = {
     lineHeight: 17,
     color: colors.textDim,
   } satisfies TextStyle,
+  /** Captions that need weight: the bold Jakarta file, never a synthetic weight. */
+  captionStrong: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: colors.textDim,
+  } satisfies TextStyle,
   /** Tiny uppercase kickers. */
   kicker: {
     fontFamily: "PlusJakartaSans_700Bold",
     fontSize: 11,
-    fontWeight: "700",
     letterSpacing: 1.2,
     textTransform: "uppercase",
     color: colors.textFaint,
