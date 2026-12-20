@@ -11,9 +11,11 @@ name: review-apk
 #
 # Runs only on pushes to the one branch below that touch the mobile app.
 on:
+  workflow_dispatch:
   push:
     branches:
       - "mobile/checklist-fixes-26nov"
+      - "claude/project-thread-dg39hq"
     paths:
       - "movenrun/mobile/**"
       - "movenrun/shared/**"
