@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <testsuites>
-  <testsuite name="Test Suite" device="test" tests="1" failures="1" time="123.437" timestamp="2026-12-20T17:20:44">
-    <testcase id="routes-screens" name="routes-screens" classname="routes-screens" file="routes-screens.yaml" time="123.419" timestamp="2026-12-20T17:20:44" status="ERROR">
-      <failure>Assertion is false: "Start exploring|Skip the introduction|Start Move|Your next move starts here\." is visible</failure>
+  <testsuite name="Test Suite" device="test" tests="1" failures="1" time="82.678" timestamp="2026-12-20T17:35:40">
+    <testcase id="routes-screens" name="routes-screens" classname="routes-screens" file="routes-screens.yaml" time="82.653" timestamp="2026-12-20T17:35:40" status="ERROR">
+      <failure>Assertion is false: "distance" is visible</failure>
     </testcase>
   </testsuite>
 </testsuites>
