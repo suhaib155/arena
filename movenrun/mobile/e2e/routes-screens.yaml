@@ -1,0 +1,73 @@
+# Android screenshot tour of the Routes redesign, run on an emulator in CI.
+# Real app, real GPS stack: the loop is driven by mock location fixes, so the
+# finish screen fills only what the recorded path enclosed.
+appId: io.movenrun.app
+---
+- setLocation:
+    latitude: 28.59300
+    longitude: 77.21900
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Start exploring"
+    timeout: 90000
+- takeScreenshot: shots/01-welcome
+- tapOn: "Start exploring"
+- waitForAnimationToEnd
+- takeScreenshot: shots/02-intro
+- tapOn:
+    text: "Skip the introduction"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: shots/03-play
+- tapOn:
+    text: "Start Move"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: shots/04-start
+- tapOn:
+    text: "Allow Location"
+    optional: true
+- tapOn:
+    text: "Start Move"
+    index: 0
+- extendedWaitUntil:
+    visible: "distance"
+    timeout: 30000
+- takeScreenshot: shots/05-live-start
+# A closed loop round a park, about 700 m, at running pace.
+- travel:
+    points:
+      - "28.59300,77.21900"
+      - "28.59340,77.21980"
+      - "28.59400,77.22030"
+      - "28.59470,77.22040"
+      - "28.59530,77.22000"
+      - "28.59560,77.21920"
+      - "28.59540,77.21840"
+      - "28.59480,77.21790"
+      - "28.59400,77.21780"
+      - "28.59340,77.21820"
+      - "28.59302,77.21898"
+    speed: 3.5
+- takeScreenshot: shots/06-live-loop
+- tapOn: "Finish session"
+- waitForAnimationToEnd
+- takeScreenshot: shots/07-finish-sheet
+- tapOn: "Finish"
+- extendedWaitUntil:
+    visible: "Back to Today"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: shots/08-summary-top
+- scroll
+- takeScreenshot: shots/09-summary-map
+- scroll
+- takeScreenshot: shots/10-summary-save
+- tapOn:
+    text: "Save session"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: shots/11-after-save

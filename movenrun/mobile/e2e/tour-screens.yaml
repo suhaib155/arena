@@ -1,0 +1,49 @@
+# Every other release screen, opened by deep link after the first-run tour.
+appId: io.movenrun.app
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd
+- takeScreenshot: shots/20-play-returning
+- openLink: movenrun:///territory/map
+- waitForAnimationToEnd
+- takeScreenshot: shots/21-map
+- openLink: movenrun:///collections
+- waitForAnimationToEnd
+- takeScreenshot: shots/22-collections
+- openLink: movenrun:///profile
+- waitForAnimationToEnd
+- takeScreenshot: shots/23-me
+- openLink: movenrun:///questline
+- waitForAnimationToEnd
+- takeScreenshot: shots/24-questline
+- openLink: movenrun:///season-objectives
+- waitForAnimationToEnd
+- takeScreenshot: shots/25-season
+- openLink: movenrun:///weekly-recap
+- waitForAnimationToEnd
+- takeScreenshot: shots/26-weekly-recap
+- openLink: movenrun:///route/review-history
+- waitForAnimationToEnd
+- takeScreenshot: shots/27-history
+- openLink: movenrun:///route/passport
+- waitForAnimationToEnd
+- takeScreenshot: shots/28-passport
+- openLink: movenrun:///territory/alerts
+- waitForAnimationToEnd
+- takeScreenshot: shots/29-alerts
+- openLink: movenrun:///quests
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-quests
+- openLink: movenrun:///account
+- waitForAnimationToEnd
+- takeScreenshot: shots/31-account
+- openLink: movenrun:///help
+- waitForAnimationToEnd
+- takeScreenshot: shots/32-help
+- openLink: movenrun:///legal
+- waitForAnimationToEnd
+- takeScreenshot: shots/33-legal
+- openLink: movenrun:///opening
+- waitForAnimationToEnd
+- takeScreenshot: shots/34-intro-replay

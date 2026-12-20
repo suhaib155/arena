@@ -89,3 +89,76 @@ jobs:
           path: ${{ runner.temp }}/out/
           if-no-files-found: error
           retention-days: 30
+
+  screens:
+    # Installs the APK built above on an Android 14 emulator and drives the
+    # real app with Maestro: first run, a mock-GPS loop, finish and save, then
+    # every release screen by deep link. Screenshots are committed back to the
+    # Routes branch as review evidence (only on that branch).
+    name: Android screenshots (emulator)
+    needs: apk
+    if: github.ref == 'refs/heads/claude/project-thread-dg39hq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download review APK
+        uses: actions/download-artifact@v4
+        with:
+          name: movenrun-review-apk
+          path: ${{ runner.temp }}/apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Run the screenshot tours
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash movenrun/mobile/e2e/run-screens.sh "$(ls ${{ runner.temp }}/apk/*.apk | head -1)" "${{ runner.temp }}/shots"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routes-android-screens
+          path: ${{ runner.temp }}/shots/
+          retention-days: 30
+
+      - name: Commit screenshots to the branch
+        if: always()
+        run: |
+          dest="movenrun/docs/design/routes-screens/android"
+          rm -rf "$dest" && mkdir -p "$dest"
+          cp "${{ runner.temp }}"/shots/*.png "$dest/" 2>/dev/null || true
+          cp "${{ runner.temp }}"/shots/*.xml "$dest/" 2>/dev/null || true
+          cp "${{ runner.temp }}"/shots/logcat-tail.txt "$dest/" 2>/dev/null || true
+          git config user.name "suhaib155"
+          git config user.email "assampharmatraders@gmail.com"
+          git add "$dest"
+          if git diff --cached --quiet; then echo "No screenshots to commit"; exit 0; fi
+          git commit -m "Update Android screenshots of the Routes redesign (${GITHUB_SHA::7})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
