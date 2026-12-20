@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { GameBadge } from "@/components/GameBadge";
+import { BadgeStamp } from "@/components/BadgeStamp";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { GroundPanel } from "@/components/GroundPanel";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -11,7 +12,7 @@ import { Button } from "@/components/Button";
 import { ProgressHero } from "@/components/ProgressHero";
 import { CompletedSummary } from "@/components/CompletedSummary";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { avatar, colors, hairline, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { zoneStatus } from "@/lib/territory";
 import { buildCollections, type Badge } from "@/lib/zoneCollections";
@@ -108,9 +109,7 @@ export default function CollectionsScreen() {
         {view.nextBadge ? (
           <FadeSlideIn delay={STAGGER_MS * 2}>
             <View style={styles.nearestCard}>
-              <View style={[styles.nearestIcon, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name={view.nextBadge.icon as IoniconName} size={20} color={palette.baseBlue} />
-              </View>
+              <BadgeStamp id={view.nextBadge.id} icon={view.nextBadge.icon} status={view.nextBadge.status} size={52} />
               <View style={styles.nearestBody}>
                 <Text style={styles.nearestKicker}>Nearest unlock</Text>
                 <Text style={styles.nearestTitle}>{view.nextBadge.title}</Text>
@@ -188,7 +187,7 @@ export default function CollectionsScreen() {
             >
               {view.unlockedBadges.map((b) => (
                 <View key={b.id} style={styles.archiveItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={ink.green} />
+                  <BadgeStamp id={b.id} icon={b.icon} status={b.status} size={32} />
                   <Text style={styles.archiveText} numberOfLines={1}>
                     {b.title}
                   </Text>
@@ -226,7 +225,7 @@ export default function CollectionsScreen() {
                 <View style={styles.rowList}>
                   {view.lockedBadges.map((b) => (
                     <View key={b.id} style={styles.lockedRow}>
-                      <Ionicons name="lock-closed-outline" size={15} color={colors.textFaint} />
+                      <BadgeStamp id={b.id} icon={b.icon} status={b.status} size={28} />
                       <View style={styles.lockedRowBody}>
                         <Text style={styles.lockedRowTitle} numberOfLines={1}>
                           {b.title}
@@ -259,9 +258,7 @@ function BadgeRow({ badge }: { badge: Badge }) {
       style={styles.badgeRow}
       accessibilityLabel={`${badge.title}, ${badge.current} of ${badge.target}. ${badge.description}`}
     >
-      <View style={styles.badgeIcon}>
-        <Ionicons name={badge.icon as IoniconName} size={17} color={palette.baseBlue} />
-      </View>
+      <BadgeStamp id={badge.id} icon={badge.icon} status={badge.status} size={40} />
       <View style={styles.badgeBody}>
         <View style={styles.badgeTitleRow}>
           <Text style={styles.badgeTitle} numberOfLines={1}>
@@ -319,7 +316,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...shadows.card,
   },
-  nearestIcon: { ...iconTile(42) },
   nearestBody: { flex: 1, gap: 3 },
   nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.baseBlue },
   nearestTitle: { ...type.heading, fontSize: 15.5 },
@@ -347,7 +343,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     ...shadows.card,
   },
-  badgeIcon: { ...iconTile(34), backgroundColor: softTint(palette.baseBlue) },
   badgeBody: { flex: 1, gap: 5 },
   badgeTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   badgeTitle: { ...type.heading, fontSize: 14, flexShrink: 1 },
