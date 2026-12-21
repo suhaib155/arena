@@ -101,3 +101,12 @@ test("no screen prints a map cell id or the grid name for a place", () => {
   assert.doesNotMatch(read("app/zone/[id].tsx"), />Common Zone</);
   assert.doesNotMatch(read("app/(tabs)/index.tsx"), /Preview zones/);
 });
+
+test("the finish celebration's trail dots never sit on a regular hexagon", () => {
+  const src = read("app/move/captured.tsx");
+  const m = src.match(/const VERTEX_ANGLES = \[([^\]]*)\]/);
+  assert.ok(m, "the trail dot angles are declared");
+  const angles = m![1].split(",").map((a) => Number(a.trim()));
+  const steps = angles.slice(1).map((a, i) => a - angles[i]!);
+  assert.ok(!(angles.length === 6 && steps.every((d) => d === 60)), "six dots at 60 degree steps draw a hexagon");
+});

@@ -12,12 +12,13 @@ import { successFeedback } from "@/lib/haptics";
 const MARK = 120;
 /** LoopMark height for MARK (it is 90 % as tall as it is wide). */
 const MARK_H = MARK * 0.9;
-/** Six trail dots placed round the loop, lit clockwise from the top. */
-const VERTEX_ANGLES = [-90, -30, 30, 90, 150, 210];
+/** Trail dots placed unevenly round the loop, lit clockwise from the top.
+ *  Uneven on purpose: six dots at equal 60 degree steps drew a hexagon. */
+const VERTEX_ANGLES = [-100, -35, 40, 125, 205];
 
 /**
  * The capture moment: the zone loop fills Dust Gray → Pulse Green, the route
- * touches it, six trail dots light clockwise round it, the stamp pops, and a small
+ * touches it, trail dots light clockwise round it, the stamp pops, and a small
  * gold/green particle burst celebrates. Core Animated only.
  */
 export default function ZoneCapturedScreen() {
@@ -147,7 +148,7 @@ export default function ZoneCapturedScreen() {
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fill }]}>
               <LoopMark size={MARK} color={tints.green} coreColor={palette.pulseGreen} />
             </Animated.View>
-            {/* six trail dots light clockwise */}
+            {/* trail dots light clockwise */}
             {VERTEX_ANGLES.map((deg, i) => {
               const rad = (deg * Math.PI) / 180;
               return (
