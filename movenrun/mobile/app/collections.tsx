@@ -90,7 +90,7 @@ export default function CollectionsScreen() {
               </View>
               <Text style={styles.emptyTitle}>Earn your first badge by moving</Text>
               <Text style={styles.emptyText}>
-                Save a route or explore a zone to start your collection.
+                Save a route or close a loop to start your collection.
               </Text>
               <Button
                 label="Start Move"
