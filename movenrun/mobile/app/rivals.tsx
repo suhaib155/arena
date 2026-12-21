@@ -101,7 +101,7 @@ export default function RivalGhostsScreen() {
               <Ionicons name="shield-checkmark-outline" size={28} color={palette.pulseGreen} />
               <Text style={styles.calmText}>No rival pressure right now.</Text>
               <Button
-                label="View Territory Map"
+                label="Open my map"
                 variant="secondary"
                 onPress={() => {
                   tapFeedback();

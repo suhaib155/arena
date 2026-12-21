@@ -12,6 +12,10 @@ appId: io.movenrun.app
 - takeScreenshot: shots/20-play-returning
 - openLink: movenrun:///territory/map
 - waitForAnimationToEnd
+- tapOn:
+    text: "Close guide"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: shots/21-map
 - openLink: movenrun:///collections
 - waitForAnimationToEnd

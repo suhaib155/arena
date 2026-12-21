@@ -86,3 +86,12 @@ test("Lora is bundled with its licence and drives titles", () => {
   assert.match(theme, /display: \{\s*fontFamily: "Lora_700Bold"/);
   assert.match(theme, /title: \{\s*fontFamily: "Lora_700Bold"/);
 });
+
+test("the summary and profile show no grid cell counts or cell names", () => {
+  const summary = read("app/move/summary.tsx");
+  assert.doesNotMatch(summary, /Areas traversed|Common Zone|zone\{zonesTouched/);
+  assert.match(summary, /loopShape \? "Closed loop" : "Open route"/);
+  const profile = read("app/(tabs)/profile.tsx");
+  assert.doesNotMatch(profile, /zones to explore|\$\{zones\.length\} zones/);
+  assert.doesNotMatch(read("app/territory/map.tsx"), /Preview zones/);
+});

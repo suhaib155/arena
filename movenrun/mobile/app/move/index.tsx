@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { GroundPanel } from "@/components/GroundPanel";
 import { ReadinessChip } from "@/components/ReadinessChip";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, hairline, iconTile, palette, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -123,7 +122,7 @@ export default function MoveStartScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="Start Move"
+        title="Start an activity"
         action="dismiss"
         trailing={
           <ReadinessChip
@@ -137,8 +136,10 @@ export default function MoveStartScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Activity context — one supported movement session (foreground GPS) */}
         <FadeSlideIn>
-          <GroundPanel kicker="MAKE YOUR MOVE" title="Free Run" icon="footsteps-outline"
-            detail="Choose your pace. Discover new ground." />
+          <View style={styles.intro}>
+            <Text style={styles.question} accessibilityRole="header">How will you move?</Text>
+            <Text style={styles.questionSub}>Walk or run at your own pace. Both count the same.</Text>
+          </View>
         </FadeSlideIn>
 
         {/* Readiness — honest state, what it means, what to do */}
@@ -163,10 +164,11 @@ export default function MoveStartScreen() {
         {/* Privacy facts — kept honest, compact */}
         <FadeSlideIn delay={STAGGER_MS * 3}>
           <View style={styles.facts}>
-            <Fact icon="phone-portrait-outline" text="Foreground only — no background tracking" />
-            <Fact icon="sunny-outline" text={SCREEN_ON_FACT} />
+            <Fact icon="phone-portrait-outline" title="Keep your screen on" text={SCREEN_ON_FACT} />
+            <Fact icon="eye-off-outline" title="Only while the app is open" text="No background tracking" />
             <Fact
               icon="shield-checkmark-outline"
+              title="Private until you save"
               text="Signed in, saving sends the route to verify it"
             />
           </View>
@@ -213,11 +215,16 @@ function readinessChipLabel(kind: ReturnType<typeof resolveReadiness>["kind"]): 
   }
 }
 
-function Fact({ icon, text }: { icon: IoniconName; text: string }) {
+function Fact({ icon, title, text }: { icon: IoniconName; title: string; text: string }) {
   return (
-    <View style={styles.fact}>
-      <Ionicons name={icon} size={16} color={palette.pulseGreen} />
-      <Text style={styles.factText}>{text}</Text>
+    <View style={styles.fact} accessible accessibilityLabel={`${title}. ${text}`}>
+      <View style={styles.factIcon}>
+        <Ionicons name={icon} size={20} color={palette.forest} />
+      </View>
+      <View style={styles.factBody}>
+        <Text style={styles.factTitle}>{title}</Text>
+        <Text style={styles.factText}>{text}</Text>
+      </View>
     </View>
   );
 }
@@ -258,11 +265,24 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   offlineText: { ...type.caption, fontSize: 11.5, color: colors.textDim, flex: 1 },
-  facts: {
-    paddingHorizontal: spacing.xs,
-    gap: spacing.sm,
+  intro: { gap: spacing.xs },
+  question: { ...type.title, fontSize: 30, lineHeight: 38 },
+  questionSub: { ...type.body, fontSize: 14.5, color: colors.textDim },
+  facts: { gap: spacing.sm },
+  fact: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    minHeight: 64,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    ...shadows.card,
   },
-  fact: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  factText: { ...type.caption, fontSize: 13, color: colors.text, flex: 1 },
+  factIcon: { ...iconTile(40), backgroundColor: palette.mint },
+  factBody: { flex: 1, gap: 2 },
+  factTitle: { ...type.heading, fontSize: 15 },
+  factText: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
   footer: { paddingVertical: spacing.md, gap: spacing.xs },
 });

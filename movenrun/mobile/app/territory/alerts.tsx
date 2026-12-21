@@ -85,7 +85,7 @@ export default function TerritoryAlertsScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FadeSlideIn>
           <View style={styles.hero}>
-            <Text style={styles.heroKicker}>Territory Alerts</Text>
+            <Text style={styles.heroKicker}>Loop activity</Text>
             <Text style={styles.heroTitle}>Local reminders for what needs attention next.</Text>
             <View style={styles.badgeRow}>
               <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
@@ -129,7 +129,7 @@ export default function TerritoryAlertsScreen() {
                   router.push("/territory/map");
                 }}
               >
-                <Text style={styles.calmBtnText}>View Territory Map</Text>
+                <Text style={styles.calmBtnText}>Open my map</Text>
               </Pressable>
             </View>
           </FadeSlideIn>

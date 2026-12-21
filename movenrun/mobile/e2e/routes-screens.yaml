@@ -56,11 +56,10 @@ appId: io.movenrun.app
 - tapOn:
     text: "Allow Location"
     optional: true
-# The screen title is also "Start Move"; the action is the button under the
-# mode card.
+# The start screen's one primary action.
 - tapOn:
     text: "Start Move"
-    below: "Free Run"
+    below: "How will you move\\?"
 - extendedWaitUntil:
     visible: "distance"
     timeout: 30000

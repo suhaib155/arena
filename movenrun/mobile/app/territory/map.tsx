@@ -28,9 +28,9 @@ export default function TerritoryMapScreen() {
   const atRisk = overview.atRisk + overview.contestedPreview + overview.dormant;
 
   return <Screen>
-    <ScreenHeader title="Territory" trailing={<Button label="Help" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />} />
+    <ScreenHeader title="My map" trailing={<Button label="Help" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <DisplayHeading eyebrow="YOUR GROUND" title="Make your mark." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
+      <DisplayHeading eyebrow="YOUR MAP" title="Your routes and loops." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
       <AreaMap style={styles.map} />
       {overview.cells.length > 0 ? <View style={styles.zoneList} accessibilityRole="list">
         {overview.cells.map(cell => <Pressable
@@ -50,7 +50,7 @@ export default function TerritoryMapScreen() {
         statusLabel={`Preview · ${HEALTH_LABEL[selected.status.health]}`}
         statusColor={palette.pulseGreen}
         activity="Your recorded progress"
-        actionLabel="View zone"
+        actionLabel="View place"
         onAction={() => router.push({ pathname: "/zone/[id]", params: { id: selected.zone.id } })}
         expanded={expanded}
         onToggle={() => setExpanded(value => !value)}
@@ -60,8 +60,8 @@ export default function TerritoryMapScreen() {
           { label: "Defence", value: selected.status.defense, color: palette.pulseGreen },
         ]}
       /> : <View style={styles.context}>
-        <MeterRow items={[{ value: overview.total, label: "Preview zones", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
-        <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a zone to explore." : "Your first mark starts with a move."}</Text>
+        <MeterRow items={[{ value: overview.total, label: "Places", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
+        <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a place to see its progress." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk-outline" onPress={() => router.push("/move")} />
       </View>}
     </ScrollView>

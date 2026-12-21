@@ -4,18 +4,14 @@ import Constants from "expo-constants";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
-import { StatCard } from "@/components/StatCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { NavRow } from "@/components/NavRow";
-import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
 import { RoutePath } from "@/components/RoutePath";
 import { LoopMark } from "@/components/LoopMark";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { Button } from "@/components/Button";
-import { PlayerHud } from "@/components/PlayerHud";
 import { GameBadge } from "@/components/GameBadge";
-import { GroundPanel } from "@/components/GroundPanel";
 import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -140,7 +136,7 @@ export default function ProfileScreen() {
     tapFeedback();
     Alert.alert(
       "Reset all progress?",
-      "This clears your moves, zones, badges and streak on this phone. It can't be undone. Your account stays signed in.",
+      "This clears your moves, loops, stamps and streak on this phone. It can't be undone. Your account stays signed in.",
       [
         { text: "Cancel", style: "cancel" },
         { text: "Reset progress", style: "destructive", onPress: () => { void runReset(); } },
@@ -158,30 +154,38 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {/* Identity header */}
+        {/* Title, then who this is and how far they have come. */}
         <FadeSlideIn>
-          <View style={styles.hero}>
-            <PlayerHud name="Mover" totalXp={totalXp} streak={streak} />
-            <View style={styles.pillRow}>
-              <StatusPill icon="ribbon-outline" label={`${collections.unlocked} badges unlocked`} tone="primary" />
-              <StatusPill icon="flag-outline" label={`${zones.length} zones`} tone="success" />
-            </View>
-          </View>
+          <Text style={styles.screenTitle} accessibilityRole="header">Profile</Text>
         </FadeSlideIn>
 
-        {/* Concise real stats */}
         <FadeSlideIn delay={STAGGER_MS}>
-          <View style={styles.statsRow}>
-            <StatCard icon="flame" value={streak} label="Day streak" tint={palette.heatCoral} />
-            <StatCard icon="trophy" value={level.level} label="Level" tint={colors.primary} />
-            <StatCard icon="checkmark-done" value={questsCompleted} label="Completed" tint={palette.pulseGreen} />
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${identity.statusLabel}, level ${level.level}. ${identity.primaryActionLabel}`}
+            onPress={() => go("/account")}
+            style={pressFade(styles.idCard)}
+          >
+            <View style={styles.idMark}>
+              <LoopMark size={40} color={palette.forest} coreColor={palette.progressGreen} />
+            </View>
+            <View style={styles.idText}>
+              <Text style={styles.idName}>{identity.signedIn ? "Your account" : "Local profile"}</Text>
+              <Text style={styles.idLevel}>Level {level.level} · {totalXp} XP</Text>
+              <Text style={styles.idAction}>{identity.primaryActionLabel}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textDim} />
+          </Pressable>
         </FadeSlideIn>
 
-        {/* Only earned in-app progression belongs in the player spotlight. */}
         <FadeSlideIn delay={STAGGER_MS * 2}>
-          <GroundPanel kicker="Your collection" title={`${collections.unlocked} / ${collections.total} badges`}
-            detail="Every route adds to your story." icon="ribbon-outline" tone="gold" />
+          <View style={styles.statStrip}>
+            <ProfileStat value={history.length} label="Activities" />
+            <View style={styles.statDivider} />
+            <ProfileStat value={collections.unlocked} label="Stamps" />
+            <View style={styles.statDivider} />
+            <ProfileStat value={streak} label="Day streak" />
+          </View>
         </FadeSlideIn>
 
         {/* Current club */}
@@ -259,11 +263,11 @@ export default function ProfileScreen() {
         </NavGroup>
 
         {/* Territory & clubs */}
-        <NavGroup title={isFeatureInRelease("clubs") ? "Territory & clubs" : "Your ground"}>
+        <NavGroup title={isFeatureInRelease("clubs") ? "Map & clubs" : "Your map"}>
           <NavRow
             icon="map-outline"
-            title="Territory Map"
-            subtitle={`${zones.length} zone${zones.length === 1 ? "" : "s"} to explore`}
+            title="My map"
+            subtitle="Your routes and closed loops"
             onPress={() => go("/territory/map")}
           />
           {isFeatureInRelease("competition") ? <NavRow
@@ -384,6 +388,15 @@ export default function ProfileScreen() {
   );
 }
 
+function ProfileStat({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+}
+
 function NavGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.group}>
@@ -396,6 +409,32 @@ function NavGroup({ title, children }: { title: string; children: React.ReactNod
 const styles = StyleSheet.create({
   // Extra bottom padding clears the floating tab bar.
   content: { paddingTop: spacing.lg, paddingBottom: 120, gap: spacing.lg },
+  screenTitle: { ...type.title, fontSize: 30, lineHeight: 38 },
+  idCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    minHeight: 96,
+    backgroundColor: palette.mint,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+  },
+  idMark: { ...iconTile(64), backgroundColor: colors.surface },
+  idText: { flex: 1, gap: 2 },
+  idName: { ...type.title, fontSize: 22, lineHeight: 28 },
+  idLevel: { ...type.captionStrong, fontSize: 14, color: palette.forest },
+  idAction: { ...type.captionStrong, fontSize: 13.5, color: colors.primary, marginTop: 2 },
+  statStrip: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    paddingVertical: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  stat: { flex: 1, gap: spacing.xs, paddingHorizontal: spacing.xs },
+  statDivider: { width: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  statLabel: { ...type.caption, fontSize: 13 },
+  statValue: { ...type.heading, fontSize: 26, lineHeight: 32, color: colors.text },
   hero: {
     alignItems: "stretch",
     gap: spacing.xs,

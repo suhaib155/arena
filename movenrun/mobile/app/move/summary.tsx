@@ -461,10 +461,21 @@ export default function MoveSummaryScreen() {
           </FadeSlideIn>
         ) : null}
 
-        {/* What the session measured. Ahead of the map now: for a session with
-            no route the numbers are the result, and a map slot explaining its
-            own emptiness is a poor thing to lead with. */}
+        {/* The ground. A route where there is one, the player's own area where
+            there is a position but no route, and a panel that says so where
+            there is neither — never a default world view. */}
         <FadeSlideIn>
+          <RouteMapPanel
+            state={mapState}
+            points={session.points}
+            pauses={mapPauses}
+            loops={loopShape?.rings}
+            style={styles.routeMap}
+          />
+        </FadeSlideIn>
+
+        {/* What the session measured, right under the route it describes. */}
+        <FadeSlideIn delay={STAGGER_MS}>
           <View style={styles.statsRow}>
             <View style={styles.stat}>
               <CountUpText value={km} decimals={2} style={styles.statValue} />
@@ -479,19 +490,6 @@ export default function MoveSummaryScreen() {
             <View style={styles.statDivider} />
             <MovementMetric value={pace ?? "—"} label="pace /km" />
           </View>
-        </FadeSlideIn>
-
-        {/* The ground. A route where there is one, the player's own area where
-            there is a position but no route, and a panel that says so where
-            there is neither — never a default world view. */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <RouteMapPanel
-            state={mapState}
-            points={session.points}
-            pauses={mapPauses}
-            loops={loopShape?.rings}
-            style={styles.routeMap}
-          />
         </FadeSlideIn>
 
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
@@ -533,58 +531,31 @@ export default function MoveSummaryScreen() {
         {zonesTouched.length > 0 ? (
         <FadeSlideIn delay={STAGGER_MS * 3}>
           <View style={styles.zoneCard}>
-            <View style={styles.zoneHead}>
-              <Text style={styles.zoneTitle}>Areas traversed</Text>
-              <Text style={styles.zoneCount}>
-                {zonesTouched.length} zone{zonesTouched.length === 1 ? "" : "s"}
-              </Text>
-            </View>
-
-            <View style={styles.zoneHexRow}>
-              {zonesTouched.slice(0, 5).map((t, i) => {
-                const owned = ownedZones.some((z) => z.id === t.id);
-                const isCandidate = captureEligible && candidate?.id === t.id;
-                return (
-                  <LoopMark
-                    key={t.id}
-                    size={i === 0 ? 36 : 30}
-                    color={owned ? tints.green : isCandidate ? tints.greenSoft : tints.neutral}
-                    coreColor={
-                      owned
-                        ? palette.pulseGreen
-                        : isCandidate
-                          ? palette.voltMint
-                          : undefined
-                    }
-                  />
-                );
-              })}
-            </View>
-
-            {candidate ? (
-              <View style={styles.candidateRow}>
-                <View style={[styles.candidateBadge, !captureEligible && { backgroundColor: colors.surfaceAlt }]}>
-                  <Text style={[styles.candidateBadgeText, !captureEligible && { color: colors.textDim }]}>Common Zone</Text>
-                </View>
-                <Text style={styles.candidateName} numberOfLines={1}>
-                  {candidate.name}
-                </Text>
-                <Text style={styles.candidateHint}>
+            {/* The route, in words. The map's internal index stays internal:
+                no cell counts, cell names or tile marks reach the player. */}
+            <View style={styles.routeMarkRow}>
+              <View style={styles.routeMarkTile}>
+                {loopShape ? (
+                  <LoopMark size={30} color={tints.green} coreColor={palette.pulseGreen} />
+                ) : (
+                  <Ionicons name="trending-up" size={22} color={palette.forest} />
+                )}
+              </View>
+              <View style={styles.routeMarkText}>
+                <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Open route"}</Text>
+                <Text style={styles.routeMarkDetail}>
                   {session.mode === "demo"
-                    ? "demo only"
-                    : captureEligible
-                      ? "Explored (local preview)"
-                      : "traversed only"}
+                    ? "Demo walk. Nothing here is saved to your map."
+                    : candidate && captureEligible
+                      ? "This walk covered new ground. It counts toward your map when you save."
+                      : "This walk went over ground you have covered before."}
                 </Text>
               </View>
-            ) : (
-              <Text style={styles.zoneEmpty}>All touched zones are already yours.</Text>
-            )}
+            </View>
 
             {ownedTouched.length > 0 && saveable && movedOverGround && !alreadySavedToday && !saved && evidenceComplete ? (
               <Text style={styles.defendHint}>
-                {ownedTouched.length} of yours touched — defense refreshes when you
-                save.
+                Saving refreshes the loops this walk passed through.
               </Text>
             ) : null}
 
@@ -809,7 +780,10 @@ const styles = StyleSheet.create({
   zoneHead: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between", alignItems: "center" },
   zoneTitle: { ...type.heading, fontSize: 15 },
   zoneCount: { ...type.mono, fontSize: 12, color: colors.textDim },
-  zoneHexRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40 },
+  routeMarkRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  routeMarkTile: { ...iconTile(48), backgroundColor: palette.mint },
+  routeMarkText: { flex: 1, gap: 2 },
+  routeMarkDetail: { ...type.caption, fontSize: 13.5, lineHeight: 19, color: colors.textDim },
   zoneEmpty: { ...type.caption, fontSize: 12.5, color: colors.textFaint },
   candidateRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   candidateBadge: {

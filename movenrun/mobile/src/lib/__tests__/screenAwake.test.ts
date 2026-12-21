@@ -20,7 +20,7 @@ test("the screen is kept on only while a capture is live or paused", () => {
 test("the player is told the screen stays on and that a lock pauses GPS", () => {
   assert.match(SCREEN_ON_FACT, /Screen stays on/);
   assert.match(SCREEN_ON_FACT, /lock/i);
-  assert.match(src("app/move/index.tsx"), /<Fact icon="sunny-outline" text=\{SCREEN_ON_FACT\} \/>/);
+  assert.match(src("app/move/index.tsx"), /<Fact icon="[a-z-]+" title="Keep your screen on" text=\{SCREEN_ON_FACT\} \/>/);
 });
 
 test("the session screen holds a tagged keep-awake and releases it", () => {

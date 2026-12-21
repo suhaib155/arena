@@ -121,7 +121,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
       description: "All your zones look stable. Keep moving to hold them.",
       severity: "success",
       category: "healthy",
-      ctaLabel: "View Territory Map",
+      ctaLabel: "Open my map",
       action: "map",
       priority: 30,
     });
@@ -147,7 +147,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
       description: `You hold ${zones.length} zones — check the board at a glance.`,
       severity: "info",
       category: "progress",
-      ctaLabel: "View Territory Map",
+      ctaLabel: "Open my map",
       action: "map",
       priority: 20,
     });

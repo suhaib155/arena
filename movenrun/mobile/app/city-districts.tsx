@@ -168,7 +168,7 @@ export default function CityDistrictsScreen() {
               )}
               {selected.zoneCount > 0 ? (
                 <Button
-                  label={selected.status === "contested" || selected.status === "dormant" ? "View Alerts" : "View Territory Map"}
+                  label={selected.status === "contested" || selected.status === "dormant" ? "View Alerts" : "Open my map"}
                   variant="secondary"
                   onPress={() =>
                     go(selected.status === "contested" || selected.status === "dormant" ? "alerts" : "map")
