@@ -125,7 +125,7 @@ export default function TodayScreen() {
         <View style={styles.below}>
           <MeterRow items={[
             { value: `+${xpToday}`, label: xpTodayEstimated ? "XP today (est.)" : "XP today", tone: "gold" },
-            { value: zones.length, label: "Preview zones", tone: "green" },
+            { value: zones.length, label: "Places", tone: "green" },
             { value: board.progressLabel, label: "Today's objectives", tone: "neutral" },
           ]} />
 

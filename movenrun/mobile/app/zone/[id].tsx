@@ -73,7 +73,7 @@ export default function ZoneDetailScreen() {
       <Screen>
         <View style={styles.missing}>
           <Ionicons name="alert-circle-outline" size={40} color={colors.textFaint} />
-          <Text style={styles.missingText}>That zone isn&apos;t in your portfolio.</Text>
+          <Text style={styles.missingText}>That place isn&apos;t on your map.</Text>
           <Button label="Back" variant="secondary" onPress={() => router.back()} />
         </View>
       </Screen>
@@ -161,7 +161,7 @@ export default function ZoneDetailScreen() {
               </Text>
             </View>
             <View style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
-              <Text style={[styles.chipText, { color: colors.textDim }]}>Common Zone</Text>
+              <Text style={[styles.chipText, { color: colors.textDim }]}>Personal preview</Text>
             </View>
           </View>
           {/* The raw zone id used to be printed here, in mono, under the
@@ -174,7 +174,7 @@ export default function ZoneDetailScreen() {
 
         {/* Command — recommended next action + strategy */}
         <View style={styles.commandCard}>
-          <Text style={styles.commandKicker}>Local zone command</Text>
+          <Text style={styles.commandKicker}>What to do next</Text>
           <View style={styles.commandRow}>
             <View style={styles.commandBody}>
               <Text style={styles.commandAction}>{cmd.action.label}</Text>
@@ -283,7 +283,7 @@ export default function ZoneDetailScreen() {
             }}
           >
             <Ionicons name="map-outline" size={18} color={palette.forest} />
-            <Text style={styles.relatedText}>Territory Map</Text>
+            <Text style={styles.relatedText}>My map</Text>
           </Pressable>
           <Pressable
             style={pressFade(styles.relatedCard)}

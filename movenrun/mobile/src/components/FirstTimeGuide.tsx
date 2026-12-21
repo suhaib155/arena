@@ -16,12 +16,12 @@ const GUIDES: Record<EducationTopic, { title: string; color: string; steps: Step
   territory: { title: "Make your move", color: ink.green, steps: [
     { title: "Move", detail: "Start a move and explore the map.", icon: "walk-outline" },
     { title: "Seal", detail: "Cross your trail or return near your start.", icon: "git-merge-outline" },
-    { title: "Build territory", detail: "Eligible routes can capture or strengthen zones.", icon: "flag-outline" },
-    { title: "Defend", detail: "Return to your zones to keep them strong.", icon: "shield-checkmark-outline" },
+    { title: "Build territory", detail: "Eligible routes can add or strengthen places on your map.", icon: "flag-outline" },
+    { title: "Defend", detail: "Return to your places to keep them strong.", icon: "shield-checkmark-outline" },
   ] },
   deeds: { title: "Discover Deeds", color: palette.deedViolet, steps: [
     { title: "Explore the collection", detail: "Each Deed highlights a territory story.", icon: "albums-outline" },
-    { title: "See its progress", detail: "Open a card to see the zone behind it.", icon: "map-outline" },
+    { title: "See its progress", detail: "Open a card to see the place behind it.", icon: "map-outline" },
     { title: "Watch it grow", detail: "Deeds are previews. Ownership and minting are not available.", icon: "lock-closed-outline" },
   ] },
   clubs: { title: "Move together", color: ink.green, steps: [

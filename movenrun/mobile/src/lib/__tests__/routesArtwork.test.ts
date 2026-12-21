@@ -95,3 +95,9 @@ test("the summary and profile show no grid cell counts or cell names", () => {
   assert.doesNotMatch(profile, /zones to explore|\$\{zones\.length\} zones/);
   assert.doesNotMatch(read("app/territory/map.tsx"), /Preview zones/);
 });
+
+test("no screen prints a map cell id or the grid name for a place", () => {
+  assert.doesNotMatch(read("src/components/ZoneCard.tsx"), /\{zone\.id\}/);
+  assert.doesNotMatch(read("app/zone/[id].tsx"), />Common Zone</);
+  assert.doesNotMatch(read("app/(tabs)/index.tsx"), /Preview zones/);
+});

@@ -78,7 +78,7 @@ export function ZoneCard({ zone, onPress }: ZoneCardProps) {
             </Text>
           </View>
         </View>
-        <Text style={styles.kind}>Common Zone · {zone.id}</Text>
+        <Text style={styles.kind}>Personal preview</Text>
         <View style={styles.meterTrack}>
           <View
             style={[
