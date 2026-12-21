@@ -542,13 +542,15 @@ export default function MoveSummaryScreen() {
                 )}
               </View>
               <View style={styles.routeMarkText}>
-                <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Open route"}</Text>
+                <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Your route"}</Text>
                 <Text style={styles.routeMarkDetail}>
                   {session.mode === "demo"
                     ? "Demo walk. Nothing here is saved to your map."
                     : candidate && captureEligible
                       ? "This walk covered new ground. It counts toward your map when you save."
-                      : "This walk went over ground you have covered before."}
+                      : candidate
+                        ? "This walk does not add to your map."
+                        : "This walk stayed on ground already on your map."}
                 </Text>
               </View>
             </View>

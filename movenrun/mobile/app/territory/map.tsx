@@ -28,10 +28,11 @@ export default function TerritoryMapScreen() {
   const atRisk = overview.atRisk + overview.contestedPreview + overview.dormant;
 
   return <Screen>
-    <ScreenHeader title="My map" trailing={<Button label="Help" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />} />
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <DisplayHeading eyebrow="YOUR MAP" title="Your routes and loops." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
+    <ScreenHeader title="My map" />
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {/* The real map leads, as in the Routes design; the words sit under it. */}
       <AreaMap style={styles.map} />
+      <DisplayHeading eyebrow="YOUR MAP" title="Your routes and loops." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
       {overview.cells.length > 0 ? <View style={styles.zoneList} accessibilityRole="list">
         {overview.cells.map(cell => <Pressable
           key={cell.zone.id}
@@ -64,12 +65,14 @@ export default function TerritoryMapScreen() {
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a place to see its progress." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk-outline" onPress={() => router.push("/move")} />
       </View>}
+      <Button label="How my map works" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />
     </ScrollView>
     {hydrated ? <FirstTimeGuide topic="territory" /> : null}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
+  scroll: { flex: 1 },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
   kicker: { ...type.kicker, color: ink.green },
