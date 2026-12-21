@@ -20,6 +20,9 @@ export interface ServerMotionAnswer {
 }
 
 let current: { userId: string; enabled: boolean } | null = null;
+// A new opt-in cannot restore an old in-flight count after withdrawal.
+let withdrawalVersion = 0;
+export function motionWithdrawalVersion(): number { return withdrawalVersion; }
 const withdrawn = new Set<() => void>();
 
 /** Reads a consent answer: on only when the current terms are accepted and
@@ -38,7 +41,10 @@ export function setAccountMotionChoice(userId: string | null, enabled: boolean):
   current = userId === null ? null : { userId, enabled };
   const wasOn = before?.enabled === true;
   const stillOnForSame = wasOn && current !== null && current.enabled && current.userId === before!.userId;
-  if (wasOn && !stillOnForSame) for (const listener of [...withdrawn]) listener();
+  if (wasOn && !stillOnForSame) {
+    withdrawalVersion += 1;
+    for (const listener of [...withdrawn]) listener();
+  }
 }
 
 /** Forget the choice (sign-out, account change). Same as switching off. */

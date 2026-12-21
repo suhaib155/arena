@@ -60,6 +60,7 @@ import {
   type SessionSubmission,
   type VerificationState,
 } from "@/lib/movementVerification";
+import { motionWithdrawalVersion } from "@/lib/motionChoice";
 import { distanceDiagnostics } from "@/lib/distanceDiagnostics";
 import { isSaveable, isSessionPrivacyCurrent } from "./moveSession";
 import type { FinishedSession } from "./moveSession";
@@ -165,6 +166,7 @@ function runSubmission(
   submission: SessionSubmission,
   deps: PipelineDeps,
   existing: PendingVerificationItem | null,
+  motionVersion = motionWithdrawalVersion(),
 ): Promise<VerificationState> {
   const scope = captureVerificationScope(deps.ownerUserId ?? null);
   if (!isVerificationScopeCurrent(scope)) return Promise.resolve({ kind: "pending", reason: "unauthenticated" });
@@ -179,7 +181,9 @@ function runSubmission(
      at send time: a run saved before the player switched motion off, or one
      queued under another setting, goes without it, and the queue entry is
      rewritten without it too. */
-  if (deps.motionAllowed?.() !== true) {
+  const mayKeepMotion = () =>
+    motionWithdrawalVersion() === motionVersion && deps.motionAllowed?.() === true;
+  if (!mayKeepMotion()) {
     if (submission.motion) {
       const { motion: _dropped, ...rest } = submission;
       submission = rest;
@@ -236,7 +240,7 @@ function runSubmission(
     .then(async (next) => {
       if (!isVerificationScopeCurrent(scope)) return next;
       deps.writeState(clientSessionId, next);
-      await settleDurableState(clientSessionId, submission, next, existing, owner, now(), scope);
+      await settleDurableState(clientSessionId, submission, next, existing, owner, now(), scope, mayKeepMotion);
       return next;
     })
     .finally(() => {
@@ -272,6 +276,7 @@ async function settleDurableState(
   owner: string | null,
   at: number,
   scope: VerificationScope,
+  mayKeepMotion: () => boolean,
 ): Promise<void> {
   if (!isVerificationScopeCurrent(scope)) return;
   if (next.kind !== "pending") {
@@ -314,6 +319,13 @@ async function settleDurableState(
     return;
   }
 
+  // A failed send can settle after the user has cleared queued counts.
+  // Drop only the old count, keeping the session, expiry and attempt budget.
+  if (item.motion && !mayKeepMotion()) {
+    const { motion: _removed, ...withoutMotion } = item;
+    await savePendingItem(withoutMotion, scope);
+    return;
+  }
   await savePendingItem(item, scope);
 }
 
@@ -375,6 +387,7 @@ export interface RetryDeps extends PipelineDeps {
 async function runPending(
   item: PendingVerificationItem,
   deps: RetryDeps,
+  motionVersion: number,
 ): Promise<VerificationState> {
   const scope = captureVerificationScope(deps.ownerUserId ?? null);
   /* The queued item's own metadata, replayed exactly. An item queued before
@@ -389,6 +402,7 @@ async function runPending(
     },
     deps,
     item,
+    motionVersion,
   );
   if (isVerificationScopeCurrent(scope)) deps.onSettled?.(item.clientSessionId, state);
   return state;
@@ -409,6 +423,7 @@ export async function retryVerification(
 ): Promise<VerificationState | null> {
   const now = deps.now ?? Date.now;
   const scope = captureVerificationScope(deps.ownerUserId ?? null);
+  const motionVersion = motionWithdrawalVersion();
   const queue = await loadPendingQueue(scope);
   if (!isVerificationScopeCurrent(scope)) return null;
   const item = queue.find((i) => i.clientSessionId === clientSessionId && i.ownerUserId === deps.ownerUserId);
@@ -423,7 +438,7 @@ export async function retryVerification(
     if (isDeadVerdict(verdict)) await removePendingItem(item.clientSessionId, scope);
     return null;
   }
-  return runPending(item, deps);
+  return runPending(item, deps, motionVersion);
 }
 
 /**
@@ -446,6 +461,7 @@ export async function retryPendingVerifications(deps: RetryDeps): Promise<RetryS
 
   const now = deps.now ?? Date.now;
   const scope = captureVerificationScope(owner);
+  const motionVersion = motionWithdrawalVersion();
   const queue = await loadPendingQueue(scope);
 
   for (const item of queue) {
@@ -462,7 +478,7 @@ export async function retryPendingVerifications(deps: RetryDeps): Promise<RetryS
       continue;
     }
     result.attempted.push(item.clientSessionId);
-    await runPending(item, deps);
+    await runPending(item, deps, motionVersion);
   }
 
   return result;
