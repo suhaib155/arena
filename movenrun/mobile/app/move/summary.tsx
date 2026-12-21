@@ -32,6 +32,7 @@ import { touchedCells } from "@/lib/mapCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
 import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { currentAccountMotionAllowed } from "@/services/accountMotion";
 import { scoreRoute, type TrustTone } from "@/lib/routeTrust";
 import { gapNotice, summarizeGaps } from "@/lib/trackPoints";
 import { resolveCompletion } from "@/lib/completionSummary";
@@ -339,6 +340,7 @@ export default function MoveSummaryScreen() {
            itself. Null when nobody is signed in, which means the failure stays
            in memory and no coordinates are written to disk at all. */
         ownerUserId: accountId,
+        motionAllowed: currentAccountMotionAllowed,
       }).then((state) => {
         /* Keep only a settled verdict, addressed by THIS session's stable id.
            `toVerifiedRecord` returns null for local/submitting/pending, so a

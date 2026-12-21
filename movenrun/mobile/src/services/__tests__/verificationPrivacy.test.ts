@@ -9,6 +9,8 @@ import { buildPendingItem, serializeQueue } from "../../lib/pendingVerification"
 import { __resetInFlight, submitCompletedSession, retryPendingVerifications } from "../verifySession";
 import { MovementApiError } from "../movementApi";
 import { getLastSession, setLastSession, type FinishedSession } from "../moveSession";
+import { stripMotionFromPendingQueue } from "../verificationQueue";
+import { motionAllowedFor, setAccountMotionChoice } from "../../lib/motionChoice";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -285,3 +287,64 @@ test("signout finalizer cannot clear an intervening B login", async () => {
   revoke.resolve(new Response("{}", { status: 200 })); await rejected;
   assert.equal(tokens.accessToken, "b");
 });
+
+test("a queued step count is resent only while the account's choice is on, and switching off strips it", async () => {
+  const withMotion = (id: string) => ({ ...item("account-a", id), motion: { steps: 512 } });
+  await savePendingItem(withMotion("mv-session-motion1"));
+  const sent: any[] = [];
+  await retryPendingVerifications({ client: { submit: async (req: any) => { sent.push(req); throw offline(); } } as any,
+    ownerUserId: "account-a", now: () => END + 120_000, motionAllowed: () => false, writeState: () => {} });
+  assert.equal(sent.length, 1);
+  assert.ok(!("motion" in sent[0]), "an off choice sends no count");
+  assert.equal((await loadPendingQueue())[0].motion, undefined, "and the queue entry no longer holds one");
+
+  await savePendingItem(withMotion("mv-session-motion2"));
+  assert.deepEqual((await loadPendingQueue()).find((i) => i.clientSessionId === "mv-session-motion2")?.motion, { steps: 512 });
+  await stripMotionFromPendingQueue();
+  const after = await loadPendingQueue();
+  assert.equal(after.length, 2, "the routes stay");
+  assert.ok(after.every((i) => i.motion === undefined));
+});
+
+for (const how of ["initial", "retry", "retry and re-enable", "unchanged"] as const) {
+  test(`a late failure respects the motion choice (${how})`, async () => {
+    const owner = "account-a";
+    const entered = deferred<void>();
+    const response = deferred<never>();
+    const retry = how.startsWith("retry");
+    const sent: Array<number | undefined> = [];
+    setAccountMotionChoice(owner, true);
+    try {
+      session.motion = { steps: 512 };
+      if (retry) await savePendingItem({ ...item(), motion: session.motion });
+      const deps = {
+        client: { submit: (req: { motion?: { steps: number } }) => {
+          sent.push(req.motion?.steps);
+          entered.resolve();
+          return response.promise;
+        } } as any,
+        ownerUserId: owner, now: () => END + 120_000,
+        motionAllowed: () => motionAllowedFor(owner),
+        readState: () => ({ kind: "local" } as const),
+        writeState: () => {},
+      };
+      const running = retry ? retryPendingVerifications(deps) : submitCompletedSession(session, deps);
+      await entered.promise;
+      if (how !== "unchanged") {
+        setAccountMotionChoice(owner, false);
+        await stripMotionFromPendingQueue();
+        if (how === "retry and re-enable") setAccountMotionChoice(owner, true);
+      }
+      response.reject(offline());
+      await running;
+      const held = await loadPendingQueue();
+      assert.deepEqual(sent, [512]);
+      assert.equal(held.length, 1);
+      assert.equal(held[0]!.clientSessionId, session.clientSessionId);
+      assert.equal(held[0]!.attempts, retry ? 2 : 1);
+      assert.deepEqual(held[0]!.motion, how === "unchanged" ? { steps: 512 } : undefined);
+    } finally {
+      setAccountMotionChoice(owner, false);
+    }
+  });
+}

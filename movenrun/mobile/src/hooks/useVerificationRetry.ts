@@ -23,6 +23,7 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { MovementApiClient } from "@/services/movementApi";
 import { retryPendingVerifications } from "@/services/verifySession";
+import { currentAccountMotionAllowed } from "@/services/accountMotion";
 import { setVerificationState } from "@/services/moveSession";
 import { toVerifiedRecord } from "@/lib/verifiedMovement";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -47,6 +48,7 @@ export function useVerificationRetry(): void {
       void retryPendingVerifications({
         client,
         ownerUserId: userId,
+        motionAllowed: currentAccountMotionAllowed,
         writeState: setVerificationState,
         onSettled: (clientSessionId, state) => {
           const record = toVerifiedRecord(clientSessionId, state);
