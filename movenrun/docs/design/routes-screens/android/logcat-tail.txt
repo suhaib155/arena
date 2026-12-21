@@ -1,523 +1,499 @@
 --------- beginning of main
-12-21 17:06:38.022  6634  6758 D Maestro : View hierarchy received in 44 ms
+12-21 17:30:10.232  6970  6997 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-21 17:30:10.232  6970  6997 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-21 17:30:10.232  6970  6997 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-21 17:30:10.232  6970  6997 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-21 17:30:10.232  6970  6997 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-21 17:30:10.232  6970  6997 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-21 17:30:10.232  6970  6997 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-21 17:30:10.232  6970  6997 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-21 17:30:10.232  6970  6997 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
 --------- beginning of system
-12-21 17:06:38.038   520  1368 D WindowManager: captureDisplay
-12-21 17:06:38.147  6753  6789 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
-12-21 17:06:38.148  6753  6789 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
-12-21 17:06:38.196  6753  6776 D EGL_emulation: app_time_stats: avg=251.98ms min=21.50ms max=2413.77ms count=11
-12-21 17:06:38.521   520   542 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
-12-21 17:06:38.677   520  1368 D WindowManager: captureDisplay
-12-21 17:06:38.748  6588  6630 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-21 17:06:38.748  6588  6630 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-21 17:06:38.748  6588  6630 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-21 17:06:38.748  6588  6630 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-21 17:06:38.748  6588  6630 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-21 17:06:38.748  6588  6630 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-21 17:06:38.748  6588  6630 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-21 17:06:38.748  6588  6630 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-21 17:06:38.748  6588  6630 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-21 17:06:38.748  6588  6630 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-21 17:06:38.910   335   380 I netd    : tetherGetStats() -> {[]} <6.06ms>
-12-21 17:06:38.940   335   380 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
-12-21 17:06:40.714   520   593 W AlarmManager: Alarms must either supply a PendingIntent or an AlarmReceiver
-12-21 17:06:40.718  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:40.718  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:40.757  5751  6826 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
-12-21 17:06:41.514   520  2363 D OomAdjuster: Not killing cached processes
-12-21 17:06:42.911   520   610 D ActivityManager: freezing 2540 com.google.android.dialer
-12-21 17:06:42.911   520   542 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
-12-21 17:06:43.123   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
-12-21 17:06:45.716  5751  5920 W SystemServiceRegistry: No service published for: wifirtt
-12-21 17:06:45.719   520   593 W AlarmManager: Alarms must either supply a PendingIntent or an AlarmReceiver
-12-21 17:06:45.777   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-21 17:06:45.785   520   610 D ActivityManager: freezing 3452 com.google.android.gms.unstable
-12-21 17:06:46.503   520  2363 D WifiNl80211Manager: Scan result ready event
-12-21 17:06:46.503   520  2363 D WifiNative: Scan result ready event
-12-21 17:06:46.510  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:46.511  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:46.542  5751  6826 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
-12-21 17:06:48.779   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-21 17:06:50.061   520   593 D WindowManager: captureDisplay
-12-21 17:06:50.255   520   593 D WindowManager: captureDisplay
-12-21 17:06:50.271  6588  6630 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-21 17:06:50.271  6588  6630 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-21 17:06:50.271  6588  6630 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-21 17:06:50.271  6588  6630 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-21 17:06:50.271  6588  6630 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-21 17:06:50.271  6588  6630 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-21 17:06:50.271  6588  6630 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-21 17:06:50.271  6588  6630 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-21 17:06:50.271  6588  6630 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-21 17:06:50.271  6588  6630 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-21 17:06:50.641   520   593 D WindowManager: captureDisplay
-12-21 17:06:50.724   520  2363 W AlarmManager: Alarms must either supply a PendingIntent or an AlarmReceiver
-12-21 17:06:50.729  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:50.729  5751  6826 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-21 17:06:50.765  5751  6826 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:30:11.236   522   543 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-21 17:30:12.696   522   543 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-21 17:30:13.083   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-21 17:30:13.689  5652  5715 W SystemServiceRegistry: No service published for: wifirtt
+12-21 17:30:13.690   522  2799 W AlarmManager: Alarms must either supply a PendingIntent or an AlarmReceiver
+12-21 17:30:14.312   522   543 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-21 17:30:14.477   522   915 D WifiNl80211Manager: Scan result ready event
+12-21 17:30:14.477   522   915 D WifiNative: Scan result ready event
+12-21 17:30:14.484  5652  7172 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-21 17:30:14.484  5652  7172 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:14.535  5652  7172 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:30:16.086   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-21 17:30:18.294   522   915 D WindowManager: captureDisplay
+12-21 17:30:18.296   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-21 17:30:18.326   834   909 D EGL_emulation: app_time_stats: avg=18241.80ms min=18241.80ms max=18241.80ms count=1
+12-21 17:30:18.471   522   915 D WindowManager: captureDisplay
+12-21 17:30:18.485  6970  6997 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-21 17:30:18.485  6970  6997 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-21 17:30:18.485  6970  6997 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-21 17:30:18.485  6970  6997 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-21 17:30:18.485  6970  6997 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-21 17:30:18.485  6970  6997 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-21 17:30:18.485  6970  6997 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-21 17:30:18.485  6970  6997 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-21 17:30:18.485  6970  6997 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-21 17:30:18.485  6970  6997 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-21 17:30:18.693   522  1978 W AlarmManager: Alarms must either supply a PendingIntent or an AlarmReceiver
+12-21 17:30:18.697  5652  7172 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-21 17:30:18.697  5652  7172 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: Voilatile gRPC failure INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header. [CONTEXT service_id=6 ]
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: enms: INVALID_ARGUMENT: Application credential header not valid. Please fix the client to pass a valid application credential header.
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at enmr.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at abxw.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-21 17:30:18.751  5652  7172 W GlsClientGrpc: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:30:18.897   522   915 D WindowManager: captureDisplay
 --------- beginning of kernel
-12-21 17:06:51.517     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6955 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
-12-21 17:06:51.578     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6958 n tail=2000 logMask=10 pid=0 start=0ns deadline=0ns
-12-21 17:06:51.591     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6961 n tail=0 logMask=1 pid=0 start=0ns deadline=0ns
-12-21 17:06:51.509   520  2363 D OomAdjuster: Not killing cached processes
-12-21 17:06:51.757   520   549 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=-1: deletePackageX
-12-21 17:06:51.757   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
-12-21 17:06:51.757   520   549 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
-12-21 17:06:51.757   520   549 I ActivityManager: Killing 6634:dev.mobile.maestro/u0a195 (adj 0): stop dev.mobile.maestro due to deletePackageX
-12-21 17:06:51.758   520   549 W ActivityManager: Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
-12-21 17:06:51.759   520   540 D DisplayManagerService: Drop pending events for gone uid 10195
-12-21 17:06:51.760   520   549 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=0: finished inst
-12-21 17:06:51.764   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
-12-21 17:06:51.764   520   549 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
-12-21 17:06:51.765  6588  6633 W Binder  : Caught a RuntimeException from the binder stub implementation.
-12-21 17:06:51.765  6588  6633 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
-12-21 17:06:51.765  6588  6633 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:646)
-12-21 17:06:51.765  6588  6633 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:547)
-12-21 17:06:51.765  6588  6633 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:402)
-12-21 17:06:51.765  6588  6633 W Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
-12-21 17:06:51.765  6588  6633 W Binder  : 	at android.os.Binder.execTransact(Binder.java:1275)
-12-21 17:06:51.959     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
-12-21 17:06:51.964     0     0 I init    : starting service 'artd'...
-12-21 17:06:51.769  6588  6588 I app_process: System.exit called, status: 0
-12-21 17:06:51.769  6588  6588 I AndroidRuntime: VM exiting with result code 0.
-12-21 17:06:51.772   520   597 V ActivityManager: Got obituary of 6634:dev.mobile.maestro
-12-21 17:06:51.773  1622  2338 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
-12-21 17:06:51.773  1622  1963 I AiAiEcho: Predicting[0]: 
-12-21 17:06:51.773  1622  1963 I AiAiEcho: EchoTargets: 
-12-21 17:06:51.773  1622  1963 I AiAiEcho: Filtered by AiAi flag check: 
-12-21 17:06:51.773  1622  1963 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-21 17:06:51.774  1622  1963 I AiAiEcho: Predicting[0]: 
-12-21 17:06:51.774  1622  1963 I AiAiEcho: EchoTargets: 
-12-21 17:06:51.774  1622  1963 I AiAiEcho: Filtered by AiAi flag check: 
-12-21 17:06:51.774  1622  1963 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-21 17:06:51.776   520  1368 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-21 17:06:51.777  1622  1963 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
-12-21 17:06:51.779   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-21 17:06:51.779   520  1368 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-21 17:06:51.781  1704  2413 I A       : NGA enabled in interactor.
-12-21 17:06:51.781  1704  2413 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
-12-21 17:06:51.785  1622  1963 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-21 17:06:51.786  1640  1714 I A       : Initializing all components
-12-21 17:06:51.786  1640  1714 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
-12-21 17:06:51.787  1640  1714 I A       : [Memory] eligibility: StashEligibility{6}
-12-21 17:06:51.986     0     0 I init    : ... started service 'artd' has pid 6976
-12-21 17:06:51.987     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 134 (/system/bin/servicemanager)
-12-21 17:06:51.989     0     0 I init    : Untracked pid 6588 exited with status 0
-12-21 17:06:51.990     0     0 I init    : Untracked pid 6588 did not have an associated service entry and will not be reaped
-12-21 17:06:51.795  1640  2204 I A       : onIsEnabledChanged, isEnabled: false
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.796  1640  2204 I A       : onOpaVisibilityChanged: false
-12-21 17:06:51.797  1622  2838 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
-12-21 17:06:51.797  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.797  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.797  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.797  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.797  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.798  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.798  1640  2204 I A       : Setting session to type: NO_SESSION
-12-21 17:06:51.798   520   520 D BatterySaverPolicy: accessibility changed to false, updating policy.
-12-21 17:06:51.798  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.798  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.798  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.798  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 W A       : Disposing empty manager. Did you forgot to subscribe observables?
-12-21 17:06:51.799  1640  2204 I A       : onDisabled. Registered: false
-12-21 17:06:51.800  1640  2204 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
-12-21 17:06:51.800  1640  2204 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
-12-21 17:06:51.801  1640  2204 I A       : onActiveStateChangeEvent: IDLE => IDLE
-12-21 17:06:51.802  1640  2204 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
-12-21 17:06:51.803  1640  2204 I A       : on opa visibility changed false
-12-21 17:06:51.803  1640  2204 I A       : on opa visibility changed false
-12-21 17:06:51.805  1640  2204 I NgaEntryPointEventSendr: setupConnection
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Predicting[0]: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: EchoTargets: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Filtered by AiAi flag check: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-21 17:06:51.808   520   597 W ProcessStats: Tracking association SourceState{446e13f com.google.android.googlequicksearchbox:search/10132 BFgs #13682} whose proc state 4 is better than process ProcessState{38602d0 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (8 skipped)
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Predicting[0]: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: EchoTargets: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Filtered by AiAi flag check: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-21 17:06:51.808  1622  1963 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
-12-21 17:06:51.809  1622  1963 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-21 17:06:51.809   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-21 17:06:51.810  1704  1704 I A       : Creating pss binder().
-12-21 17:06:51.812  1640  2204 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
-12-21 17:06:51.814  1640  2204 I NgaEntryPointEventSendr: onServiceConnected
-12-21 17:06:51.814  1704  1829 I A       : Calling beginBinderSession().
-12-21 17:06:51.815   336   336 I Zygote  : Process 6634 exited due to signal 9 (Killed)
-12-21 17:06:51.820  1704  1829 I A       : beginBinderSession(): calling binder
-12-21 17:06:51.820  1640  2204 I NgaEntryPointEventSendr: State changed: Connecting => Ready
-12-21 17:06:51.822  6976  6976 I artd    : Starting artd
-12-21 17:06:51.823  6976  6976 I AidlLazyServiceRegistrar: Registering service artd
-12-21 17:06:52.023     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
-12-21 17:06:51.831  1640  2206 I A       : Initialize
-12-21 17:06:51.833  6976  6983 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
-12-21 17:06:51.834  1704  2512 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
-12-21 17:06:52.029     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
-12-21 17:06:51.835  1640  2206 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
-12-21 17:06:51.848  1704  2532 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
-12-21 17:06:51.868  1640  2204 I A       : Successfully initialized all components
-12-21 17:06:51.869  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.869  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.870  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.870  1704  2647 I A       : Merging legacy hotword config map with new proto.
-12-21 17:06:51.870  1704  2647 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
-12-21 17:06:51.870  1704  2647 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
-12-21 17:06:51.871  1704  2647 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
-12-21 17:06:51.871  1704  2647 I A       : Skipping. Expected model: 2 Found: 1
-12-21 17:06:51.871  1704  2647 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
-12-21 17:06:51.872  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.872  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.873  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.884  1704  1780 I earchbox:search: JIT allocated 62KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.ael.b()
-12-21 17:06:51.887   520  2462 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-21 17:06:52.082     0     0 I logd    : start watching /data/system/packages.list ...
-12-21 17:06:52.083     0     0 I logd    : ReadPackageList, total packages: 201
-12-21 17:06:51.888  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.889  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.889  1640  2204 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
-12-21 17:06:51.889  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 105] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.889  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.890  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.890  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.891  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.892  1704  2647 I MicroDetectionState: Should stop hotword detection immediately - true
-12-21 17:06:51.892  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.892  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.893   520   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
-12-21 17:06:51.893   520   573 D PackageManager: Clear ephemeral installer activity
-12-21 17:06:51.894   520  3373 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-21 17:06:51.895  1704  3206 I PBSessionCacheImpl: Deleted sessionId[7496069127349608] from persistence.
-12-21 17:06:51.895  1704  2647 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
-12-21 17:06:51.898  1704  2647 W SearchServiceCore: Abort, client detached.
-12-21 17:06:51.899  1704  2647 I MicroDetectionState: Should stop hotword detection immediately - true
-12-21 17:06:51.899  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.899  1704  2647 I A       : Using proto config with mendel
-12-21 17:06:51.910   520   573 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=0: pkg removed
-12-21 17:06:51.915  1640  1640 V ClearcutMetricXmitter: Transmission is done.
-12-21 17:06:51.926  1033  1033 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
-12-21 17:06:51.927  1062  1062 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro
-12-21 17:06:51.927  1033  1033 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
-12-21 17:06:51.927  1062  1062 D CarrierSvcBindHelper: No carrier app for: 0
-12-21 17:06:51.929  2997  2997 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 17:06:51.930   520   549 D ActivityManager: sync unfroze 2997 com.google.android.documentsui for 3
-12-21 17:06:51.935  1649  1649 W MediaProvider: WorkProfileOwnerApps cache is empty
-12-21 17:06:51.937   520   549 D ActivityManager: sync unfroze 2859 com.android.chrome for 3
-12-21 17:06:51.940   520   549 D ActivityManager: sync unfroze 1556 com.google.android.apps.wellbeing for 3
-12-21 17:06:51.944   838   838 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
-12-21 17:06:51.968   520   634 V StorageManagerService: Package dev.mobile.maestro does not have legacy storage
-12-21 17:06:51.969   520   605 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro
-12-21 17:06:51.970   520   759 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
-12-21 17:06:51.970   520   759 D WifiService: Remove settings for package:dev.mobile.maestro
-12-21 17:06:51.970   520   759 D WifiConfigManager: Remove all networks for app ApplicationInfo{d204315 dev.mobile.maestro}
-12-21 17:06:51.972   520   772 E AppOps  : attributionTag VCN not declared in manifest of android
-12-21 17:06:51.976   520   625 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
-12-21 17:06:51.983   838   892 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
-12-21 17:06:51.983   520   759 D WifiConfigStore: Writing to stores completed in 5 ms.
-12-21 17:06:51.983   520   759 I PasspointManager: No app ops listener found for dev.mobile.maestro
-12-21 17:06:51.983   520   759 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
-12-21 17:06:51.984   520   759 D WifiService: Remove settings for package:dev.mobile.maestro
-12-21 17:06:51.985   520   759 D WifiConfigManager: Remove all networks for app ApplicationInfo{55a55ef dev.mobile.maestro}
-12-21 17:06:51.985   520   593 D ActivityManager: sync unfroze 6521 com.android.externalstorage for 7
-12-21 17:06:51.990   520   549 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10196 user=-1: deletePackageX
-12-21 17:06:51.990   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-21 17:06:51.990   520   549 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
-12-21 17:06:51.992   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-21 17:06:51.992   520   549 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
-12-21 17:06:51.993   520   759 D WifiConfigStore: Writing to stores completed in 5 ms.
-12-21 17:06:51.993   520   759 I PasspointManager: No app ops listener found for dev.mobile.maestro
-12-21 17:06:51.994   520   520 D ActivityManager: sync unfroze 2003 com.android.keychain for 10
-12-21 17:06:51.994   520   520 D ActivityManager: sync unfroze 1063 com.android.settings for 10
-12-21 17:06:51.994   520   520 D ActivityManager: sync unfroze 3742 com.android.dynsystem:dynsystem for 10
-12-21 17:06:51.995   520   520 D ActivityManager: sync unfroze 3697 com.android.dynsystem for 10
-12-21 17:06:51.995   520   520 D ActivityManager: sync unfroze 2205 com.android.localtransport for 10
-12-21 17:06:52.000   520   520 I Telecom : CarModeTracker: Package dev.mobile.maestro is not tracked.: SSH.oR@AYA🔒
-12-21 17:06:52.000   520   520 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AYA🔒
-12-21 17:06:52.000   520   520 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AYA🔒
-12-21 17:06:52.005   520   520 I ConditionProviders: Disallowing condition provider dev.mobile.maestro (userSet: true)
-12-21 17:06:52.006  1649  2492 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
-12-21 17:06:52.012   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.012   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.012   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.012   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.013   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.014   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.014   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.014   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.014   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.014   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.015   397   996 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.015  1649  2492 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro on /data/user/0/com.google.android.providers.media.module/databases/external.db
-12-21 17:06:52.017   520   549 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 3
-12-21 17:06:52.019   520   549 D ActivityManager: sync unfroze 2222 android.process.media for 3
-12-21 17:06:52.027  5742  5742 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.027  5742  5742 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.036  5742  5742 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.055   520   613 I RoleService: Granting default roles...
-12-21 17:06:52.057   335   380 I netd    : tetherGetStats() -> {[]} <0.34ms>
-12-21 17:06:52.059  1649  2492 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro. Reason: Package orphaned
-12-21 17:06:52.067   838   892 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
-12-21 17:06:52.071  1649  2492 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
-12-21 17:06:52.073   838   892 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
-12-21 17:06:52.078   335   380 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.39ms>
-12-21 17:06:52.079   335   380 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.30ms>
-12-21 17:06:52.096   520   529 I system_server: Background concurrent copying GC freed 487447(22MB) AllocSpace objects, 69(1836KB) LOS objects, 45% free, 28MB/52MB, paused 700us,37us total 199.113ms
-12-21 17:06:52.292     0     0 I logd    : start watching /data/system/packages.list ...
-12-21 17:06:52.293     0     0 I logd    : ReadPackageList, total packages: 200
-12-21 17:06:52.096   520   530 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
-12-21 17:06:52.096   520   530 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
-12-21 17:06:52.102   838   892 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
-12-21 17:06:52.103   838   892 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
-12-21 17:06:52.103   838   892 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
-12-21 17:06:52.104   838   892 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
-12-21 17:06:52.105   838   892 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
-12-21 17:06:52.106   838   892 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
-12-21 17:06:52.106   838   892 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
-12-21 17:06:52.108   838   892 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
-12-21 17:06:52.108   520  2072 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
-12-21 17:06:52.118   520   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
-12-21 17:06:52.118   520   573 D PackageManager: Clear ephemeral installer activity
-12-21 17:06:52.119   520   548 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-21 17:06:52.120   520  3373 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-21 17:06:52.128   840   840 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro for u0
-12-21 17:06:52.131   520   573 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10196 user=0: pkg removed
-12-21 17:06:52.132   520   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-21 17:06:52.132   520   573 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
-12-21 17:06:52.134   520   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-21 17:06:52.135   520   573 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
-12-21 17:06:52.150   520  2366 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml
-12-21 17:06:52.159   840  7026 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-21 17:06:52.161   840  7026 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
-12-21 17:06:52.161   840  7026 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-21 17:06:52.167   520   772 E AppOps  : attributionTag VCN not declared in manifest of android
-12-21 17:06:52.170   520   759 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
-12-21 17:06:52.170   520   759 D WifiService: Remove settings for package:dev.mobile.maestro.test
-12-21 17:06:52.170   520   759 D WifiConfigManager: Remove all networks for app ApplicationInfo{3fd7d6f dev.mobile.maestro.test}
-12-21 17:06:52.173   520   759 D WifiConfigStore: Writing to stores completed in 2 ms.
-12-21 17:06:52.173   520   759 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
-12-21 17:06:52.173  1062  1062 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro.test
-12-21 17:06:52.174  1062  1062 D CarrierSvcBindHelper: No carrier app for: 0
-12-21 17:06:52.175   840  7026 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
-12-21 17:06:52.178   520   625 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
-12-21 17:06:52.183   520   634 V StorageManagerService: Package dev.mobile.maestro.test does not have legacy storage
-12-21 17:06:52.184  1033  1033 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
-12-21 17:06:52.184  1033  1033 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
-12-21 17:06:52.188   838   892 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
-12-21 17:06:52.189   838   892 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
-12-21 17:06:52.189   838   892 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
-12-21 17:06:52.189   838   892 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
-12-21 17:06:52.189   838   892 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
-12-21 17:06:52.189   838   892 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
-12-21 17:06:52.190   838   892 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
-12-21 17:06:52.192   520   520 I Telecom : CarModeTracker: Package dev.mobile.maestro.test is not tracked.: SSH.oR@AYM🔒
-12-21 17:06:52.193   520   520 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AYM🔒
-12-21 17:06:52.193   520   520 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AYM🔒
-12-21 17:06:52.198   520   520 I ConditionProviders: Disallowing condition provider dev.mobile.maestro.test (userSet: true)
-12-21 17:06:52.208  1649  1649 W MediaProvider: WorkProfileOwnerApps cache is empty
-12-21 17:06:52.214   838   838 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
-12-21 17:06:52.215   838   892 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
-12-21 17:06:52.216  5751  7029 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro
-12-21 17:06:52.220   838   892 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
-12-21 17:06:52.220   838   892 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
-12-21 17:06:52.222   838   892 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
-12-21 17:06:52.224  5751  7035 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
-12-21 17:06:52.229  5742  7011 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro [CONTEXT service_id=258 ]
-12-21 17:06:52.229  5742  7011 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
-12-21 17:06:52.232  5742  6540 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
-12-21 17:06:52.236   520   548 I InputMethodManagerService: Input method uninstalled, disabling: ComponentInfo{dev.mobile.maestro/dev.mobile.maestro.input.MaestroInputMethodService}
-12-21 17:06:52.242  5742  7047 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro"
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.243   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.244   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.244   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.244  5742  6540 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
-12-21 17:06:52.245  5742  6540 I RealtimeCacheCleanup: Finished Realtime garbage collection.
-12-21 17:06:52.245   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.245   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.245  3648  3648 D Launcher.Model: package removed received dev.mobile.maestro
-12-21 17:06:52.245  3648  3710 D PackageUpdatedTask: Removing app icondev.mobile.maestro
-12-21 17:06:52.246  1622  1622 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.
-12-21 17:06:52.248   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.249   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.249   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.249   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.249   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.249   397   397 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
-12-21 17:06:52.254  1622  1978 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
-12-21 17:06:52.256  5751  7031 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro.test
-12-21 17:06:52.261  3648  3710 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro] removedComponents=[]]
-12-21 17:06:52.264   520  2121 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
-12-21 17:06:52.266  5742  6540 I Icing   : doRemovePackageData dev.mobile.maestro
-12-21 17:06:52.268  5742  5742 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.268  5742  5742 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.270  5751  7034 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
-12-21 17:06:52.270   520   605 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro.test
-12-21 17:06:52.271   520   759 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
-12-21 17:06:52.272  5742  5742 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
-12-21 17:06:52.272   520   759 D WifiService: Remove settings for package:dev.mobile.maestro.test
-12-21 17:06:52.272   520   759 D WifiConfigManager: Remove all networks for app ApplicationInfo{29942e7 dev.mobile.maestro.test}
-12-21 17:06:52.275   520   759 D WifiConfigStore: Writing to stores completed in 3 ms.
-12-21 17:06:52.276   520   759 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
-12-21 17:06:52.282  5742  7047 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro.test [CONTEXT service_id=258 ]
-12-21 17:06:52.282  5742  7047 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
-12-21 17:06:52.286  5742  7051 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro.test"
-12-21 17:06:52.287   840   840 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro.test for u0
-12-21 17:06:52.294  5742  6540 I Icing   : doRemovePackageData dev.mobile.maestro.test
-12-21 17:06:52.314  1622  1963 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
-12-21 17:06:52.314  1622  1963 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
-12-21 17:06:52.315  1649  2492 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
-12-21 17:06:52.315  1649  2492 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro.test on /data/user/0/com.google.android.providers.media.module/databases/external.db
-12-21 17:06:52.316   335   380 I netd    : tetherGetStats() -> {[]} <0.23ms>
-12-21 17:06:52.335  1649  2492 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro.test. Reason: Package orphaned
-12-21 17:06:52.336  1649  2492 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
-12-21 17:06:52.336  5742  5877 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
-12-21 17:06:52.343   520   548 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-21 17:06:52.354   520   529 I system_server: Background concurrent copying GC freed 249613(11MB) AllocSpace objects, 28(980KB) LOS objects, 47% free, 26MB/50MB, paused 43us,282us total 233.108ms
-12-21 17:06:52.363   520  2466 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
-12-21 17:06:52.366  5742  6540 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
-12-21 17:06:52.372  5742  6540 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
-12-21 17:06:52.373  5742  6540 I Icing   : Indexing done com.google.android.gms-apps
-12-21 17:06:52.373  5742  6540 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
-12-21 17:06:52.373  5742  6540 I Icing   : Indexing done com.google.android.gms-apps
-12-21 17:06:52.384  5742  5877 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
-12-21 17:06:52.392  5742  6540 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
-12-21 17:06:52.394  3648  3648 D Launcher.Model: package removed received dev.mobile.maestro.test
-12-21 17:06:52.395  3648  3710 D PackageUpdatedTask: Removing app icondev.mobile.maestro.test
-12-21 17:06:52.395  1622  1622 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.test.
-12-21 17:06:52.399  1622  1963 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
-12-21 17:06:52.399  1622  1963 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
-12-21 17:06:52.402  3648  3710 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro.test] removedComponents=[]]
-12-21 17:06:52.403  1622  1978 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
-12-21 17:06:52.422  1640  1640 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
-12-21 17:06:52.429  1640  1640 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
-12-21 17:06:52.432  1704  2647 W SearchServiceCore: Abort, client detached.
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: <DWB> Application not found: dev.mobile.maestro.test
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: android.content.pm.PackageManager$NameNotFoundException: dev.mobile.maestro.test
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:507)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:490)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:484)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at czo.e(PG:2)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at czo.f(PG:7)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at crm.f(PG:14)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at cdm.apply(PG:74)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.i.accept(SourceFile:27)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.P0.accept(SourceFile:3)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.a.forEachRemaining(SourceFile:20)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.c.v(SourceFile:21)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.c.C(SourceFile:8)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.I0.e(SourceFile:1)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.c.F(SourceFile:35)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at j$.util.stream.g1.collect(SourceFile:83)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at bsv.a(PG:14)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at jza.a(PG:30)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at jza.a(PG:42)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at lne.a(PG:1)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at lmk.run(PG:4)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at lng.run(PG:1)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at llo.run(PG:3)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at idn.run(PG:5)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at huo.run(PG:51)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at java.lang.Thread.run(Thread.java:1012)
-12-21 17:06:52.498  1556  1650 W AppInfoHelper: 	at idx.run(PG:5)
-12-21 17:06:52.605   838   838 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
-12-21 17:06:52.625   838   838 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
-12-21 17:06:52.845     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7063 n tail=400 logMask=99 pid=0 start=0ns deadline=0ns
+12-21 17:30:19.585     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7290 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-21 17:30:19.621     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7293 n tail=2000 logMask=10 pid=0 start=0ns deadline=0ns
+12-21 17:30:19.632     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7296 n tail=0 logMask=1 pid=0 start=0ns deadline=0ns
+12-21 17:30:19.758   522   550 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=-1: deletePackageX
+12-21 17:30:19.758   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-21 17:30:19.758   522   550 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-21 17:30:19.758   522   550 I ActivityManager: Killing 7003:dev.mobile.maestro/u0a195 (adj 0): stop dev.mobile.maestro due to deletePackageX
+12-21 17:30:19.759   522   550 W ActivityManager: Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
+12-21 17:30:19.759   522   550 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=0: finished inst
+12-21 17:30:19.760   522   541 D DisplayManagerService: Drop pending events for gone uid 10195
+12-21 17:30:19.761   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-21 17:30:19.761   522   550 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-21 17:30:19.762  6970  7002 W Binder  : Caught a RuntimeException from the binder stub implementation.
+12-21 17:30:19.762  6970  7002 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
+12-21 17:30:19.762  6970  7002 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:646)
+12-21 17:30:19.762  6970  7002 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:547)
+12-21 17:30:19.762  6970  7002 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:402)
+12-21 17:30:19.762  6970  7002 W Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-21 17:30:19.762  6970  7002 W Binder  : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-21 17:30:19.772  6970  6970 I app_process: System.exit called, status: 0
+12-21 17:30:19.772  6970  6970 I AndroidRuntime: VM exiting with result code 0.
+12-21 17:30:19.938     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-21 17:30:19.943     0     0 I init    : starting service 'artd'...
+12-21 17:30:19.782  1633  6323 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Predicting[0]: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: EchoTargets: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Filtered by AiAi flag check: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Predicting[0]: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: EchoTargets: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Filtered by AiAi flag check: 
+12-21 17:30:19.782  1633  2004 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-21 17:30:19.783  1633  2004 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-21 17:30:19.783  1633  2004 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-21 17:30:19.783   834   834 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-21 17:30:19.783   522  1978 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-21 17:30:19.783   522  1978 V UiAutomationManager: UiAutomation service owner died
+12-21 17:30:19.784   522   522 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-21 17:30:19.788  1733  2270 I A       : NGA enabled in interactor.
+12-21 17:30:19.788  1733  2270 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-21 17:30:19.960     0     0 I init    : ... started service 'artd' has pid 7311
+12-21 17:30:19.967     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 136 (/system/bin/servicemanager)
+12-21 17:30:19.969     0     0 I init    : Untracked pid 6970 exited with status 0
+12-21 17:30:19.970     0     0 I init    : Untracked pid 6970 did not have an associated service entry and will not be reaped
+12-21 17:30:19.971     0     0 W binder_debug: 22 callbacks suppressed
+12-21 17:30:19.971     0     0 I binder  : undelivered transaction 1100533, process died.
+12-21 17:30:19.811   522  1985 V ActivityManager: Got obituary of 7003:dev.mobile.maestro
+12-21 17:30:19.812  1646  1721 I A       : Initializing all components
+12-21 17:30:19.812  1646  1721 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-21 17:30:19.816  1646  1721 I A       : [Memory] eligibility: StashEligibility{6}
+12-21 17:30:19.816  1646  2200 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-21 17:30:19.816  1646  2167 I A       : onIsEnabledChanged, isEnabled: false
+12-21 17:30:19.816  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.816  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.816  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.816  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 I A       : onOpaVisibilityChanged: false
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.817  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 I A       : Setting session to type: NO_SESSION
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.818  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.819  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.819  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.819  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.819  1646  2167 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-21 17:30:19.819  1646  2167 I A       : onDisabled. Registered: false
+12-21 17:30:19.820  1646  2200 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-21 17:30:19.822  1646  2200 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-21 17:30:19.822  7311  7311 I artd    : Starting artd
+12-21 17:30:19.823  7311  7311 I AidlLazyServiceRegistrar: Registering service artd
+12-21 17:30:19.826  1646  2167 I A       : Initialize
+12-21 17:30:19.827  1646  2167 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-21 17:30:19.996     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-21 17:30:19.998     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+12-21 17:30:19.832  7311  7318 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+12-21 17:30:19.833  1646  2200 W A       : Missing generator mapping for generator GENERATOR_CONTEXTUAL_SUGGESTIONS
+12-21 17:30:19.834  1646  2200 W A       : Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_TIMEOUT
+12-21 17:30:19.834  1646  2200 W A       : Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_INVOCATION
+12-21 17:30:19.835  1646  2200 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-21 17:30:19.842   339   339 I Zygote  : Process 7003 exited due to signal 9 (Killed)
+12-21 17:30:19.868  1646  2167 I NgaEntryPointEventSendr: setupConnection
+12-21 17:30:20.035     0     0 I logd    : start watching /data/system/packages.list ...
+12-21 17:30:20.037     0     0 I logd    : ReadPackageList, total packages: 201
+12-21 17:30:19.870  1646  2200 I A       : on opa visibility changed false
+12-21 17:30:19.871  1646  2200 I A       : on opa visibility changed false
+12-21 17:30:19.872  1646  2200 W A       : Routing took 4 ms
+12-21 17:30:19.874  1733  1733 I A       : Creating pss binder().
+12-21 17:30:19.875  1646  2167 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-21 17:30:19.875  1646  2167 I NgaEntryPointEventSendr: onServiceConnected
+12-21 17:30:19.875  1733  1781 I A       : Calling beginBinderSession().
+12-21 17:30:19.879  1646  2200 I A       : Successfully initialized all components
+12-21 17:30:19.880  1733  1781 I A       : beginBinderSession(): calling binder
+12-21 17:30:19.882   522   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-21 17:30:19.882   522   573 D PackageManager: Clear ephemeral installer activity
+12-21 17:30:19.883   522  3496 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-21 17:30:19.883  1646  2167 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-21 17:30:19.901  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-21 17:30:19.904  1733  2350 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:30:19.904  1733  2350 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-21 17:30:19.906  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.907  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.907  1733  2709 I A       : Merging legacy hotword config map with new proto.
+12-21 17:30:19.907  1733  2709 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-21 17:30:19.907  1733  2709 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-21 17:30:19.907  1733  2709 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-21 17:30:19.907  1733  2709 I A       : Skipping. Expected model: 2 Found: 1
+12-21 17:30:19.907  1733  2709 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-21 17:30:19.909  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.909  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.909  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.930  1646  1646 V ClearcutMetricXmitter: Transmission is done.
+12-21 17:30:19.947   522   593 D ActivityManager: sync unfroze 5760 com.google.android.gms for 6
+12-21 17:30:19.948   522   593 W ProcessStats: Tracking association SourceState{aa2fc0a com.google.android.googlequicksearchbox:search/10132 BFgs #14679} whose proc state 4 is better than process ProcessState{76fba98 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (8 skipped)
+12-21 17:30:19.951   522   536 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-21 17:30:19.952  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.952   522   573 I ActivityManager: Force stopping dev.mobile.maestro appid=10195 user=0: pkg removed
+12-21 17:30:19.954  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.954  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 105] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.955  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.955  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.957  1646  2167 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+12-21 17:30:19.958  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.959  1045  1045 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro
+12-21 17:30:19.961   522   757 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+12-21 17:30:19.961   522   757 D WifiService: Remove settings for package:dev.mobile.maestro
+12-21 17:30:19.961   522   757 D WifiConfigManager: Remove all networks for app ApplicationInfo{e39b2f1 dev.mobile.maestro}
+12-21 17:30:19.962   522   770 E AppOps  : attributionTag VCN not declared in manifest of android
+12-21 17:30:19.962  1045  1045 D CarrierSvcBindHelper: No carrier app for: 0
+12-21 17:30:19.964   522   757 D WifiConfigStore: Writing to stores completed in 2 ms.
+12-21 17:30:19.965   522   757 I PasspointManager: No app ops listener found for dev.mobile.maestro
+12-21 17:30:19.967   522   635 V StorageManagerService: Package dev.mobile.maestro does not have legacy storage
+12-21 17:30:19.967  1021  1021 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-21 17:30:19.968  1021  1021 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-21 17:30:19.970   522   522 D ActivityManager: sync unfroze 6775 com.android.keychain for 10
+12-21 17:30:19.972   522   627 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-21 17:30:19.973  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.974  1733  2709 I MicroDetectionState: Should stop hotword detection immediately - true
+12-21 17:30:19.975  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.976  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.976   834   907 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-21 17:30:19.976   834   907 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-21 17:30:19.978  1733  2709 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-21 17:30:19.980  1733  2709 W SearchServiceCore: Abort, client detached.
+12-21 17:30:19.981   834   907 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-21 17:30:19.983   522   606 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro
+12-21 17:30:19.985  1733  2709 I MicroDetectionState: Should stop hotword detection immediately - true
+12-21 17:30:19.985   834   907 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-21 17:30:19.986  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.986  1733  2709 I A       : Using proto config with mendel
+12-21 17:30:19.987   834   907 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-21 17:30:19.987   834   907 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-21 17:30:19.988   834   907 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-21 17:30:19.988   834   907 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-21 17:30:19.989   834   907 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-21 17:30:19.989   834   907 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-21 17:30:19.989   834   907 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-21 17:30:19.990  6820  6820 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10098; state: ENABLED
+12-21 17:30:19.990  6820  6820 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 17:30:19.994  1733  6706 I PBSessionCacheImpl: Deleted sessionId[7623612477228453] from persistence.
+12-21 17:30:19.994   522   550 D ActivityManager: sync unfroze 6820 com.google.android.documentsui for 3
+12-21 17:30:19.995   522   757 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+12-21 17:30:19.995   522   757 D WifiService: Remove settings for package:dev.mobile.maestro
+12-21 17:30:19.995   522   757 D WifiConfigManager: Remove all networks for app ApplicationInfo{e842f6 dev.mobile.maestro}
+12-21 17:30:19.995   522   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-21 17:30:19.995   522   522 I Telecom : CarModeTracker: Package dev.mobile.maestro is not tracked.: SSH.oR@AX0🔒
+12-21 17:30:19.996   522   612 I RoleService: Granting default roles...
+12-21 17:30:19.996   522   522 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AX0🔒
+12-21 17:30:19.996   522   522 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AX0🔒
+12-21 17:30:20.002   522   550 D ActivityManager: sync unfroze 6642 com.android.chrome for 3
+12-21 17:30:20.003   522   550 D ActivityManager: sync unfroze 6801 com.google.android.apps.wellbeing for 3
+12-21 17:30:20.007   522   522 I ConditionProviders: Disallowing condition provider dev.mobile.maestro (userSet: true)
+12-21 17:30:20.013  1657  1657 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-21 17:30:20.016   522   757 D WifiConfigStore: Writing to stores completed in 9 ms.
+12-21 17:30:20.017   522   757 I PasspointManager: No app ops listener found for dev.mobile.maestro
+12-21 17:30:20.022   522   612 D ActivityManager: sync unfroze 835 com.google.android.permissioncontroller for 6
+12-21 17:30:20.052   522   550 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10196 user=-1: deletePackageX
+12-21 17:30:20.052   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-21 17:30:20.052   522   550 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-21 17:30:20.220     0     0 I logd    : start watching /data/system/packages.list ...
+12-21 17:30:20.221     0     0 I logd    : ReadPackageList, total packages: 200
+12-21 17:30:20.053   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-21 17:30:20.053   522   550 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-21 17:30:20.226     0     0 I binder  : 7333:6820 dead process or thread
+12-21 17:30:20.227     0     0 I binder  : 6820:7333 transaction call to 6892:0 failed 1101411/29202/0, size 332-16 line 3830
+12-21 17:30:20.058  6820  7333 E IPCThreadState: Binder transaction failure: 1101411/29202/0
+12-21 17:30:20.058  6820  7333 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
+12-21 17:30:20.058  6820  7333 I ActivityThread: Removing dead content provider:android.content.ContentProviderProxy@fa488aa
+12-21 17:30:20.061   834   834 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-21 17:30:20.066  1633  6323 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Predicting[0]: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: EchoTargets: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Filtered by AiAi flag check: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Predicting[0]: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: EchoTargets: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Filtered by AiAi flag check: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-21 17:30:20.067  1633  2004 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-21 17:30:20.067  1633  2004 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-21 17:30:20.235     0     0 I binder  : 593:522 dead process or thread
+12-21 17:30:20.238     0     0 I binder  : 522:593 transaction call to 6892:0 failed 1101612/29202/0, size 0-0 line 3830
+12-21 17:30:20.069   834   834 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-21 17:30:20.069   522   593 E IPCThreadState: Binder transaction failure: 1101612/29202/0
+12-21 17:30:20.073   522   593 I ActivityManager: Process com.android.externalstorage (pid 6892) early provider death
+12-21 17:30:20.074   522   593 I ActivityManager: Process com.android.externalstorage (pid 6892) has died: cch+25 CEM 
+12-21 17:30:20.077   522   552 I libprocessgroup: Successfully killed process cgroup uid 10084 pid 6892 in 0ms
+12-21 17:30:20.077   522   541 D DisplayManagerService: Drop pending events for gone uid 10084
+12-21 17:30:20.077  6820  7333 W ProvidersCache: Failed to load some roots from com.android.externalstorage.documents
+12-21 17:30:20.077  6820  7333 W ProvidersCache: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.os.BinderProxy.transactNative(Native Method)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.content.ContentProviderProxy.query(ContentProviderNative.java:493)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:196)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:178)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:168)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache.loadRootsForAuthority(ProvidersCache.java:365)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache.-$$Nest$mloadRootsForAuthority(ProvidersCache.java:0)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(ProvidersCache.java:644)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.startSingleProviderUpdateTask(ProvidersCache.java:620)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.lambda$doInBackground$0(ProvidersCache.java:566)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.$r8$lambda$JoZYG_i4kbsZkEOv7jFikTYLS9c(ProvidersCache.java:0)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:30:20.077  6820  7333 W ProvidersCache: 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:30:20.082   522   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-21 17:30:20.083   522   573 D PackageManager: Clear ephemeral installer activity
+12-21 17:30:20.083   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.084   522  3496 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-21 17:30:20.086   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.086   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.086   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.086   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.086   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.087   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.087   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.087   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.087   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.087   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.097   339   339 I Zygote  : Process 6892 exited due to signal 9 (Killed)
+12-21 17:30:20.264     0     0 I binder  : undelivered transaction 1100963, process died.
+12-21 17:30:20.098   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.098   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.098   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.098   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.098   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.099   522   593 V ActivityManager: Got obituary of 6892:com.android.externalstorage
+12-21 17:30:20.100   522   573 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10196 user=0: pkg removed
+12-21 17:30:20.100   522   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-21 17:30:20.100   522   573 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-21 17:30:20.100   522   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-21 17:30:20.100   522   573 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-21 17:30:20.101  1657  2424 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-21 17:30:20.101  1657  2424 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-21 17:30:20.104  1657  2424 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro. Reason: Package orphaned
+12-21 17:30:20.105  1657  2424 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-21 17:30:20.106  5760  5803 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-21 17:30:20.111  1045  1045 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro.test
+12-21 17:30:20.112  1045  1045 D CarrierSvcBindHelper: No carrier app for: 0
+12-21 17:30:20.118   522   537 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-21 17:30:20.123   522   550 D ActivityManager: sync unfroze 6840 android.process.media for 3
+12-21 17:30:20.123   835  7351 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-21 17:30:20.128   835  7351 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-21 17:30:20.128   835  7351 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-21 17:30:20.128   835  7351 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-21 17:30:20.134  1021  1021 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-21 17:30:20.134  1021  1021 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-21 17:30:20.136  5760  5760 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.137  5760  5760 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.138  5760  5760 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.138  1657  1657 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-21 17:30:20.141   834   834 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-21 17:30:20.145  1657  2424 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-21 17:30:20.145  1657  2424 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro.test on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-21 17:30:20.147  5760  5760 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.147  5760  5760 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.147   835   835 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro for u0
+12-21 17:30:20.149  5760  5760 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-21 17:30:20.149  1657  2424 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro.test. Reason: Package orphaned
+12-21 17:30:20.150  1657  2424 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-21 17:30:20.159  5760  5834 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
+12-21 17:30:20.159   522  1982 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-21 17:30:20.160  5760  7363 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro [CONTEXT service_id=258 ]
+12-21 17:30:20.160  5760  7363 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
+12-21 17:30:20.167  5760  7359 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro"
+12-21 17:30:20.172   835   835 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro.test for u0
+12-21 17:30:20.175  5652  7360 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro
+12-21 17:30:20.178  5760  5834 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
+12-21 17:30:20.178  5760  5834 I RealtimeCacheCleanup: Finished Realtime garbage collection.
+12-21 17:30:20.181   522   537 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-21 17:30:20.184  5760  5793 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-21 17:30:20.192  5760  7361 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro.test"
+12-21 17:30:20.195   522   757 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+12-21 17:30:20.195   522   757 D WifiService: Remove settings for package:dev.mobile.maestro.test
+12-21 17:30:20.195   522   757 D WifiConfigManager: Remove all networks for app ApplicationInfo{127da37 dev.mobile.maestro.test}
+12-21 17:30:20.195  5760  7359 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro.test [CONTEXT service_id=258 ]
+12-21 17:30:20.195  5760  7359 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
+12-21 17:30:20.197  5652  7400 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-21 17:30:20.197  5652  7401 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro.test
+12-21 17:30:20.199   522   770 E AppOps  : attributionTag VCN not declared in manifest of android
+12-21 17:30:20.200   522   757 D WifiConfigStore: Writing to stores completed in 2 ms.
+12-21 17:30:20.200   522   757 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+12-21 17:30:20.201  5652  7400 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-21 17:30:20.202   522   627 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-21 17:30:20.202   522   606 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro.test
+12-21 17:30:20.202   522   635 V StorageManagerService: Package dev.mobile.maestro.test does not have legacy storage
+12-21 17:30:20.202   522   757 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+12-21 17:30:20.202   522   757 D WifiService: Remove settings for package:dev.mobile.maestro.test
+12-21 17:30:20.202   522   757 D WifiConfigManager: Remove all networks for app ApplicationInfo{6edbf27 dev.mobile.maestro.test}
+12-21 17:30:20.208   522   522 I Telecom : CarModeTracker: Package dev.mobile.maestro.test is not tracked.: SSH.oR@AYA🔒
+12-21 17:30:20.208   522   522 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AYA🔒
+12-21 17:30:20.209   522   522 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AYA🔒
+12-21 17:30:20.209   522   757 D WifiConfigStore: Writing to stores completed in 5 ms.
+12-21 17:30:20.210   522   757 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+12-21 17:30:20.214   338   378 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-21 17:30:20.215   522   522 I ConditionProviders: Disallowing condition provider dev.mobile.maestro.test (userSet: true)
+12-21 17:30:20.216   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.216   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.216   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.217   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.218   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.218   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.218   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.218   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.218   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.219   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.219   399  1962 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-21 17:30:20.221   834   907 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-21 17:30:20.222   834   907 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-21 17:30:20.222   834   907 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-21 17:30:20.223   834   907 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-21 17:30:20.224   834   907 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-21 17:30:20.224   834   907 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-21 17:30:20.224   834   907 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-21 17:30:20.224   834   907 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-21 17:30:20.224   834   907 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-21 17:30:20.233   834   907 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-21 17:30:20.233   338   378 I netd    : tetherGetStats() -> {[]} <0.25ms>
+12-21 17:30:20.236   834   907 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-21 17:30:20.236   338   378 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.39ms>
+12-21 17:30:20.237   338   378 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.23ms>
+12-21 17:30:20.243  5760  5803 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-21 17:30:20.250  5760  5901 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-21 17:30:20.257   522   549 I InputMethodManagerService: Input method uninstalled, disabling: ComponentInfo{dev.mobile.maestro/dev.mobile.maestro.input.MaestroInputMethodService}
+12-21 17:30:20.257  5760  5901 I Icing   : doRemovePackageData dev.mobile.maestro
+12-21 17:30:20.269  5760  5901 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-21 17:30:20.269  5760  5901 I Icing   : doRemovePackageData dev.mobile.maestro.test
+12-21 17:30:20.272   522   542 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 17:30:20.273  5760  5901 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-21 17:30:20.278  1086  1086 D Launcher.Model: package removed received dev.mobile.maestro
+12-21 17:30:20.278  1086  1126 D PackageUpdatedTask: Removing app icondev.mobile.maestro
+12-21 17:30:20.281  1633  1633 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.
+12-21 17:30:20.283  1633  2004 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
+12-21 17:30:20.283  1633  2004 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
+12-21 17:30:20.289  5760  5901 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-21 17:30:20.289  1086  1126 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro] removedComponents=[]]
+12-21 17:30:20.297  5760  5901 I Icing   : Indexing done com.google.android.gms-apps
+12-21 17:30:20.301  5760  5901 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-21 17:30:20.301  5760  5901 I Icing   : Indexing done com.google.android.gms-apps
+12-21 17:30:20.311  1633  2028 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
+12-21 17:30:20.319   522   532 I system_server: Background concurrent copying GC freed 343614(16MB) AllocSpace objects, 55(1916KB) LOS objects, 47% free, 26MB/50MB, paused 513us,40us total 231.941ms
+12-21 17:30:20.339   522   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-21 17:30:20.374  1086  1086 D Launcher.Model: package removed received dev.mobile.maestro.test
+12-21 17:30:20.374  1086  1126 D PackageUpdatedTask: Removing app icondev.mobile.maestro.test
+12-21 17:30:20.375  1633  1633 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.test.
+12-21 17:30:20.377  1086  1126 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro.test] removedComponents=[]]
+12-21 17:30:20.380  1633  2028 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
+12-21 17:30:20.382  1633  2004 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
+12-21 17:30:20.382  1633  2004 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
+12-21 17:30:20.433   834   834 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
+12-21 17:30:20.458  1646  1646 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-21 17:30:20.458  1646  1646 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-21 17:30:20.464  1733  2709 W SearchServiceCore: Abort, client detached.
+12-21 17:30:20.487   834   834 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
