@@ -128,7 +128,7 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
         kind: "saved-no-xp",
         kicker: "Session saved",
         headline: "Route saved",
-        detail: "It is in your route history and is being checked. Today's session XP was already counted, so it adds no XP or territory.",
+        detail: "Today's session XP was already counted. This workout adds no XP or territory.",
         progressPersisted: true,
         xpAwardedNow: false,
         rewardStatus,
@@ -217,7 +217,7 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
       kicker: "Session complete",
       headline: "Save this one too",
       detail:
-        "Today's session XP was already counted. Saving keeps this route in your history and sends it for checking. It adds no XP or territory.",
+        "Saving keeps this route in your history. Today's session XP was already counted, so this workout adds no XP or territory.",
       progressPersisted: false,
       xpAwardedNow: false,
       rewardStatus,

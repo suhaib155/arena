@@ -177,6 +177,9 @@ test("a second workout on the same day can still be saved, honestly, with no ext
   assert.equal(after.progressPersisted, true);
   assert.equal(after.xpAwardedNow, false);
   assert.equal(after.showRewards, false);
+  // Guests and capacity-limited routes use this same copy. The screen
+  // has separate, conditional UI for submission and actual server status.
+  assert.doesNotMatch(before.detail + " " + after.detail, /send|check|upload|verif/i);
   /* The first save of the day is unchanged. */
   assert.equal(resolveCompletion({ ...base(), saved: true, outcome: "saved" }).kind, "saved");
 });
