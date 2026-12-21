@@ -103,14 +103,14 @@ export const CORE_LOOP: readonly LoopStep[] = Object.freeze([
     key: "capture",
     label: "Capture",
     detail:
-      "Moving through eligible ground can capture a new zone or strengthen one you already hold. Not every route captures.",
+      "Moving through eligible ground can capture a new place or strengthen one you already hold. Not every route captures.",
     icon: "flag-outline",
   }),
   Object.freeze({
     key: "defend",
     label: "Defend",
     detail:
-      "Control fades between visits. Move through your zones again to refresh their defence before they slip.",
+      "Control fades between visits. Move through your places again to refresh their defence before they slip.",
     icon: "shield-half-outline",
   }),
   Object.freeze({
@@ -153,8 +153,8 @@ const NEW_USER: TerritoryIntroView = Object.freeze({
 
 const RETURNING_USER: TerritoryIntroView = Object.freeze({
   stage: "returning",
-  title: "No zones held yet",
-  body: "You have movement on record, but nothing captured. Capture happens when a route covers eligible ground, so another session is the way to explore your first zone.",
+  title: "No places held yet",
+  body: "You have movement on record, but nothing captured. Capture happens when a route covers eligible ground, so another session is the way to explore your first place.",
   steps: Object.freeze([]) as readonly LoopStep[],
   ctaLabel: "Start move",
   ctaAction: "move",

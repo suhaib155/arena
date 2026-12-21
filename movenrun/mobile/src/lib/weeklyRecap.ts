@@ -252,7 +252,7 @@ function pickAchievement(a: {
   streak: number;
 }): string {
   if (a.zonesCaptured > 0) {
-    return `Captured ${a.zonesCaptured} new zone${a.zonesCaptured === 1 ? "" : "s"}`;
+    return `Captured ${a.zonesCaptured} new place${a.zonesCaptured === 1 ? "" : "s"}`;
   }
   if (a.defends > 0) {
     return `Defended ${a.defends} time${a.defends === 1 ? "" : "s"} on the move`;
@@ -274,10 +274,10 @@ function pickAchievement(a: {
 
 function pickNextFocus(a: { atRiskZones: number; totalZones: number; routes: number }): string {
   if (a.atRiskZones > 0) {
-    return `Defend ${a.atRiskZones} zone${a.atRiskZones === 1 ? "" : "s"} that need attention`;
+    return `Defend ${a.atRiskZones} place${a.atRiskZones === 1 ? "" : "s"} that need attention`;
   }
   if (a.totalZones === 0) {
-    return "Capture your first zone with a saved route";
+    return "Capture your first place with a saved route";
   }
   if (a.routes === 0) {
     return "Start a move to keep your streak going";

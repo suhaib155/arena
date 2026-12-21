@@ -18,7 +18,7 @@ export default function HelpScreen() {
     <ScreenHeader title="Help" />
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.title}>Find your next move</Text>
-      <Button label="Territory guide" icon="map-outline" variant="secondary" onPress={() => setReplay("territory")} />
+      <Button label="Map guide" icon="map-outline" variant="secondary" onPress={() => setReplay("territory")} />
       {isFeatureInRelease("deeds") ? <Button label="Deeds guide" icon="albums-outline" variant="secondary" onPress={() => setReplay("deeds")} /> : null}
       {isFeatureInRelease("clubs") ? <Button label="Clubs guide" icon="people-outline" variant="secondary" onPress={() => setReplay("clubs")} /> : null}
       <View style={styles.card}>

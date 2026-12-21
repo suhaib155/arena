@@ -195,8 +195,8 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
   // Territory
   {
     id: "capture-1",
-    title: "Capture your first zone",
-    description: "Move through new ground to capture a local zone.",
+    title: "Capture your first place",
+    description: "Move through new ground to capture a local place.",
     group: "territory",
     action: "move",
     icon: "flag-outline",
@@ -206,8 +206,8 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
   },
   {
     id: "hold-3",
-    title: "Hold 3 zones",
-    description: "Grow your local territory to three zones.",
+    title: "Hold 3 places",
+    description: "Grow your local territory to three places.",
     group: "territory",
     action: "move",
     icon: "map-outline",
@@ -218,8 +218,8 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
   },
   {
     id: "all-healthy",
-    title: "Keep all zones healthy",
-    description: "Have every captured zone in good shape at once.",
+    title: "Keep all places healthy",
+    description: "Have every captured place in good shape at once.",
     group: "territory",
     action: "map",
     icon: "checkmark-done-outline",
@@ -232,8 +232,8 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
   // Defense
   {
     id: "defend-1",
-    title: "Defend a zone",
-    description: "Move over a zone you hold to refresh its defense.",
+    title: "Defend a place",
+    description: "Move over a place you hold to refresh its defense.",
     group: "defense",
     action: "alerts",
     icon: "shield-checkmark-outline",
@@ -244,8 +244,8 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
   },
   {
     id: "fortify-1",
-    title: "Fortify a zone",
-    description: "Fortify a zone from its detail screen to add a buffer.",
+    title: "Fortify a place",
+    description: "Fortify a place from its detail screen to add a buffer.",
     group: "defense",
     action: "map",
     icon: "construct-outline",

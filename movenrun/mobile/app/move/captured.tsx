@@ -98,7 +98,7 @@ export default function ZoneCapturedScreen() {
     return (
       <Screen>
         <View style={styles.missing}>
-          <Text style={styles.missingText}>Zone not found.</Text>
+          <Text style={styles.missingText}>Place not found.</Text>
           <Button label="Back to Today" variant="secondary" onPress={done} />
         </View>
       </Screen>
@@ -119,7 +119,7 @@ export default function ZoneCapturedScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.kicker, isDefend ? styles.kickerDefend : null]}>
-          {isDefend ? "Defense refreshed" : "Common Zone"}
+          {isDefend ? "Defense refreshed" : "Personal preview"}
         </Text>
 
         <View style={styles.stage}>
@@ -213,7 +213,7 @@ export default function ZoneCapturedScreen() {
             ]}
           >
             <Text style={[styles.stampText, isDefend ? styles.stampTextDefend : null]}>
-              {isDefend ? "Zone Defended" : "Zone Explored"}
+              {isDefend ? "Place Defended" : "Place Explored"}
             </Text>
           </Animated.View>
         </View>
@@ -240,7 +240,7 @@ export default function ZoneCapturedScreen() {
 
       <View style={styles.footer}>
         <Button
-          label="View zone"
+          label="View place"
           icon="map-outline"
           variant="secondary"
           onPress={() => router.push({ pathname: "/zone/[id]", params: { id: zone.id } })}
