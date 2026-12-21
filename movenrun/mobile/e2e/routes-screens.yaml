@@ -64,316 +64,454 @@ appId: io.movenrun.app
     visible: "distance"
     timeout: 30000
 - takeScreenshot: shots/05-live-start
-# Workout 1: an eligible closed loop. A 120 m square walked in 8 m steps,
-# one mock fix every few seconds (a burst of fixes reads as an implausible
-# speed and is rightly dropped), ending exactly on its first point so the
-# loop closes by the app's own 2 m endpoint rule. Public park, fictional walk.
+# Workout 1: an eligible closed loop at a brisk walk. A 120 m square in
+# 8 m steps, one mock fix every 4.5 s (Android delivers at most one fix per
+# 4 s to the session, and a burst reads as an implausible speed and is rightly
+# dropped). The last side crosses the first, so the loop closes by the app's
+# own crossing rule and the entry and exit stay plain lines. Public park,
+# fictional walk.
 - setLocation:
     latitude: 28.593000
     longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219082
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219164
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219246
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219327
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219409
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219491
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219573
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219655
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219737
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219818
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219900
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.219982
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.220064
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.220146
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593072
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593144
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593216
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593287
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593359
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593431
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593503
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593575
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593647
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593719
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593791
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593862
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593934
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594006
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
+- setLocation:
+    latitude: 28.594078
+    longitude: 77.220228
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - takeScreenshot: shots/06-live-walking
 - setLocation:
     latitude: 28.594078
-    longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
-- setLocation:
-    latitude: 28.594078
     longitude: 77.220146
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.220064
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219982
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219900
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219818
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219737
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219655
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219573
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219491
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219409
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219327
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219246
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219164
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
     longitude: 77.219082
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594078
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.594006
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593934
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593862
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593791
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593719
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593647
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593575
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593503
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593431
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593359
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593287
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593216
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593144
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593072
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593000
-    longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
+- setLocation:
+    latitude: 28.592928
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
+- setLocation:
+    latitude: 28.592856
+    longitude: 77.219041
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - takeScreenshot: shots/06-live-loop
 - tapOn: "Finish session"
 - waitForAnimationToEnd
@@ -409,183 +547,255 @@ appId: io.movenrun.app
 - setLocation:
     latitude: 28.592461
     longitude: 77.219000
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219082
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219164
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219246
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219327
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219409
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219491
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219573
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219655
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219737
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219818
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219900
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.219982
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220064
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220146
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220228
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220310
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220391
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220473
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220555
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220637
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220719
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220801
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220882
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.220964
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592461
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592533
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592605
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592677
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592748
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592820
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592892
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.592964
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593036
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593108
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - setLocation:
     latitude: 28.593180
     longitude: 77.221046
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - takeScreenshot: shots/12-open-live
 - tapOn: "Finish session"
 - waitForAnimationToEnd
@@ -609,8 +819,10 @@ appId: io.movenrun.app
 - extendedWaitUntil:
     visible: "distance"
     timeout: 30000
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: "__ten seconds standing still__"
     timeout: 10000
+    optional: true
 - tapOn: "Finish session"
 - waitForAnimationToEnd
 - tapOn: "Finish"
