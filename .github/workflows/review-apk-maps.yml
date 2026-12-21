@@ -2,8 +2,10 @@ name: review-apk-maps
 
 # Real-map Android screenshots of the Routes redesign, for design review only.
 #
-# Started by hand (Run workflow), never by a push or a pull request. It runs
-# in the protected `maps-review` environment, whose secret
+# Runs only for a push to a maps-review/ branch (or Run workflow, once this
+# file is on the default branch), never for a pull request. Each run waits
+# for the owner's approval in the protected `maps-review` environment, whose
+# secret
 # GOOGLE_MAPS_ANDROID_REVIEW_KEY is a test-only Google Maps key restricted to
 # the review APK's package and signing certificate. The production key, Play
 # signing and the backend are not used.
@@ -16,6 +18,9 @@ name: review-apk-maps
 # The ordinary review-apk workflow keeps running without any key.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "maps-review/**"
 
 permissions:
   contents: read
