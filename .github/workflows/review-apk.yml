@@ -82,6 +82,20 @@ jobs:
           sha256sum "MovenRun-review-${short}.apk" | tee "MovenRun-review-${short}.apk.sha256"
           echo "Review APK SHA-256: \`$(cut -d' ' -f1 "MovenRun-review-${short}.apk.sha256")\` (commit ${GITHUB_SHA})" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Print the APK's application ID and signing certificate
+        # Public facts, safe to print: the application ID and the signer's
+        # certificate fingerprints, for restricting a review-only Maps key.
+        run: |
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apk="$(ls "$RUNNER_TEMP"/out/*.apk)"
+          app_id="$("$bt/aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          "$bt/apksigner" verify --print-certs "$apk" | grep -E "certificate (SHA-1|SHA-256) digest" | tee "$RUNNER_TEMP/certs.txt"
+          {
+            echo "Application ID: \`${app_id}\`"
+            sed 's/^/    /' "$RUNNER_TEMP/certs.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Application ID: ${app_id}"
+
       - name: Upload review APK
         uses: actions/upload-artifact@v4
         with:
