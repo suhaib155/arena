@@ -227,7 +227,7 @@ export default function ZoneCapturedScreen() {
         </Text>
         {!isDefend && defendedCount > 0 ? (
           <Text style={styles.alsoDefended}>
-            Also defended {defendedCount} of your zone{defendedCount > 1 ? "s" : ""} on the way.
+            Also defended {defendedCount} of your place{defendedCount > 1 ? "s" : ""} on the way.
           </Text>
         ) : null}
 
@@ -264,7 +264,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minHeight: 160,
     borderRadius: radius.xl,
-    backgroundColor: colors.surfaceAlt,
+    /* The Routes finish hero: a deep forest panel behind the celebration. */
+    backgroundColor: palette.forest,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -276,7 +277,7 @@ const styles = StyleSheet.create({
   ring: {
     position: "absolute",
     borderWidth: 1,
-    borderColor: canvas.ring,
+    borderColor: "rgba(255,255,255,0.18)",
   },
   markWrap: { width: MARK, height: MARK_H },
   vertex: {
