@@ -20,7 +20,14 @@ export function MovementMetric({ value, label, size = "tile", tint }: MovementMe
   return (
     <View style={hero ? styles.heroWrap : styles.tile} accessibilityLabel={`${label}: ${value}`}>
       <Text style={hero ? styles.heroLabel : styles.tileLabel}>{label}</Text>
-      <Text style={[hero ? styles.heroValue : styles.tileValue, tint ? { color: tint } : null]}>
+      {/* One line: a pace like 11'17" must not break across two lines when a
+          fourth tile (loop area) narrows the row. It shrinks a little instead. */}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={[hero ? styles.heroValue : styles.tileValue, tint ? { color: tint } : null]}
+      >
         {value}
       </Text>
     </View>
