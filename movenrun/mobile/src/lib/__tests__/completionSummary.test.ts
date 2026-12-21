@@ -163,5 +163,5 @@ test("the capture celebration makes no geographic claim", () => {
   }
   /* What replaces it has no direction and cannot be followed. */
   assert.match(screen, /styles\.ring/);
-  assert.match(screen, /borderColor: canvas\.ring/);
+  assert.match(screen, /ring: \{\s*position: "absolute",\s*borderWidth: 1,\s*borderColor:/);
 });
