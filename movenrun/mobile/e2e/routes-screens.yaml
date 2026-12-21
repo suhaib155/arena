@@ -280,6 +280,7 @@ appId: io.movenrun.app
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
+- takeScreenshot: shots/06-live-walking
 - setLocation:
     latitude: 28.594078
     longitude: 77.220228
@@ -287,7 +288,6 @@ appId: io.movenrun.app
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
-- takeScreenshot: shots/06-live-walking
 - setLocation:
     latitude: 28.594078
     longitude: 77.220146
@@ -366,141 +366,131 @@ appId: io.movenrun.app
     timeout: 4500
     optional: true
 - setLocation:
-    latitude: 28.594078
-    longitude: 77.219246
-- extendedWaitUntil:
-    visible: "__pause between fixes__"
-    timeout: 4500
-    optional: true
-- setLocation:
-    latitude: 28.594078
-    longitude: 77.219164
-- extendedWaitUntil:
-    visible: "__pause between fixes__"
-    timeout: 4500
-    optional: true
-- setLocation:
-    latitude: 28.594078
-    longitude: 77.219082
-- extendedWaitUntil:
-    visible: "__pause between fixes__"
-    timeout: 4500
-    optional: true
-- setLocation:
     latitude: 28.594042
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593970
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593898
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593826
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593755
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593683
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593611
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593539
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593467
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593395
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593323
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593252
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593180
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593108
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.593036
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.592964
-    longitude: 77.219041
+    longitude: 77.219286
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
     optional: true
 - setLocation:
     latitude: 28.592892
-    longitude: 77.219041
+    longitude: 77.219286
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
+- setLocation:
+    latitude: 28.592820
+    longitude: 77.219286
+- extendedWaitUntil:
+    visible: "__pause between fixes__"
+    timeout: 4500
+    optional: true
 - extendedWaitUntil:
     visible: "__pause between fixes__"
     timeout: 4500
