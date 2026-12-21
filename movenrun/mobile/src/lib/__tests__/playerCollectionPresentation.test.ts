@@ -9,8 +9,8 @@ const screen = (path: string) => readFileSync(resolve(app, path), "utf8");
 test("Profile player identity uses persisted XP and collection counts without a financial-looking balance", () => {
   const source = screen("(tabs)/profile.tsx");
   assert.ok(source.includes('totalXp = useGameStore((s) => s.totalXp)'));
-  assert.ok(source.includes('<PlayerHud name="Mover" totalXp={totalXp} streak={streak}'));
-  assert.ok(source.includes("${collections.unlocked} / ${collections.total} badges"));
+  assert.ok(source.includes("Level {level.level} · {totalXp} XP"));
+  assert.ok(source.includes('<ProfileStat value={collections.unlocked} label="Stamps" />'));
   for (const forbidden of ["Locked MOVE", "lockedMovePreview", "City rank #", 'title="City War Board"', 'title="Rival Ghosts"']) assert.ok(!source.includes(forbidden), forbidden);
   assert.ok(source.includes('title="Account"'));
   assert.ok(source.includes('title="Legal"'));

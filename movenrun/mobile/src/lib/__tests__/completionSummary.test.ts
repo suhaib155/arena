@@ -125,13 +125,12 @@ test("the summary states each fact once, in the order a reader needs them", () =
      own field, which is stored rather than shown. */
   assert.equal((screen.match(/\{trust\.explanation\}/g) ?? []).length, 1);
 
-  /* Target order: result, then the numbers, then the ground. Metrics lead the
-     map now — for a session with no route the numbers are the result, and a map
-     slot explaining its own emptiness is a poor thing to lead with. */
+  /* Target order (Routes design, screen 29): result, then the route on the
+     map, then the numbers that describe it. */
   /* Scoped to the main render: the no-session early return above it has its own
      Back to Today and would satisfy the last marker before the first. */
   const body = screen.slice(screen.indexOf("contentContainerStyle={styles.scroll}"));
-  const order = ["completion.headline", "styles.statsRow", "<RouteMapPanel", "styles.trustCard", "Share your route", 'label="Back to Today"'];
+  const order = ["completion.headline", "<RouteMapPanel", "styles.statsRow", "styles.trustCard", "Share your route", 'label="Back to Today"'];
   let cursor = -1;
   for (const marker of order) {
     const at = body.indexOf(marker);
