@@ -39,8 +39,9 @@ const MAX_DRAFT_GAPS = 10_000;
  * Whose walk this is.
  *
  * `unconfirmed`: a sign-in is stored on this phone but the service could not be
- * reached, so the app could not say who was walking. It belongs to that stored
- * sign-in, whichever way that is later settled.
+ * reached, so the app could not say who was walking. It goes to that stored
+ * sign-in once it is confirmed, and is deleted if it turns out to be over or if
+ * someone signs in afresh instead, because then the two cannot be matched.
  */
 export type WalkOwner =
   | { kind: "account"; userId: string }

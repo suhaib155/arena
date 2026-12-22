@@ -36,9 +36,11 @@ export function installWalkDraftFile(next: WalkDraftFile | null): void {
   heldId = undefined;
 }
 
+/** Throws when the phone could not read the file, which says nothing about
+ *  what is in it. Null means it was read and holds no usable walk. */
 async function read(from: WalkDraftFile): Promise<WalkDraft | null> {
-  let draft: WalkDraft | null = null;
-  try { draft = parseWalkDraft(await from.read()); } catch { /* Unreadable is the same as absent. */ }
+  heldId = undefined;
+  const draft = parseWalkDraft(await from.read());
   heldId = draft?.session.clientSessionId ?? null;
   return draft;
 }
@@ -80,7 +82,9 @@ export function loadWalkDraft(viewer: Viewer, options: {
   const target = file;
   return serialize(async () => {
     if (!target || heldId === null) return null;
-    const draft = await read(target);
+    let draft: WalkDraft | null;
+    /* One failed read must not cost a good walk: leave it for the next look. */
+    try { draft = await read(target); } catch { return null; }
     if (!draft || isDraftExpired(draft, options.now ?? Date.now()) || options.isSaved?.(draft.session.clientSessionId)) {
       await remove(target).catch(() => {});
       return null;
@@ -89,6 +93,11 @@ export function loadWalkDraft(viewer: Viewer, options: {
     if (verdict === "erase") await remove(target).catch(() => {});
     return verdict === "offer" ? draft : null;
   });
+}
+
+/** Apply the age limit now, whichever screen is open and whoever is signed in. */
+export async function sweepWalkDraft(now?: number): Promise<void> {
+  await loadWalkDraft({ status: "restoring", userId: null, restoreSettled: false }, { now });
 }
 
 /** This walk was saved or thrown away. Another walk's copy is left alone. */
@@ -109,7 +118,9 @@ export function eraseWalkDraft(keep?: (owner: WalkOwner) => boolean): Promise<vo
   const done = serialize(async () => {
     if (!target) return;
     if (keep) {
-      const draft = await read(target);
+      /* Unreadable now: whose it is gets checked again before it is ever shown. */
+      let draft: WalkDraft | null;
+      try { draft = await read(target); } catch { return; }
       if (draft && keep(draft.owner)) return;
     }
     await remove(target);

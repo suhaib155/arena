@@ -10,6 +10,7 @@ import {
   isVerificationScopeCurrent,
 } from "./verificationPrivacy";
 import { eraseWalkDraft } from "./walkDraftStore";
+import type { WalkOwner } from "@/lib/walkDraft";
 
 export interface VerificationQueueStore {
   getItem(key: string): Promise<string | null>;
@@ -79,8 +80,15 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
  * with coordinates may stay. `found_signed_out`: the app looked for a stored
  * sign-in and there is none, which is every start of the app for a guest. The
  * guest's own unsaved walk is theirs to be offered, so that one stays.
+ * `signedInAs`: this account has just signed in, so only its own walk stays.
  */
-export type ClearReason = "ended" | "found_signed_out";
+export type ClearReason = "ended" | "found_signed_out" | { signedInAs: string };
+
+function walkThatStays(reason: ClearReason): ((owner: WalkOwner) => boolean) | undefined {
+  if (reason === "ended") return undefined;
+  if (reason === "found_signed_out") return (owner) => owner.kind === "guest";
+  return (owner) => owner.kind === "account" && owner.userId === reason.signedInAs;
+}
 
 /** Invalidation is synchronous. Removal is ordered after any already-started
  * write and before later-generation writes. Await for a durable checkpoint;
@@ -90,7 +98,7 @@ export async function clearPendingQueue(reason: ClearReason = "ended"): Promise<
   const adapter = store;
   const results = await Promise.allSettled([
     serialize(async () => { if (adapter) await write(adapter, []); }),
-    eraseWalkDraft(reason === "found_signed_out" ? (owner) => owner.kind === "guest" : undefined),
+    eraseWalkDraft(walkThatStays(reason)),
   ]);
   for (const result of results) if (result.status === "rejected") throw result.reason;
 }

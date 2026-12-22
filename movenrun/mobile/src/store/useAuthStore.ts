@@ -17,7 +17,6 @@ import { create } from "zustand";
 import { clearPendingQueue, discardPendingVerifications, type ClearReason } from "@/services/verificationQueue";
 import type { DeletionOutcome } from "@/lib/accountDeletionCopy";
 import { setVerificationAccount } from "@/services/verificationPrivacy";
-import { eraseWalkDraft } from "@/services/walkDraftStore";
 import {
   createIdentityApiClient,
   IdentityApiClient,
@@ -373,9 +372,6 @@ async function commitSignIn(
   get: () => AuthState,
 ): Promise<void> {
   const generation = beginSessionGeneration();
-  /* A walk left by a guest, or by whoever used this phone before, is not handed
-     to the account that has just signed in. */
-  void eraseWalkDraft((owner) => owner.kind === "account" && owner.userId === result.user.id);
   set({
     status: "signedIn",
     operation: "idle",

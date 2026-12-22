@@ -8,8 +8,10 @@
  * The file is app-private and NOT encrypted by the app. Android backup and
  * device transfer exclude it (`plugins/withNoBackupTransfer.js`).
  *
- * A new copy is written beside the old one and then renamed over it, so an app
- * closed in the middle of a write leaves the previous copy intact.
+ * A new copy is written beside the old one and then moved over it, so an app
+ * closed in the middle of a write leaves the previous copy intact. Android
+ * replaces the old file in one step. iOS removes it first, so when only the new
+ * copy is there, that one is read.
  */
 import * as FileSystem from "expo-file-system/legacy";
 import { installWalkDraftFile, type WalkDraftFile } from "./walkDraftStore";
@@ -23,8 +25,10 @@ function fileAt(folder: string): WalkDraftFile {
   };
   return {
     async read() {
-      const info = await FileSystem.getInfoAsync(current);
-      return info.exists ? FileSystem.readAsStringAsync(current) : null;
+      for (const uri of [current, next]) {
+        if ((await FileSystem.getInfoAsync(uri)).exists) return FileSystem.readAsStringAsync(uri);
+      }
+      return null;
     },
     async write(text) {
       await FileSystem.writeAsStringAsync(next, text);

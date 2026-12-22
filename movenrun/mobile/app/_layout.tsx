@@ -19,6 +19,7 @@ import { isDecidingStartup, type StartupRoute } from "@/lib/startupDecision";
 import { installExpoSecureSessionStore } from "@/lib/secureSessionExpo";
 import { installAsyncVerificationQueueStore } from "@/services/verificationQueueStorage";
 import { installWalkDraftStorage } from "@/services/walkDraftFile";
+import { sweepWalkDraft } from "@/services/walkDraftStore";
 import { useVerificationRetry } from "@/hooks/useVerificationRetry";
 import { useLegalConsentGate } from "@/hooks/useLegalConsentGate";
 import { ensureShareCacheClean } from "@/services/shareCache";
@@ -152,6 +153,12 @@ function useReleaseRouteGuard() {
 
 function RootNavigator() {
   useEffect(() => { void ensureShareCacheClean().catch(() => { /* Sharing fails closed if cleanup is unavailable. */ }); }, []);
+  /* The 24-hour limit on an unsaved walk holds whichever screen opens first. */
+  useEffect(() => {
+    void sweepWalkDraft();
+    const sub = AppState.addEventListener("change", (next) => { if (next === "active") void sweepWalkDraft(); });
+    return () => sub.remove();
+  }, []);
   const decision = useAppBootstrap();
   // Foreground-only, authenticated-only retry of queued verifications. Mounted
   // at the root because it belongs to the app lifecycle, not to a screen — but

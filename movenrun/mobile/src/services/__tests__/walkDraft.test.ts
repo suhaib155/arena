@@ -30,7 +30,7 @@ import { clearLastSession, setLastSession, type FinishedSession } from "../moveS
 import { captureVerificationScope, resetVerificationAccountForTests, setVerificationAccount } from "../verificationPrivacy";
 import { clearPendingQueue, installVerificationQueueStore } from "../verificationQueue";
 import {
-  discardWalkDraft, eraseWalkDraft, installWalkDraftFile, loadWalkDraft, saveWalkDraft, type WalkDraftFile,
+  discardWalkDraft, eraseWalkDraft, installWalkDraftFile, loadWalkDraft, saveWalkDraft, sweepWalkDraft, type WalkDraftFile,
 } from "../walkDraftStore";
 
 const START = Date.UTC(2026, 11, 22, 7, 0, 0);
@@ -310,6 +310,61 @@ test("starting the app as a guest keeps the guest's walk; it does not keep an ac
   }
 });
 
+test("signing in keeps the walk of that same account and deletes everyone else's", async () => {
+  const { useAuthStore } = await import("../../store/useAuthStore");
+  const { IdentityApiClient } = await import("../identityApi");
+  const { createSecureSessionStore } = await import("../../lib/secureSession");
+  const { createTestSecureBackend } = await import("../../lib/secureSession.testBackend");
+  const later = new Date(Date.now() + 3_600_000).toISOString();
+  const user = { id: "ana", status: "active", createdAt: later };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string) => ({ ok: true, status: 200, json: async () =>
+    String(input).endsWith("/identity/me") ? { user, session: {}, identities: [] }
+      : String(input).endsWith("/identity/wallets") ? { wallets: [] }
+        : { user, session: { accessToken: "a", refreshToken: "r", accessTokenExpiresAt: later, refreshTokenExpiresAt: later } },
+  })) as unknown as typeof fetch;
+  try {
+    for (const [owner, stays] of [[ana, true], [guest, false], [{ kind: "account", userId: "bo" }, false],
+      [{ kind: "unconfirmed" }, false]] as [WalkOwner, boolean][]) {
+      const w = walk();
+      w.go(600);
+      await w.keep(owner);
+      appClosed();
+      useAuthStore.setState({ status: "unknown", operation: "idle", lastRestore: "unavailable", user: null,
+        client: new IdentityApiClient({ baseUrl: "https://identity.test", store: createSecureSessionStore(createTestSecureBackend()) }) });
+      assert.equal(await useAuthStore.getState().completeEmailOtp("a@example.test", "123456"), true);
+      assert.equal(useAuthStore.getState().status, "signedIn");
+      const found = await loadWalkDraft(ANA, { now: w.now() });
+      assert.equal(found !== null, stays, JSON.stringify(owner));
+      assert.equal(disk !== null, stays);
+      await clearPendingQueue();
+    }
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test("one failed read does not cost a good walk", async () => {
+  const w = walk();
+  w.go(600);
+  await w.keep();
+  let failures = 2;
+  installWalkDraftFile({ ...memoryFile(), read: async () => { if (failures-- > 0) throw new Error("io"); return disk; } });
+  assert.equal(await loadWalkDraft(GUEST, { now: w.now() }), null);
+  await eraseWalkDraft((owner) => owner.kind === "guest"); // the guest start-up wipe, also unable to read
+  assert.ok(disk);
+  assert.ok(await loadWalkDraft(GUEST, { now: w.now() }));
+});
+
+test("the age limit is applied without anyone opening Today", async () => {
+  const w = walk();
+  w.go(600);
+  await w.keep();
+  appClosed();
+  await sweepWalkDraft(w.now() + 1000);
+  assert.ok(disk, "a fresh copy stays");
+  await sweepWalkDraft(w.now() + MAX_DRAFT_AGE_MS + 1);
+  assert.equal(disk, null);
+});
+
 test("signing out through the store deletes a guest-owned copy too", async () => {
   const { useAuthStore } = await import("../../store/useAuthStore");
   const w = walk();
@@ -410,6 +465,12 @@ test("closed in the middle of writing: the previous copy is still whole", async 
     installWalkDraftStorage();
     const found = await loadWalkDraft(GUEST, { now: w.now() });
     assert.equal(found?.session.durationMs, 600_000);
+    /* iOS removes the old copy before moving the new one into place. */
+    writeFileSync(join(folder, "unfinished-walk.next.json"), readFileSync(join(folder, "unfinished-walk.json")));
+    rmSync(join(folder, "unfinished-walk.json"));
+    installWalkDraftStorage();
+    assert.ok(await loadWalkDraft(GUEST, { now: w.now() }), "only the new copy is left, so it is read");
+    writeFileSync(join(folder, "unfinished-walk.json"), "{}");
     await eraseWalkDraft();
     assert.equal(existsSync(join(folder, "unfinished-walk.json")), false);
     assert.equal(existsSync(join(folder, "unfinished-walk.next.json")), false, "the half-written copy goes too");
@@ -441,6 +502,8 @@ test("the offer lives on Today and Start Move only, never over a walk or a resul
   for (const file of [["app", "_layout.tsx"], ["app", "move", "session.tsx"], ["app", "move", "summary.tsx"], ["app", "move", "captured.tsx"]]) {
     assert.ok(!code(...file).includes("UnfinishedWalkCard"), file.join("/"));
   }
+  /* With today's save used up, the summary could only throw the walk away. */
+  assert.match(code("src", "components", "UnfinishedWalkCard.tsx"), /\{savedToday \? \([\s\S]*?\) : \(\s*<Button label="View and save"/);
   assert.ok(!/Alert\.alert/.test(code("src", "hooks", "useUnfinishedWalk.ts")), "nothing opens by itself");
 });
 

@@ -18,10 +18,13 @@ export function useUnfinishedWalk() {
   const status = useAuthStore((s) => s.status);
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const restoreSettled = useAuthStore((s) => s.lastRestore !== null);
+  /* Saved progress must be loaded first: it says whether this walk is in it. */
+  const hydrated = useGameStore((s) => s._hydrated);
   const [walk, setWalk] = useState<WalkDraft | null>(null);
   const scope = useRef<VerificationScope | null>(null);
 
   useFocusEffect(useCallback(() => {
+    if (!hydrated) return;
     let current = true;
     const look = () => {
       const asked = captureVerificationScope(null);
@@ -36,7 +39,7 @@ export function useUnfinishedWalk() {
     look();
     const sub = AppState.addEventListener("change", (next) => { if (next === "active") look(); });
     return () => { current = false; sub.remove(); };
-  }, [status, userId, restoreSettled]));
+  }, [status, userId, restoreSettled, hydrated]));
 
   /* A sign-out or sign-in empties the card at once; the lookup above follows. */
   useEffect(() => { setWalk(null); }, [status, userId]);
