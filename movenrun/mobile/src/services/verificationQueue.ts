@@ -98,7 +98,9 @@ export async function clearPendingQueue(reason: ClearReason = "ended"): Promise<
   const adapter = store;
   const results = await Promise.allSettled([
     serialize(async () => { if (adapter) await write(adapter, []); }),
-    eraseWalkDraft(walkThatStays(reason)),
+    /* Nobody has signed in on a guest's start, so an unreadable walk can wait
+       for the ownership check at the next look. After a sign-in it may not. */
+    eraseWalkDraft(walkThatStays(reason), reason === "found_signed_out"),
   ]);
   for (const result of results) if (result.status === "rejected") throw result.reason;
 }

@@ -32,7 +32,7 @@ export function UnfinishedWalkCard() {
         it was not recorded with, deletes it.
       </Text>
       {savedToday ? (
-        <Text style={styles.detail}>You have already saved a walk today, so this one can be saved tomorrow.</Text>
+        <Text style={styles.detail}>You have already saved a walk today. This one can be saved after midnight, while it is still kept.</Text>
       ) : (
         <Button label="View and save" icon="footsteps-outline" onPress={() => { if (open()) router.push("/move/summary"); }} />
       )}

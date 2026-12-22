@@ -185,7 +185,7 @@ test("the privacy text states the unsaved-walk copy, and its limit matches the c
   const entry = legal.split("\n").find((line) => line.includes('["Unsaved walks"'));
   assert.ok(entry, "the copy must be disclosed");
   assert.match(entry, /on this device, with its route/);
-  assert.match(entry, /deleted when you save or discard the walk, sign out, reset local progress, or sign in to an account it was not recorded with/);
+  assert.match(entry, /deleted when you save or discard the walk, record a new one, sign out, reset local progress, or sign in to an account it was not recorded with/);
   assert.match(read(join(MOBILE, "app", "_layout.tsx")), /void sweepWalkDraft\(\);/, "applied on every start and return, not only on Today");
   /* Nothing runs while the app is closed, so the text may not promise an exact
      moment of deletion. */

@@ -346,11 +346,15 @@ test("one failed read does not cost a good walk", async () => {
   const w = walk();
   w.go(600);
   await w.keep();
-  let failures = 2;
+  let failures = 3;
   installWalkDraftFile({ ...memoryFile(), read: async () => { if (failures-- > 0) throw new Error("io"); return disk; } });
   assert.equal(await loadWalkDraft(GUEST, { now: w.now() }), null);
-  await eraseWalkDraft((owner) => owner.kind === "guest"); // the guest start-up wipe, also unable to read
+  await clearPendingQueue("found_signed_out"); // a guest's start, also unable to read
   assert.ok(disk);
+  const kept = disk;
+  await clearPendingQueue({ signedInAs: "bo" }); // whose walk it is cannot be read, so bo must never see it
+  assert.equal(disk, null);
+  disk = kept; appClosed();
   assert.ok(await loadWalkDraft(GUEST, { now: w.now() }));
 });
 

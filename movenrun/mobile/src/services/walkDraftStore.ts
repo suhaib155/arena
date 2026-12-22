@@ -112,15 +112,17 @@ export function discardWalkDraft(clientSessionId: string): Promise<void> {
   return done;
 }
 
-/** Delete the copy, unless `keep` says this owner's walk stays. */
-export function eraseWalkDraft(keep?: (owner: WalkOwner) => boolean): Promise<void> {
+/**
+ * Delete the copy, unless `keep` says this owner's walk stays. A copy whose
+ * owner cannot be read goes too, unless the caller asks to leave it.
+ */
+export function eraseWalkDraft(keep?: (owner: WalkOwner) => boolean, leaveUnreadable = false): Promise<void> {
   const target = file;
   const done = serialize(async () => {
     if (!target) return;
     if (keep) {
-      /* Unreadable now: whose it is gets checked again before it is ever shown. */
-      let draft: WalkDraft | null;
-      try { draft = await read(target); } catch { return; }
+      let draft: WalkDraft | null = null;
+      try { draft = await read(target); } catch { if (leaveUnreadable) return; }
       if (draft && keep(draft.owner)) return;
     }
     await remove(target);

@@ -50,7 +50,7 @@ during the walk or before Save. One copy is now written to a private file:
 |---|---|
 | What is written | One real GPS walk, once it is long enough to be saved |
 | When | About every 30 seconds while moving, at Pause, when the app leaves the screen, and at Finish |
-| Deleted | At Save, Discard, leaving the summary, sign-out, progress reset, or a sign-in to an account it was not recorded with |
+| Deleted | At Save, Discard, leaving the summary, sign-out (also when the server ends the sign-in), progress reset, or a sign-in to an account it was not recorded with |
 | Age limit | 24 hours after it was last written, applied when the app starts or returns to the screen |
 | Who may see it | The account that recorded it, or a guest while nobody is signed in |
 
