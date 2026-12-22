@@ -25,7 +25,7 @@ function stackFrames(stack: unknown): string[] | undefined {
  */
 export function createErrorHandler(log: ErrorLog = (line) => { process.stderr.write(`${line}\n`); }): ErrorRequestHandler {
   return (error, req, res, _next) => {
-    const status = error?.type === "entity.too.large" ? 413 : error?.type === "entity.parse.failed" ? 400 : 500;
+    const status = error?.type === "entity.too.large" ? 413 : error?.type === "entity.parse.failed" || error?.type === "entity.verify.failed" ? 400 : 500;
     if (status >= 500) {
       const header = req.headers?.["x-request-id"];
       const requestId = typeof header === "string" && SAFE_REQUEST_ID.test(header) ? header : undefined;

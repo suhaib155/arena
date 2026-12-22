@@ -18,12 +18,12 @@
  *  - `confidence` is intentionally NOT returned — it is an anti-cheat signal,
  *    and echoing it back tells a probing client how close it got.
  */
-import { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
+import express, { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import { IdentityError, isIdentityError } from "../../identity/domain/errors.js";
 import { MovementDailyLimitError, MovementSessionMetadataConflictError } from "../repositories/interfaces.js";
 import type { MovementVerificationRecord } from "../repositories/interfaces.js";
 import type { MovementVerificationService } from "../services/movementVerification.service.js";
-import { parseBody, submitMovementSchema, CLIENT_SESSION_ID_RE } from "./validation.js";
+import { parseBody, submitMovementSchema, CLIENT_SESSION_ID_RE, MAX_PAUSES, MAX_POINTS } from "./validation.js";
 
 /** Resolves a bearer access token to the owning user. Injected so this router
  *  is testable without the full identity wiring, and so it can never be
@@ -38,6 +38,31 @@ export interface MovementRouterDeps {
    *  CPU over at most MAX_POINTS, but it is still work a caller can ask for
    *  repeatedly. */
   writeLimiter?: RequestHandler;
+}
+
+/** The most objects and lists an honest submission holds: one object per point
+ *  and pause plus the body, session and motion; the points and pauses lists. */
+const MAX_BODY_OBJECTS = MAX_POINTS + MAX_PAUSES + 3;
+const MAX_BODY_LISTS = 2;
+/** Six per point today (six fields and the separator), with room for one more. */
+const MAX_BODY_COMMAS = MAX_POINTS * 7 + MAX_PAUSES * 2 + 20;
+
+/**
+ * Refuses a body whose shape cannot be a session, on the raw bytes and before
+ * it is parsed. No legitimate field contains a bracket or a comma, so counting
+ * bytes is exact enough. UTF-8 only, so the count sees every one of them.
+ */
+export function assertPlausibleBody(_req: unknown, _res: unknown, body: Buffer, encoding: string): void {
+  if (encoding.toLowerCase() !== "utf-8") throw new Error("unsupported body encoding");
+  let objects = 0;
+  let lists = 0;
+  let commas = 0;
+  for (const byte of body) {
+    if (byte === 0x7b) objects += 1;
+    else if (byte === 0x5b) lists += 1;
+    else if (byte === 0x2c) commas += 1;
+    if (objects > MAX_BODY_OBJECTS || lists > MAX_BODY_LISTS || commas > MAX_BODY_COMMAS) throw new Error("implausible body shape");
+  }
 }
 
 function handle(fn: (req: Request, res: Response) => Promise<void>) {
@@ -115,10 +140,24 @@ export function createMovementRouter(deps: MovementRouterDeps): Router {
    */
   const limit: RequestHandler = deps.writeLimiter ?? ((_req, _res, next) => next());
 
+  /* Order matters: the limit and the sign-in check run on headers alone, so a
+     caller without an account can never make the server read a large body.
+     An app that parses JSON before mounting this router (src/index.ts, not the
+     deployed entry) loses that ordering and the shape check. */
+  const requireUser: RequestHandler = (req, res, next) => {
+    handle(async () => {
+      res.locals.movementUser = await authenticate(req);
+      next();
+    })(req, res, next);
+  };
+
   router.post(
     "/verify",
     limit,
-    authed(async (req, res, user) => {
+    requireUser,
+    express.json({ limit: "2mb", verify: assertPlausibleBody }),
+    handle(async (req, res) => {
+      const user = res.locals.movementUser as { userId: string };
       const body = parseBody(submitMovementSchema, req.body);
       const { record, created } = await deps.service.submit({
         userId: user.userId,

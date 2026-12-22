@@ -24,12 +24,20 @@ export const CLIENT_SESSION_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 export const MAX_POINTS = MAX_CANONICAL_POINTS;
 export const MIN_POINTS = 2;
 
+/**
+ * Epoch milliseconds, stored whole. A phone's clock can read fractions of a
+ * millisecond, so a fraction is dropped rather than refused. Rounding down
+ * everywhere keeps the order of any two times, and the same body always gives
+ * the same result, so a retry still matches its first attempt.
+ */
+const epochMs = z.number().finite().min(1).transform(Math.floor);
+
 const observedPoint = z
   .object({
     lat: z.number().finite().min(-90).max(90),
     lng: z.number().finite().min(-180).max(180),
     accuracy: z.number().finite().min(0).max(10_000),
-    timestamp: z.number().int().positive(),
+    timestamp: epochMs,
     breakBefore: z.boolean().optional(),
     /* What the phone itself says about the fix: Android sets isMock / iOS 15+
        sets isSimulatedBySoftware when a fake location app supplied it. Only
@@ -45,8 +53,8 @@ export const MAX_PAUSES = 100;
 
 const pauseInterval = z
   .object({
-    startedAt: z.number().int().positive(),
-    endedAt: z.number().int().positive(),
+    startedAt: epochMs,
+    endedAt: epochMs,
   })
   .strict();
 
@@ -72,8 +80,8 @@ const sessionMetadataSchema = z
       .refine((v) => SUPPORTED_RULES_VERSIONS.includes(v), {
         message: "unsupported session rules version",
       }),
-    startedAt: z.number().int().positive(),
-    finishedAt: z.number().int().positive(),
+    startedAt: epochMs,
+    finishedAt: epochMs,
     pauses: z.array(pauseInterval).max(MAX_PAUSES),
   })
   .strict();
@@ -97,8 +105,8 @@ const motionSummarySchema = z
 export const submitMovementSchema = z
   .object({
     sessionId: z.string().regex(CLIENT_SESSION_ID_RE),
-    startTime: z.number().int().positive(),
-    endTime: z.number().int().positive(),
+    startTime: epochMs,
+    endTime: epochMs,
     points: z.array(observedPoint).min(MIN_POINTS).max(MAX_POINTS),
     /**
      * Optional, for one deliberate reason: a retry queued by a build that
@@ -119,7 +127,7 @@ export type SubmitMovementBody = z.infer<typeof submitMovementSchema>;
 
 /** Parse or throw a stable `invalid_request` — never a raw zod error, which
  *  would echo the submitted payload back to the caller. */
-export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parseBody<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, body: unknown): T {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     throw new IdentityError("invalid_request", parsed.error.issues[0]?.message ?? "invalid body");
