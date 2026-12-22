@@ -18,6 +18,7 @@ import { authErrorMessage } from "@/lib/emailAuth";
 import { isDecidingStartup, type StartupRoute } from "@/lib/startupDecision";
 import { installExpoSecureSessionStore } from "@/lib/secureSessionExpo";
 import { installAsyncVerificationQueueStore } from "@/services/verificationQueueStorage";
+import { installWalkDraftStorage } from "@/services/walkDraftFile";
 import { useVerificationRetry } from "@/hooks/useVerificationRetry";
 import { useLegalConsentGate } from "@/hooks/useLegalConsentGate";
 import { ensureShareCacheClean } from "@/services/shareCache";
@@ -32,6 +33,9 @@ installExpoSecureSessionStore();
 // failed verification; without it the feature degrades to in-memory only rather
 // than throwing (see services/verificationQueue.ts).
 installAsyncVerificationQueueStore();
+
+// Where an unsaved walk is kept in case the app closes (services/walkDraftStore.ts).
+installWalkDraftStorage();
 
 /** How long the branded cover waits before it shows a loading indicator. */
 const SPLASH_SPINNER_DELAY_MS = 1000;

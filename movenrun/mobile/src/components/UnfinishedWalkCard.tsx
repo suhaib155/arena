@@ -1,0 +1,44 @@
+import { Alert, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Button } from "@/components/Button";
+import { useUnfinishedWalk } from "@/hooks/useUnfinishedWalk";
+import { formatDistance, formatDuration } from "@/lib/geo";
+import { colors, radius, shadows, spacing, type } from "@/theme";
+
+/** A walk that was never saved because the app closed. Renders nothing otherwise. */
+export function UnfinishedWalkCard() {
+  const router = useRouter();
+  const { walk, open, discard } = useUnfinishedWalk();
+  if (!walk) return null;
+
+  const confirmDelete = () => {
+    Alert.alert("Delete this walk?", "It has not been saved, and it can't be brought back.", [
+      { text: "Keep it", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: discard },
+    ]);
+  };
+
+  return (
+    <View style={styles.card} accessibilityLiveRegion="polite">
+      <Text style={styles.title} accessibilityRole="header">You have an unsaved walk</Text>
+      <Text style={styles.detail}>
+        {formatDistance(walk.session.distanceM)} in {formatDuration(walk.session.durationMs)}. MovenRun closed before
+        it was saved. It is kept on this phone for up to 24 hours, and recording a new walk replaces it.
+      </Text>
+      <Button label="View and save" icon="footsteps-outline" onPress={() => { if (open()) router.push("/move/summary"); }} />
+      <Button label="Delete walk" variant="ghost" onPress={confirmDelete} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    ...shadows.card,
+  },
+  title: { ...type.heading, fontSize: 16 },
+  detail: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.textDim },
+});

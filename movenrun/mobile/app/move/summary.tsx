@@ -25,6 +25,7 @@ import {
 import { MovementApiClient } from "@/services/movementApi";
 import { submitCompletedSession } from "@/services/verifySession";
 import { serverSealLabel, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
+import { discardWalkDraft } from "@/services/walkDraftStore";
 import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification";
 import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
@@ -393,6 +394,8 @@ export default function MoveSummaryScreen() {
         defendedCount,
       });
     }
+    /* Saved, so the copy kept in case the app closed has done its job. */
+    void discardWalkDraft(session.clientSessionId);
     if (captured && capturedId) {
       router.replace({
         pathname: "/move/captured",
@@ -439,6 +442,14 @@ export default function MoveSummaryScreen() {
           <DisplayHeading eyebrow={completion.kicker} title={completion.headline} detail={completion.detail} />
         </View>
 
+        {session.cutShort ? (
+          <View style={styles.gapNotice}>
+            <Ionicons name="information-circle-outline" size={16} color={palette.moveGold} />
+            <Text style={styles.gapText}>
+              MovenRun closed during this walk. It ends at the last moment kept on this phone.
+            </Text>
+          </View>
+        ) : null}
         {gaps ? (
           <View style={styles.gapNotice}>
             <Ionicons name="alert-circle-outline" size={16} color={palette.moveGold} />

@@ -1,9 +1,10 @@
 /**
  * In-memory hand-off for a finished movement session, so the summary screen
  * can read the full route without serializing it through router params.
- * Intentionally not persisted: raw GPS points live only as long as the user
- * is looking at the summary. Saving a session stores derived stats only
- * (distance/time → XP record) via the existing game store.
+ * This hand-off is not persisted. Until the player saves or leaves, one bounded
+ * copy of the walk is kept beside it in case the app closes (`walkDraftStore.ts`),
+ * and releasing the hand-off deletes that copy. Saving a session stores derived
+ * stats only (distance/time → XP record) via the existing game store.
  */
 import type { SessionMetadata } from "@movenrun/shared/session";
 import type { EvidenceStatus } from "@movenrun/shared/evidence";
@@ -14,6 +15,7 @@ import type { TrackingGap } from "@/lib/trackPoints";
 import type { TrackerMode } from "./moveTracker";
 import type { MotionSummary } from "@/lib/stepCount";
 import { INITIAL_VERIFICATION, type VerificationState } from "@/lib/movementVerification";
+import { discardWalkDraft } from "./walkDraftStore";
 import { onVerificationPrivacyReset, captureVerificationScope, isVerificationScopeCurrent, type VerificationScope } from "./verificationPrivacy";
 
 export interface FinishedSession {
@@ -88,6 +90,9 @@ export interface FinishedSession {
    * otherwise, and absence is never held against a run.
    */
   motion?: MotionSummary;
+  /** The app closed during this walk, so it ends at the last moment written to
+   *  the phone rather than at a Finish. The summary says so. */
+  cutShort?: boolean;
 }
 
 let last: FinishedSession | null = null;
@@ -154,6 +159,7 @@ export function clearLastSession(): void {
   // A mounted screen can still hold the handed-off object after a privacy
   // reset. Clear its geometry as well as the module's reference.
   if (last) {
+    void discardWalkDraft(last.clientSessionId);
     last.points.length = 0;
     if (last.gaps) last.gaps.length = 0;
     /* The display seed is a coordinate like any other and goes with them. */
@@ -178,7 +184,4 @@ export function sessionXp(distanceM: number, durationMs: number): number {
   return Math.max(25, Math.min(300, xp));
 }
 
-/** Minimum to count as a real session (avoids junk saves). */
-export function isSaveable(distanceM: number, durationMs: number): boolean {
-  return distanceM >= 200 || durationMs >= 5 * 60_000;
-}
+export { isSaveable } from "@/lib/saveRule";

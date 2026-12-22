@@ -9,6 +9,7 @@ import {
   captureVerificationScope, invalidateVerificationPrivacy,
   isVerificationScopeCurrent,
 } from "./verificationPrivacy";
+import { eraseWalkDraft } from "./walkDraftStore";
 
 export interface VerificationQueueStore {
   getItem(key: string): Promise<string | null>;
@@ -71,16 +72,30 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
     try { await write(adapter, next); } catch { /* Durability unavailable. */ }
   });
 }
+/**
+ * Why everything is being cleared.
+ *
+ * `ended`: someone signed out, reset progress or deleted the account. Nothing
+ * with coordinates may stay. `found_signed_out`: the app looked for a stored
+ * sign-in and there is none, which is every start of the app for a guest. The
+ * guest's own unsaved walk is theirs to be offered, so that one stays.
+ */
+export type ClearReason = "ended" | "found_signed_out";
+
 /** Invalidation is synchronous. Removal is ordered after any already-started
  * write and before later-generation writes. Await for a durable checkpoint;
  * total storage failure rejects instead of claiming erasure. */
-export function clearPendingQueue(): Promise<void> {
+export async function clearPendingQueue(reason: ClearReason = "ended"): Promise<void> {
   invalidateVerificationPrivacy();
   const adapter = store;
-  return serialize(async () => { if (adapter) await write(adapter, []); });
+  const results = await Promise.allSettled([
+    serialize(async () => { if (adapter) await write(adapter, []); }),
+    eraseWalkDraft(reason === "found_signed_out" ? (owner) => owner.kind === "guest" : undefined),
+  ]);
+  for (const result of results) if (result.status === "rejected") throw result.reason;
 }
-export function discardPendingVerifications(): Promise<void> {
-  const clearing = clearPendingQueue();
+export function discardPendingVerifications(reason: ClearReason = "ended"): Promise<void> {
+  const clearing = clearPendingQueue(reason);
   // Synchronous auth transitions may intentionally ignore the result; explicit
   // reset/sign-out actions await it before claiming durable erasure.
   void clearing.catch(() => {});

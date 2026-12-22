@@ -43,8 +43,11 @@ import {
 } from "@/lib/trackPoints";
 import { setLastSession } from "@/services/moveSession";
 import { SessionStepCounter } from "@/services/stepCounter";
-import { toMotion } from "@/lib/stepCount";
-import { onVerificationPrivacyReset } from "@/services/verificationPrivacy";
+import { finishedSessionFrom } from "@/lib/finishedSession";
+import { DRAFT_INTERVAL_MS, walkOwner } from "@/lib/walkDraft";
+import { discardWalkDraft, saveWalkDraft } from "@/services/walkDraftStore";
+import { captureVerificationScope, onVerificationPrivacyReset, type VerificationScope } from "@/services/verificationPrivacy";
+import { useAuthStore } from "@/store/useAuthStore";
 import { newClientSessionId } from "@/lib/movementVerification";
 import {
   activeMsSoFar,
@@ -53,7 +56,6 @@ import {
   pause as pauseLifecycle,
   requestStart,
   resume as resumeLifecycle,
-  sessionMetadata,
   trackerFailed,
   trackerStarted,
   type SessionLifecycle,
@@ -222,6 +224,8 @@ export default function MoveSessionScreen() {
      its total goes with the run; see `services/stepCounter.ts`. */
   const stepCounterRef = useRef<SessionStepCounter | null>(null);
   const [preview, setPreview] = useState<SealPreview>(EMPTY_PREVIEW);
+  /** Whose capture this is; a sign-out or reset ends its right to be written. */
+  const draftScopeRef = useRef<VerificationScope>(captureVerificationScope(null));
 
   const apply = useCallback((next: SessionLifecycle) => {
     lifecycleRef.current = next;
@@ -245,6 +249,7 @@ export default function MoveSessionScreen() {
     setSignal("unknown");
     showLocation(null);
     clockRef.current = createSessionClock();
+    draftScopeRef.current = captureVerificationScope(null);
     healthRef.current = null;
     apply(requested.lifecycle);
     distanceDiagnostics.reset();
@@ -459,6 +464,45 @@ export default function MoveSessionScreen() {
     };
   }, [apply, markInterruption, markWatchStopped, showLocation, startAttempt]);
 
+  /** The session this capture becomes if it ends with `ended`. */
+  const sessionEndedAs = useCallback((ended: SessionLifecycle) => finishedSessionFrom({
+    lifecycle: ended,
+    mode: evidenceSourceRef.current,
+    points: previewRef.current?.snapshot() ?? [],
+    evidenceStatus: previewRef.current?.evidenceStatus ?? "capacity_limited",
+    distanceM: distanceRef.current,
+    gaps: gapsRef.current,
+    /* A span still open here is time the route missed, right up to the end. */
+    openGapStarts: [backgroundedAtRef.current, trackerGapAtRef.current],
+    steps: stepCounterRef.current?.steps() ?? null,
+    /* Where the player is standing, so a session that recorded no route can
+       still be shown on their own ground rather than at world scale. */
+    displaySeed: displayLocationRef.current,
+  }), []);
+
+  /**
+   * Write the walk to the phone as if it ended now, in case the app is closed.
+   *
+   * The lifecycle itself is untouched: this asks the machine what Finish would
+   * give and stores that. Nothing is written while the app is in the
+   * background, so a walk brought back ends when it was last seen.
+   */
+  const keepDraft = useCallback(() => {
+    if (evidenceSourceRef.current !== "gps" || backgroundedAtRef.current !== null) return;
+    const ended = finishLifecycle(lifecycleRef.current, clockRef.current.now());
+    const session = ended.outcome === "ok" ? sessionEndedAs(ended.lifecycle) : null;
+    if (!session) return;
+    const auth = useAuthStore.getState();
+    void saveWalkDraft({ session, finished: false, scope: draftScopeRef.current,
+      owner: walkOwner({ status: auth.status, userId: auth.user?.id ?? null }) });
+  }, [sessionEndedAs]);
+
+  useEffect(() => {
+    if (captureState !== "active") return;
+    const timer = setInterval(keepDraft, DRAFT_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [captureState, keepDraft]);
+
   /** Elapsed time, read on demand. Kept out of this component's state so the
    *  once-a-second tick re-renders only the clock, not the route canvas.
    *  Derived from the lifecycle, so the number on screen is the same one the
@@ -514,12 +558,15 @@ export default function MoveSessionScreen() {
            not reach back across the pause or the background spell. */
         lastFixSeenAtRef.current = at;
       } else if (backgroundedAtRef.current == null) {
+        /* The likeliest moment for Android to close the app, and the last one
+           at which it is sure to be running. */
+        keepDraft();
         backgroundedAtRef.current = at;
         continuityBrokenRef.current = true;
       }
     });
     return () => sub.remove();
-  }, []);
+  }, [keepDraft]);
 
   useEffect(() => {
     if (captureState !== "active") return;
@@ -585,6 +632,7 @@ export default function MoveSessionScreen() {
         ? resumeLifecycle(current, at)
         : pauseLifecycle(current, at);
     if (next.outcome !== "ok") return;
+    if (next.lifecycle.state === "paused") keepDraft();
     if (next.lifecycle.state === "active") {
       continuityBrokenRef.current = true;
       healthRef.current?.rearm(at);
@@ -594,7 +642,7 @@ export default function MoveSessionScreen() {
     }
     tapFeedback();
     apply(next.lifecycle);
-  }, [apply]);
+  }, [apply, keepDraft]);
 
   /**
    * Finish, exactly once.
@@ -611,49 +659,23 @@ export default function MoveSessionScreen() {
     if (next.outcome !== "ok") return;
     apply(next.lifecycle);
 
-    /* Close an open background span so a session finished right after
-       returning still accounts for the time it missed. */
-    if (backgroundedAtRef.current != null) {
-      recordGap(gapsRef.current, backgroundedAtRef.current, at);
-      backgroundedAtRef.current = null;
-    }
-    if (trackerGapAtRef.current !== null) {
-      recordGap(gapsRef.current, trackerGapAtRef.current, at);
-      trackerGapAtRef.current = null;
-    }
-
-    const metadata = sessionMetadata(next.lifecycle);
-    const id = next.lifecycle.clientSessionId;
-    /* Both are non-null in `finished` by construction; the machine returns
-       null metadata only for a session that never started, which cannot reach
-       here because Finish is invalid from `idle` and `starting`. */
-    if (!metadata || id === null) return;
-
-    const steps = stepCounterRef.current?.steps() ?? null;
+    /* Non-null in `finished` by construction: Finish is invalid from `idle` and
+       `starting`, the only states with no session behind them. */
+    const session = sessionEndedAs(next.lifecycle);
+    if (!session) return;
     stepCounterRef.current?.stop();
     stepCounterRef.current = null;
-    const motion = toMotion(steps);
+    backgroundedAtRef.current = null;
+    trackerGapAtRef.current = null;
 
     successFeedback();
-    setLastSession({
-      clientSessionId: id,
-      mode: evidenceSourceRef.current,
-      session: metadata,
-      points: previewRef.current?.snapshot() ?? [],
-      evidenceStatus: previewRef.current?.evidenceStatus ?? "capacity_limited",
-      distanceM: distanceRef.current,
-      /* The same active-capture time the clock showed: elapsed minus paused. */
-      durationMs: activeMsSoFar(next.lifecycle, at),
-      finishedAt: metadata.finishedAt,
-      gaps: gapsRef.current.map((gap) => ({ ...gap })),
-      /* Where the player is standing, so a session that recorded no route can
-         still be shown on their own ground rather than at world scale. Copied,
-         not aliased, and display-only — see `FinishedSession.displaySeed`. */
-      displaySeed: displayLocationRef.current === null ? null : { ...displayLocationRef.current },
-      ...(motion ? { motion } : {}),
-    });
+    /* Kept until the player saves or leaves the summary. */
+    const auth = useAuthStore.getState();
+    void saveWalkDraft({ session, finished: true, scope: draftScopeRef.current,
+      owner: walkOwner({ status: auth.status, userId: auth.user?.id ?? null }) });
+    setLastSession(session);
     router.replace("/move/summary");
-  }, [apply, router]);
+  }, [apply, router, sessionEndedAs]);
 
   const quit = useCallback(() => {
     if (lifecycleRef.current.state === "idle" || lifecycleRef.current.state === "starting") {
@@ -669,6 +691,8 @@ export default function MoveSessionScreen() {
           /* Discard: the lifecycle is abandoned without producing evidence.
              No FinishedSession, no save boundary, no queued verification —
              and the id, if one was minted, simply goes unused. */
+          const id = lifecycleRef.current.clientSessionId;
+          if (id !== null) void discardWalkDraft(id);
           apply(idleLifecycle());
           router.back();
         },

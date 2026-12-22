@@ -14,9 +14,10 @@
  * constructed — screens read `client` from here and never build their own.
  */
 import { create } from "zustand";
-import { clearPendingQueue, discardPendingVerifications } from "@/services/verificationQueue";
+import { clearPendingQueue, discardPendingVerifications, type ClearReason } from "@/services/verificationQueue";
 import type { DeletionOutcome } from "@/lib/accountDeletionCopy";
 import { setVerificationAccount } from "@/services/verificationPrivacy";
+import { eraseWalkDraft } from "@/services/walkDraftStore";
 import {
   createIdentityApiClient,
   IdentityApiClient,
@@ -167,9 +168,9 @@ const SIGNED_OUT_BASE = {
  * is a server measurement of a workout they still have. That is the cheaper
  * mistake by a wide margin.
  */
-function signedOut<T extends object>(patch: T): typeof SIGNED_OUT_BASE & T {
+function signedOut<T extends object>(patch: T, reason: ClearReason = "ended"): typeof SIGNED_OUT_BASE & T {
   setVerificationAccount(null);
-  discardPendingVerifications();
+  discardPendingVerifications(reason);
   return { ...SIGNED_OUT_BASE, ...patch };
 }
 
@@ -279,7 +280,7 @@ async function runRestore(
     return;
   }
   beginSessionGeneration();
-  set(signedOut({ lastRestore: outcome.kind, restoreErrorCode: null }));
+  set(signedOut({ lastRestore: outcome.kind, restoreErrorCode: null }, "found_signed_out"));
 }
 
 /**
@@ -372,6 +373,9 @@ async function commitSignIn(
   get: () => AuthState,
 ): Promise<void> {
   const generation = beginSessionGeneration();
+  /* A walk left by a guest, or by whoever used this phone before, is not handed
+     to the account that has just signed in. */
+  void eraseWalkDraft((owner) => owner.kind === "account" && owner.userId === result.user.id);
   set({
     status: "signedIn",
     operation: "idle",

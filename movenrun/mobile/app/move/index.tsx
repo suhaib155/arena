@@ -6,6 +6,7 @@ import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { GroundPanel } from "@/components/GroundPanel";
+import { UnfinishedWalkCard } from "@/components/UnfinishedWalkCard";
 import { ReadinessChip } from "@/components/ReadinessChip";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, hairline, iconTile, palette, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -135,6 +136,7 @@ export default function MoveStartScreen() {
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <UnfinishedWalkCard />
         {/* Activity context — one supported movement session (foreground GPS) */}
         <FadeSlideIn>
           <GroundPanel kicker="MAKE YOUR MOVE" title="Free Run" icon="footsteps-outline"

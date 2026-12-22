@@ -37,10 +37,33 @@ Ordinary progress — workout history, route reviews, the passport, districts,
 the weekly recap, captured zones — contains **no coordinates and no route
 path**. That has always been true and remains true.
 
-The one exception is the verification retry queue. When a save cannot reach
-the server, that session's route observations are written to device storage so
-the request can be retried. This is the only durable store of precise
-coordinates in the app.
+Two things on the device do hold precise coordinates, each for a short time:
+the copy of a walk that has not been saved yet, and the verification retry
+queue.
+
+### The unsaved walk
+
+A walk used to live only in memory, so it was lost when Android closed the app
+during the walk or before Save. One copy is now written to a private file:
+
+| Rule | Value |
+|---|---|
+| What is written | One real GPS walk, once it is long enough to be saved |
+| When | About every 30 seconds while moving, at Pause, when the app leaves the screen, and at Finish |
+| Deleted | At Save, Discard, leaving the summary, sign-out, progress reset, or a sign-in to an account it does not belong to |
+| Age limit | 24 hours after it was last written, applied the next time the app looks for it |
+| Who may see it | The account that recorded it, or a guest while nobody is signed in |
+
+The copy ends at the last moment written. The app does not guess what happened
+after that, and the summary says that the walk was cut short. It is offered on
+Today and on Start Move, never over a walk that is running. A new walk replaces
+it once that walk is itself long enough to save. Keeping the copy sends nothing:
+the route still leaves the phone only through Save.
+
+### The retry queue
+
+When a save cannot reach the server, that session's route observations are
+written to device storage so the request can be retried.
 
 It is bounded deliberately:
 
@@ -61,14 +84,14 @@ budget running out, expiry, sign-out, and a progress reset.
 
 ### Storage security — what cannot be claimed
 
-The retry queue is stored with AsyncStorage: app-private, **unencrypted**
-key/value storage. Other apps cannot read it, and full-device encryption
+The retry queue is stored with AsyncStorage and the unsaved walk in a file of
+its own. Both are app-private and **unencrypted**. Other apps cannot read it, and full-device encryption
 protects it where the user has a passcode set. A rooted or jailbroken device, a
 device backup, or a forensic image can read it.
 
 **No encrypted-at-rest claim is made.** Credentials live in the OS keystore via
-`expo-secure-store` and are never written to the retry queue; nothing in the
-queue is a credential. The mitigation for holding coordinates in unencrypted
+`expo-secure-store` and are never written to either store; nothing in them is a
+credential. The mitigation for holding coordinates in unencrypted
 storage is that they are held briefly and in small numbers, which is what the
 bounds above are for.
 

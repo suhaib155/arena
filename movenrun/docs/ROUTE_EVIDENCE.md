@@ -91,7 +91,9 @@ they grant no new territory. Incomplete evidence remains `local`, never
 
 ## Privacy and lifetime
 
-Canonical coordinates exist only for the active session and in-memory summary.
+Canonical coordinates exist for the active session and the in-memory summary,
+and in one short-lived copy of an unsaved walk on the device (see
+`LOCATION_DATA.md`).
 After an explicit Save, complete evidence may use the existing bounded,
 account-scoped temporary retry queue; there is no full-route history archive.
 Three pending routes and the existing seven-day/attempt bounds remain unchanged.

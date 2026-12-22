@@ -602,7 +602,10 @@ test("the finished session is built once, at Finish, from the lifecycle", () => 
   const screen = code(join(APP, "move", "session.tsx"));
   const calls = screen.match(/setLastSession\(/g) ?? [];
   assert.equal(calls.length, 1, "a session must be materialised exactly once");
-  assert.match(screen, /session: metadata,/, "the finished session carries its provenance");
+  /* Finish and the copy kept while walking share one builder, so there is one
+     place where a session gets its provenance. */
+  assert.equal((screen.match(/finishedSessionFrom\(/g) ?? []).length, 1, "one builder call in the screen");
+  assert.match(code(join(SRC, "lib", "finishedSession.ts")), /session: metadata,/, "the finished session carries its provenance");
 });
 
 test("the tracker is started once, from a source that cannot change under it", () => {
