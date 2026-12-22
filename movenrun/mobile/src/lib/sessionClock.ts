@@ -67,7 +67,11 @@ export function defaultMonotonicSource(): TimeSource | null {
 }
 
 export interface SessionClock {
-  /** Epoch milliseconds: the wall anchor advanced by monotonic elapsed time. */
+  /**
+   * Epoch milliseconds, always whole: the wall anchor advanced by monotonic
+   * elapsed time. `performance.now()` returns fractions on a phone, and the
+   * server refuses a session whose start, finish or pause time has one.
+   */
   now(): number;
   /** The wall-clock reading taken when the clock was created. */
   readonly anchoredAt: number;
@@ -96,7 +100,9 @@ export function createSessionClock(
     let offset = 0;
     let budget = 0;
     let away: { wall: number; mono: number } | null = null;
-    const now = () => {
+    /* Kept exact here and rounded down only on the way out, so rounding never
+       adds up and never spends catch-up budget. */
+    const exact = () => {
       /* A monotonic source should never step back; clamp anyway so a broken
          binding cannot produce a negative elapsed time. */
       last = Math.max(last, anchoredAt + (monotonic() - origin) + offset);
@@ -105,7 +111,7 @@ export function createSessionClock(
     return {
       anchoredAt,
       monotonic: true,
-      now,
+      now: () => Math.floor(exact()),
       suspend() {
         away ??= { wall: wall(), mono: monotonic() };
       },
@@ -117,11 +123,14 @@ export function createSessionClock(
       },
       catchUp(fixTimestamp) {
         if (!(budget > 0) || !Number.isFinite(fixTimestamp)) return;
-        const behind = fixTimestamp - now();
+        const behind = fixTimestamp - exact();
         if (!(behind > 0)) return;
         const step = Math.min(budget, behind);
         offset += step;
         budget -= step;
+        /* Land on the fix itself: a float error of a fraction of a millisecond
+           would otherwise round down to just before it. */
+        if (step === behind) last = Math.max(last, fixTimestamp);
       },
     };
   }
@@ -130,7 +139,7 @@ export function createSessionClock(
     monotonic: false,
     now() {
       last = Math.max(last, wall());
-      return last;
+      return Math.floor(last);
     },
     /* The wall clock already counts through sleep; nothing to catch up. */
     suspend() {},
