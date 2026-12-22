@@ -118,12 +118,11 @@ export function createApiApp(config: ApiConfig) {
   // checked before any body is read.
   app.use("/identity/auth", createWriteRateLimiter(config));
   // Identity bodies are a token, a signed message or a code: a few kilobytes
-  // at most. Only a movement session (up to 10,000 points) needs more, so the
-  // larger limit applies there alone and nobody can make the public sign-in
-  // routes parse megabytes.
+  // at most. Only a movement session (up to 10,000 points) needs more. The
+  // movement router reads that body itself, after its rate limit and sign-in
+  // check, so nobody without an account can make the server parse megabytes.
   app.use("/identity", express.json({ limit: "32kb" }));
   app.use("/admin", express.json({ limit: "16kb" }));
-  app.use("/movement", express.json({ limit: "2mb" }));
   app.use("/identity", createIdentityRouter(identity, {
     accountDeletion,
     supabaseSignIn,
