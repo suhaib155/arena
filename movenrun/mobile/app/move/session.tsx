@@ -12,7 +12,7 @@ import { MovementControlBar } from "@/components/MovementControlBar";
 import { FinishSessionSheet } from "@/components/FinishSessionSheet";
 import { gpsTimings, type GpsAcquisitionState } from "@/lib/gpsAcquisitionState";
 import { gpsPresence, presenceLabel, type GpsPresence } from "@/lib/mapPresence";
-import { createSessionClock, type SessionClock } from "@/lib/sessionClock";
+import { createSessionClock, MAX_CLOCK_LAG_MS, type SessionClock } from "@/lib/sessionClock";
 import { createFixHealth, type FixHealth } from "@/lib/fixHealth";
 import { Button } from "@/components/Button";
 import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -251,7 +251,7 @@ export default function MoveSessionScreen() {
     setStartError(null);
     setSignal("unknown");
     showLocation(null);
-    clockRef.current = createSessionClock();
+    clockRef.current = createSessionClock(undefined, undefined, MAX_CLOCK_LAG_MS);
     draftScopeRef.current = captureVerificationScope(null);
     healthRef.current = null;
     apply(requested.lifecycle);
@@ -786,6 +786,10 @@ export default function MoveSessionScreen() {
       ? presence === "locating" ? "Getting your first location." : "Your session starts when the signal is stable."
       : startError?.code === "permission_denied"
         ? "Location permission is needed to record your route."
+        : startError?.code === "precise_location_off"
+          ? "Your phone is sharing only the area you are in. Turn on precise location for MovenRun in Settings, then retry."
+        : startError?.code === "phone_clock_behind"
+          ? "Your phone's clock is behind, so GPS positions cannot be used. Turn on automatic date and time, then retry."
         : startError?.code === "services_off"
           ? "Location services are off. Turn them on, then retry."
           : startError?.code === "acquisition_timeout"

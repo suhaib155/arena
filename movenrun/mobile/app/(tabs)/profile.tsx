@@ -17,7 +17,7 @@ import { PlayerHud } from "@/components/PlayerHud";
 import { GameBadge } from "@/components/GameBadge";
 import { GroundPanel } from "@/components/GroundPanel";
 import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getLevelInfo } from "@/lib/leveling";
 import { zoneStatus } from "@/lib/territory";
@@ -47,7 +47,7 @@ export default function ProfileScreen() {
   const replayGuard = useRef(createTapGuard(1200)).current;
 
   const totalXp = useGameStore((s) => s.totalXp);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const questsCompleted = useGameStore((s) => s.questsCompleted);
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);

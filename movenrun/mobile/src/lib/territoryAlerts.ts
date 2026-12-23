@@ -42,7 +42,7 @@ export interface AlertsInput {
   zones: Zone[];
   streak: number;
   /** Saved a route / completed something today (drives "build your streak"). */
-  hasRecentActivity: boolean;
+  movedToday: boolean;
   now?: number;
 }
 
@@ -55,11 +55,24 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
   const { zones } = input;
   const alerts: TerritoryAlert[] = [];
 
+  if (!input.movedToday && input.streak > 0) {
+    alerts.push({
+      id: "streak",
+      title: `Keep your ${input.streak}-day streak`,
+      description: "You have not moved yet today. A move or a mission keeps it going.",
+      severity: "success",
+      category: "progress",
+      ctaLabel: "Start Move",
+      action: "move",
+      priority: 25,
+    });
+  }
+
   if (zones.length === 0) {
     alerts.push({
       id: "first-capture",
       title: "Capture your first zone",
-      description: "Start a move and save a route to capture local territory.",
+      description: "Start a move and close a loop: go around something and come back to your trail.",
       severity: "info",
       category: "progress",
       ctaLabel: "Start Move",
@@ -124,19 +137,6 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
       ctaLabel: "View Territory Map",
       action: "map",
       priority: 30,
-    });
-  }
-
-  if (input.hasRecentActivity && input.streak > 0) {
-    alerts.push({
-      id: "streak",
-      title: `Keep your ${input.streak}-day streak`,
-      description: "Move today to keep your streak and strengthen your territory.",
-      severity: "success",
-      category: "progress",
-      ctaLabel: "Start Move",
-      action: "move",
-      priority: 25,
     });
   }
 

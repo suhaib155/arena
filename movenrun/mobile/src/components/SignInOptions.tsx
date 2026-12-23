@@ -59,11 +59,12 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
   const checkPending = useCallback(() => {
     void hasPendingWalletSignIn().then(setAwaitingCode);
   }, []);
-  /* The free host sleeps when idle: start waking it as soon as sign-in is on
-     screen, so it is ready by the time Google or the wallet hands back. */
+  /* The free host sleeps when idle: start waking it early, so it is ready by
+     the time Google or the wallet hands back. Not before the player has agreed
+     to the terms, because the request shows the server their network address. */
   useEffect(() => {
-    void client?.wakeServer();
-  }, [client]);
+    if (!disabled) void client?.wakeServer();
+  }, [client, disabled]);
 
   useEffect(() => {
     checkPending();

@@ -175,3 +175,17 @@ test("the decision is total: every combination yields a known route", () => {
   }
   assert.equal(seen, 2 * statuses.length * 2 * 2 * firstRuns.length * 2 * 2);
 });
+
+// ---- a slow server ----------------------------------------------------------
+
+test("an established player is let in while the account is still being restored", () => {
+  const waiting = { authStatus: "restoring" as const, firstRun: READY_SIGNED_IN };
+  assert.equal(decideStartup(input(waiting)).route, "splash", "for the first seconds the cover stays");
+  assert.equal(decideStartup(input({ ...waiting, serviceErrorAcknowledged: true })).route, "app");
+  assert.equal(decideStartup(input({ ...UNAVAILABLE, firstRun: READY_SIGNED_IN, serviceErrorAcknowledged: true })).route, "app",
+    "and a restore that fails later does not cover the app");
+});
+
+test("first run still waits for the account, however slow", () => {
+  assert.equal(decideStartup(input({ authStatus: "restoring", serviceErrorAcknowledged: true })).route, "splash");
+});

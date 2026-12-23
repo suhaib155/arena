@@ -46,6 +46,15 @@
  * sleep; are fix times satellite or system time) has to be measured on
  * hardware (H-sheet), and no claim here should be read as having settled it.
  *
+ * ## A phone clock that runs behind
+ *
+ * Satellite time is exact and Android leaves a phone clock alone until it is
+ * about two seconds out, so on many phones every fix is stamped slightly later
+ * than "now" and used to be refused. The anchor may therefore be moved forward
+ * once, by a few seconds at most ({@link MAX_CLOCK_LAG_MS}), to the time of a
+ * delivered fix. A clock further behind than that is a wrong clock, and the
+ * player is told so.
+ *
  * Without a monotonic source the clock falls back to the wall clock, clamped
  * so it never runs backwards. That keeps a backward step from shrinking time
  * but cannot detect a forward step; it is the old behaviour, kept only so the
@@ -55,6 +64,9 @@
  */
 
 export type TimeSource = () => number;
+
+/** How far behind satellite time a phone clock may be and still be corrected quietly. */
+export const MAX_CLOCK_LAG_MS = 5_000;
 
 /** The runtime's monotonic source, or null when there is none. */
 export function defaultMonotonicSource(): TimeSource | null {
@@ -92,13 +104,14 @@ export interface SessionClock {
 export function createSessionClock(
   wall: TimeSource = Date.now,
   monotonic: TimeSource | null = defaultMonotonicSource(),
+  anchorLagMs = 0,
 ): SessionClock {
   const anchoredAt = wall();
   let last = anchoredAt;
   if (monotonic) {
     const origin = monotonic();
     let offset = 0;
-    let budget = 0;
+    let budget = anchorLagMs;
     let away: { wall: number; mono: number } | null = null;
     /* Kept exact here and rounded down only on the way out, so rounding never
        adds up and never spends catch-up budget. */
@@ -141,9 +154,12 @@ export function createSessionClock(
       last = Math.max(last, wall());
       return Math.floor(last);
     },
-    /* The wall clock already counts through sleep; nothing to catch up. */
+    /* The wall clock already counts through sleep; only the lag of the anchor
+       is left to correct. */
     suspend() {},
     resume() {},
-    catchUp() {},
+    catchUp(fixTimestamp) {
+      if (fixTimestamp > last && fixTimestamp - last <= anchorLagMs) last = fixTimestamp;
+    },
   };
 }

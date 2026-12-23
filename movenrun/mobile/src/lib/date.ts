@@ -17,6 +17,14 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((db - da) / 86_400_000);
 }
 
+/**
+ * The streak as it stands today. The stored number only changes when something
+ * is completed, so after a missed day it is a memory, not a streak.
+ */
+export function currentStreak(streak: number, lastActiveDay: string | null, today: string = getLocalDateKey()): number {
+  return lastActiveDay !== null && daysBetween(lastActiveDay, today) <= 1 ? streak : 0;
+}
+
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**

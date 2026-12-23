@@ -13,6 +13,7 @@ import { Hexagon } from "@/components/Hexagon";
 import { Button } from "@/components/Button";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuthStore } from "@/store/useAuthStore";
+import { retryGameLoad, useGameStore } from "@/store/useGameStore";
 import { useAppBootstrap } from "@/hooks/useAppBootstrap";
 import { authErrorMessage } from "@/lib/emailAuth";
 import { isDecidingStartup, type StartupRoute } from "@/lib/startupDecision";
@@ -89,6 +90,27 @@ function StartupErrorView({
       <View style={styles.errorActions}>
         <Button label="Retry" icon="refresh-outline" onPress={onRetry} />
         <Button label="Explore local beta" variant="secondary" onPress={onLocalBeta} />
+      </View>
+    </View>
+  );
+}
+
+/** The saved game could not be read. Nothing has been changed on the phone, and
+ *  opening as a new player would put that at risk, so the only way on is to
+ *  read it again. */
+function SavedGameErrorView() {
+  return (
+    <View style={styles.splash}>
+      <Hexagon size={40} color={palette.baseBlue} coreColor={colors.surface} />
+      <Text style={styles.errorTitle} accessibilityRole="header">
+        Can&apos;t read your saved progress
+      </Text>
+      <Text style={styles.errorBody}>
+        Nothing has been deleted. Try again, or close MovenRun and open it again. If your phone is
+        almost full, freeing some space can help.
+      </Text>
+      <View style={styles.errorActions}>
+        <Button label="Try again" icon="refresh-outline" onPress={() => void retryGameLoad()} />
       </View>
     </View>
   );
@@ -175,6 +197,7 @@ function RootNavigator() {
     });
     return () => sub.remove();
   }, [resumeRestoreQuietly]);
+  const gameLoadFailed = useGameStore((s) => s._loadFailed);
   const navigationPending = useStartupRouting(decision.route);
   useReleaseRouteGuard();
   // Signed-in players accept the current terms once, recorded on the server.
@@ -247,6 +270,11 @@ function RootNavigator() {
       {deciding ? (
         <View style={StyleSheet.absoluteFill}>
           <SplashView />
+        </View>
+      ) : null}
+      {gameLoadFailed ? (
+        <View style={StyleSheet.absoluteFill}>
+          <SavedGameErrorView />
         </View>
       ) : null}
       {decision.route === "service-error" ? (

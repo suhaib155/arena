@@ -17,7 +17,7 @@ import { join } from "node:path";
 
 import { inspectFix, type FixDecision } from "@movenrun/shared/measurement";
 
-import { createSessionClock } from "../sessionClock";
+import { createSessionClock, MAX_CLOCK_LAG_MS } from "../sessionClock";
 import { createFixHealth, FIX_HEALTH } from "../fixHealth";
 import { activeMsSoFar, finish, idleLifecycle, requestStart, trackerStarted } from "../sessionLifecycle";
 import { isSaveable, sessionXp } from "../../services/moveSession";
@@ -45,6 +45,27 @@ function world() {
 function fix(metres: number, t: number, accuracy = 8) {
   return { latitude: -30 + metres / 111_320, longitude: -140, timestamp: t, accuracy };
 }
+
+test("a phone clock a few seconds behind satellite time still accepts every fix", () => {
+  const w = world();
+  w.setWallOffset(-2_000);
+  const clock = createSessionClock(w.wall, w.monotonic, MAX_CLOCK_LAG_MS);
+  for (let i = 1; i <= 5; i++) {
+    w.advance(15_000);
+    const next = fix(i * 20, w.gnss());
+    clock.catchUp(next.timestamp);
+    assert.equal(inspectFix(null, next, clock.now()).accepted, true, `fix ${i}`);
+    assert.equal(clock.now(), w.gnss(), "corrected once, then it keeps satellite time");
+  }
+});
+
+test("a phone clock far behind is not corrected", () => {
+  const w = world();
+  w.setWallOffset(-60_000);
+  const clock = createSessionClock(w.wall, w.monotonic, MAX_CLOCK_LAG_MS);
+  clock.catchUp(w.gnss());
+  assert.equal(inspectFix(null, fix(0, w.gnss()), clock.now()).reason, "future_fix");
+});
 
 test("C02: a forward wall-clock step mid-walk does not stretch the session's duration", () => {
   const w = world();

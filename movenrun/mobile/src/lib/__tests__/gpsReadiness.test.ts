@@ -84,3 +84,22 @@ test("GPS timing probe holds only bounded durations and is inert outside develop
   production.permission(); production.state("ready"); production.live();
   assert.deepEqual(production.snapshot(), {permissionToFirstFixMs: null, firstToAcceptedFixMs: null, acceptedToLiveUiMs: null});
 });
+
+test("a phone clock two seconds slow still starts, and one a minute slow is named", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const start = (behindMs: number) => {
+    let now = epoch - behindMs;
+    let deliver!: (p: TrackPoint) => void;
+    const watch = new AcquiredForegroundWatch({ now: () => now, watch: async (acquiring, callback) => {
+      if (acquiring) deliver = callback;
+      return { remove() {} };
+    } });
+    const outcome = watch.start(() => {}).then(() => "started", (error: { code: string }) => error.code);
+    for (const offset of [0, 4000, 8000]) { now = epoch - behindMs + offset; deliver(point(offset)); }
+    return outcome;
+  };
+  assert.equal(await start(2_000), "started");
+  const slow = start(60_000);
+  t.mock.timers.tick(30_000);
+  assert.equal(await slow, "phone_clock_behind");
+});

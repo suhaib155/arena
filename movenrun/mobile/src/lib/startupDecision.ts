@@ -53,6 +53,13 @@ export interface StartupInput {
   serviceErrorAcknowledged: boolean;
 }
 
+/**
+ * How long an established player waits for the account service before the app
+ * opens anyway. The free server sleeps when idle and can take a minute to
+ * answer; the map, GPS and the saved game need none of it.
+ */
+export const RESTORE_WAIT_MS = 4_000;
+
 export interface StartupDecision {
   status: BootstrapStatus;
   route: StartupRoute;
@@ -78,7 +85,8 @@ function routeForStage(firstRun: FirstRunState): StartupRoute {
  * Order matters:
  *  1. Nothing renders before persisted state exists (no signed-out flash, no
  *     flash of empty gameplay data).
- *  2. Nothing renders while a stored session is still being restored.
+ *  2. Nothing renders while a stored session is still being restored, for a few
+ *     seconds at most once the player is past first run.
  *  3. A restore that failed *transiently* only blocks a user who actually had
  *     a session (`mode: "signed_in"`); everyone else continues into the local
  *     experience rather than being held hostage by an unreachable backend.
@@ -90,14 +98,19 @@ export function decideStartup(input: StartupInput): StartupDecision {
     return { status: "hydrating", route: "splash", errorCode: null };
   }
 
-  if (input.authStatus === "restoring") {
+  /* The wait is over for an established player: open the app and let the
+     restore finish behind it. Never during first run, where the account
+     decides which screen comes next. */
+  const openAnyway = input.serviceErrorAcknowledged && input.firstRun.stage === "ready";
+
+  if (input.authStatus === "restoring" && !openAnyway) {
     return { status: "restoring-session", route: "splash", errorCode: null };
   }
 
   // `unknown` before the attempt finishes means we are still deciding; the
   // same `unknown` AFTER it finishes means the service could not be reached,
   // which is a resolved (retryable) state, not an endless splash.
-  if (input.authStatus === "unknown" && !input.restoreResolved) {
+  if (input.authStatus === "unknown" && !input.restoreResolved && !openAnyway) {
     return { status: "restoring-session", route: "splash", errorCode: null };
   }
 

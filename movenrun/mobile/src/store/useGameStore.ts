@@ -13,7 +13,8 @@ import {
   mergeVerification,
   type VerifiedMovementRecord,
 } from "@/lib/verifiedMovement";
-import { getLocalDateKey, daysBetween } from "@/lib/date";
+import { guardGameStorage } from "@/services/gameStorage";
+import { currentStreak, getLocalDateKey, daysBetween } from "@/lib/date";
 import { recordEstimate, settle, type MovementXpEntry } from "@/lib/movementXp";
 import { sessionXp } from "@/services/moveSession";
 import { migrateZonesToRealGeography, ZONE_GEOGRAPHY_VERSION } from "@/lib/zoneMigration";
@@ -132,6 +133,8 @@ interface GameState {
   firstRun: FirstRunState;
   /** Hydration flag so the UI can wait for AsyncStorage before rendering. */
   _hydrated: boolean;
+  /** The saved game could not be read. Nothing is written while this holds. */
+  _loadFailed: boolean;
 
   /**
    * Record a settled verification for a session.
@@ -187,6 +190,14 @@ interface GameState {
   reset: () => Promise<void>;
 }
 
+const GAME_STORAGE_NAME = "movenrun-game-v1";
+const gameStorage = guardGameStorage(AsyncStorage, GAME_STORAGE_NAME, { today: getLocalDateKey });
+
+/** Read the saved game again after it could not be read. */
+export async function retryGameLoad(): Promise<void> {
+  await useGameStore.persist.rehydrate();
+}
+
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -212,6 +223,7 @@ export const useGameStore = create<GameState>()(
       viewedRouteProof: false,
       firstRun: { ...FRESH_FIRST_RUN },
       _hydrated: false,
+      _loadFailed: false,
 
       startQuest: (questId) => {
         if (!get()._hydrated || !questService.getQuestById(questId)) return null;
@@ -474,7 +486,7 @@ export const useGameStore = create<GameState>()(
            key, their own retention policy), so clearing the store alone would
            leave them behind — orphaned precise location belonging to an account
            the user believes they have just wiped. */
-        return discardPendingVerifications().then(() => {
+        return discardPendingVerifications().then(() => gameStorage.forgetCopies()).then(() => {
           set({
             questAttempt: null,
             totalXp: 0,
@@ -500,8 +512,8 @@ export const useGameStore = create<GameState>()(
       },
     }),
     {
-      name: "movenrun-game-v1",
-      storage: createJSONStorage(() => AsyncStorage),
+      name: GAME_STORAGE_NAME,
+      storage: createJSONStorage(() => gameStorage),
       version: ZONE_GEOGRAPHY_VERSION,
       // Older persisted state (PR #3) has no `completedQuestIds`; pre-territory
       // state (v2) has no `zones`; pre-defend state (v3) zones lack the defend
@@ -595,14 +607,20 @@ export const useGameStore = create<GameState>()(
         delete state.hasOnboarded;
         return state as GameState;
       },
-      // Don't persist the transient hydration flag.
-      partialize: ({ _hydrated, ...rest }) => rest,
+      // Don't persist the transient load flags.
+      partialize: ({ _hydrated, _loadFailed, ...rest }) => rest,
       // Flip the hydration flag once AsyncStorage has loaded so screens can
       // avoid a flash of empty (zeroed) data on cold start.
-      onRehydrateStorage: () => () => {
+      onRehydrateStorage: () => (_state, error) => {
+        if (error !== undefined) {
+          /* Opening as a new player would write an empty game over this one. */
+          gameStorage.block();
+          useGameStore.setState({ _loadFailed: true });
+          return;
+        }
         const attempt = useGameStore.getState().questAttempt;
         // Only committed foreground time survives a restart; offline time never earns XP.
-        useGameStore.setState({ _hydrated: true,
+        useGameStore.setState({ _hydrated: true, _loadFailed: false,
           ...(attempt?.status === "active" ? { questAttempt: { ...attempt, status: "paused" as const } } : {}),
         });
       },
@@ -613,6 +631,11 @@ export const useGameStore = create<GameState>()(
 /** Has the user finished *any* quest today (drives the "you've moved" banner)? */
 export function useCompletedToday(): boolean {
   return useGameStore((s) => s.lastActiveDay === getLocalDateKey());
+}
+
+/** The streak to show: 0 once a day has been missed. Never read `streak` in a screen. */
+export function useStreak(): number {
+  return useGameStore((s) => currentStreak(s.streak, s.lastActiveDay));
 }
 
 /** Quest ids the user has already completed (and been awarded XP for) today. */

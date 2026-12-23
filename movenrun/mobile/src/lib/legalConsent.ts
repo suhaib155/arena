@@ -96,7 +96,7 @@ export function consentErrorMessage(code: string | null | undefined): string | n
  * Terms and Privacy Policy are one tap away.
  */
 export const CONSENT_SUMMARY: readonly string[] = Object.freeze([
-  "Location: used only while a move is running, to measure it. Never in the background.",
+  "Location: used during a move, and to centre the map on Home and Map. Never in the background.",
   "Fair play: we check saved moves for cheating and keep a flag and a one-way route code. Raw GPS points are not stored.",
   "Your account: your email or wallet address and your verified moves. No ads.",
   "You can delete your account at any time in Account security.",
