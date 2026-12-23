@@ -202,3 +202,41 @@ test("the session screen measures with the session clock and reads health from f
   assert.match(code, /createFixHealth\(/);
   assert.match(code, /setInterval\(\(\) => refreshSignal\(/, "health is re-read on a timer");
 });
+
+test("the clock reads whole milliseconds even when the monotonic source has fractions", () => {
+  let mono = 812.4375;
+  const clock = createSessionClock(() => EPOCH, () => mono);
+  let previous = clock.now();
+  assert.equal(previous, EPOCH);
+  for (let i = 0; i < 5_000; i++) {
+    mono += 0.7312;
+    const t = clock.now();
+    assert.ok(Number.isInteger(t), `${t} is not whole`);
+    assert.ok(t >= previous);
+    previous = t;
+  }
+  /* Rounded on the way out, never accumulated: still within a millisecond. */
+  assert.ok(Math.abs(previous - (EPOCH + 5_000 * 0.7312)) <= 1);
+});
+
+test("the runtime's own clock source yields whole milliseconds", () => {
+  const clock = createSessionClock();
+  assert.equal(clock.monotonic, true);
+  for (let i = 0; i < 2_000; i++) assert.ok(Number.isInteger(clock.now()));
+});
+
+test("catching up to a fix never leaves the clock a millisecond before it", () => {
+  for (let i = 0; i < 2_000; i++) {
+    let wall = EPOCH;
+    let mono = 100 + i * 0.137;
+    const clock = createSessionClock(() => wall, () => mono);
+    mono += i * 1.313;
+    wall += i * 1.313;
+    clock.suspend();
+    wall += 60_000; // the phone slept; the monotonic source did not count it
+    clock.resume();
+    const fixAt = EPOCH + 45_000 + i;
+    clock.catchUp(fixAt);
+    assert.ok(clock.now() >= fixAt, `round ${i}: ${clock.now()} < ${fixAt}`);
+  }
+});

@@ -152,8 +152,9 @@ export default function MoveSummaryScreen() {
    * unrelated zone screens. `gestureEnabled: false` in the stack does not cover
    * this — it disables the swipe and has no effect on the hardware button.
    *
-   * Every case now ends the way `Back to Today` does, through `returnToToday`,
-   * which releases the handoff. Registered above the no-session early return,
+   * Every case now ends through `returnToToday`, which releases the handoff.
+   * The `Back to Today` button takes the same path, so an unsaved walk is never
+   * thrown away by one tap without a question. Registered above the no-session early return,
    * because a hook after a conditional return is a hook that does not always
    * run.
    */
@@ -702,7 +703,7 @@ export default function MoveSummaryScreen() {
           label="Back to Today"
           icon="home"
           variant={showFooterSave ? "secondary" : "primary"}
-          onPress={done}
+          onPress={leave}
         />
       </View>
     </Screen>

@@ -91,7 +91,8 @@ export class GpsTracker implements MoveTracker {
       }, (loc) => onPoint({
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
-        timestamp: loc.timestamp,
+        /* Whole milliseconds, like the session clock: iOS reports fractions. */
+        timestamp: Math.floor(loc.timestamp),
         accuracy: loc.coords.accuracy ?? null,
         speed: loc.coords.speed != null && loc.coords.speed >= 0 ? loc.coords.speed : null,
         ...(loc.mocked === true ? { mocked: true } : {}),
