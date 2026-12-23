@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { successFeedback, tapFeedback } from "@/lib/haptics";
 import { LOOP_LAST_FRAME, LOOP_WALK_END } from "@/lib/loopFilm";
-import { colors, EDGE, palette, pressFade, radius, spacing, type } from "@/theme";
+import { colors, EDGE, palette, radius, spacing, type } from "@/theme";
 import { Button } from "./Button";
 import { ConfettiBurst } from "./ConfettiBurst";
 import { LoopFilm } from "./LoopFilm";
@@ -69,7 +69,7 @@ export function DemoLoop({ closed, onClosed }: { closed: boolean; onClosed(): vo
           onPressOut={() => setHolding(false)}
           accessibilityRole="button"
           accessibilityLabel="Hold to walk"
-          style={pressFade([styles.hold, holding ? styles.holdDown : null])}
+          style={[styles.hold, holding ? styles.holdDown : null]}
         >
           <Ionicons name="finger-print" size={30} color={colors.onAction} />
           <Text style={styles.holdText}>{holding ? "Keep holding" : "Hold to walk"}</Text>

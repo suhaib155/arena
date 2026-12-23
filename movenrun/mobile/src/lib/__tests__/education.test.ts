@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createEducationController, EDUCATION_STORAGE_KEY, LEGAL_VERSION, legalAccepted, readEducation, type EducationStorage } from "../education";
+import { createEducationController, EDUCATION_STORAGE_KEY, LEGAL_VERSION, legalAccepted, legalUnanswered, readEducation, type EducationStorage } from "../education";
 
 function backend(initial: string | null = null) {
   let saved = initial;
@@ -21,7 +21,18 @@ test("education parsing retains only three exact boolean topics and the current 
     acceptedVersion: "old-version", coordinates: [12, 77], accountId: "unexpected",
   }));
   assert.deepEqual(parsed, { seen: { territory: true, deeds: false, clubs: false }, acceptedVersion: null, acceptedAt: null });
-  assert.equal(readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION })).acceptedVersion, LEGAL_VERSION);
+  const acceptedAt = "2026-12-23T10:00:00.000Z";
+  assert.equal(readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION, acceptedAt })).acceptedVersion, LEGAL_VERSION);
+});
+
+test("an acceptance from before the age question is asked again, and an unread record is not an answer", () => {
+  const before = readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION }));
+  assert.equal(before.acceptedVersion, null);
+  const read = { ...before, hydrated: true, busy: false, failed: false };
+  assert.equal(legalUnanswered(read), true);
+  assert.equal(legalUnanswered({ ...read, hydrated: false }), false);
+  assert.equal(legalUnanswered({ ...read, failed: true }), false);
+  assert.equal(legalUnanswered({ ...read, acceptedVersion: LEGAL_VERSION, acceptedAt: "2026-12-23T10:00:00.000Z" }), false);
 });
 
 test("automatic guide waits for hydration and is claimed once across racing mounted consumers", async () => {

@@ -279,7 +279,7 @@ export function buildTodayBoard(input: TodayBoardInput): TodayBoard {
     board.push({
       id: "defend",
       title: many ? `Defend ${input.atRiskZoneCount} places` : "Defend your place",
-      detail: "Move through it again to bring its defense back up.",
+      detail: many ? "Move through them again to bring their defense back up." : "Move through it again to bring its defense back up.",
       cta: "Open my map",
       state: "todo",
       action: "territory",

@@ -64,12 +64,14 @@ const Frame = memo(function Frame({ source, size, on }: { source: ImageSourcePro
  * Plays frames `from`..`to`, then either stops or rests and starts again. With
  * Reduce Motion on it goes straight to `to`.
  */
-export function useLoopFrames({ from = 0, to = LOOP_LAST_FRAME, frameMs = 70, restMs }: {
+export function useLoopFrames({ from = 0, to = LOOP_LAST_FRAME, frameMs = 70, restMs, playing = true }: {
   from?: number;
   to?: number;
   frameMs?: number;
   /** Set to repeat: how long the last frame rests before the film restarts. */
   restMs?: number;
+  /** False holds the film where it is, for a screen that is covered. */
+  playing?: boolean;
 } = {}): number {
   const reducedMotion = useReducedMotion();
   const [frame, setFrame] = useState(from);
@@ -78,6 +80,7 @@ export function useLoopFrames({ from = 0, to = LOOP_LAST_FRAME, frameMs = 70, re
       setFrame(to);
       return;
     }
+    if (!playing) return;
     let timer: ReturnType<typeof setTimeout>;
     let at = from;
     const step = () => {
@@ -92,7 +95,7 @@ export function useLoopFrames({ from = 0, to = LOOP_LAST_FRAME, frameMs = 70, re
     };
     step();
     return () => clearTimeout(timer);
-  }, [reducedMotion, from, to, frameMs, restMs]);
+  }, [reducedMotion, from, to, frameMs, restMs, playing]);
   return frame;
 }
 

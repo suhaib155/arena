@@ -68,7 +68,7 @@ export const colors = {
   warning: palette.moveGold,
   text: palette.charcoal,
   textDim: "#5A6B62",
-  textFaint: "#74837B",
+  textFaint: "#63726A",
 } as const;
 
 /** Hex-zone state colors, shared by the territory preview + the future map. */

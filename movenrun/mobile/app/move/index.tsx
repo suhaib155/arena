@@ -6,6 +6,9 @@ import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
+import { ConsentSheet } from "@/components/ConsentSheet";
+import { useEducation } from "@/hooks/useEducation";
+import { legalUnanswered } from "@/lib/education";
 import { IconTile } from "@/components/IconTile";
 import { SkyScene } from "@/components/SkyScene";
 import { UnfinishedWalkCard } from "@/components/UnfinishedWalkCard";
@@ -108,7 +111,21 @@ export default function MoveStartScreen() {
     router.replace({ pathname: "/move/session", params: { mode: "demo" } });
   }, [router]);
 
+  /* A phone that finished first run before the age question existed is asked
+     once here, before its next move. */
+  const unanswered = legalUnanswered(useEducation());
+  const [asking, setAsking] = useState(false);
+
   const onPrimary = () => {
+    if (unanswered) {
+      tapFeedback();
+      setAsking(true);
+      return undefined;
+    }
+    return act();
+  };
+
+  const act = () => {
     switch (readiness.kind) {
       case "ready":
         return startGps();
@@ -177,6 +194,8 @@ export default function MoveStartScreen() {
           </View>
         </FadeSlideIn>
       </ScrollView>
+
+      <ConsentSheet visible={asking} onClose={() => setAsking(false)} onAgreed={() => { setAsking(false); void act(); }} />
 
       {/* One bottom-anchored primary action */}
       <View style={styles.footer}>

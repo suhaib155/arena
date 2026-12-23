@@ -297,7 +297,7 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
     description: "Check your local GPS-quality readiness preview.",
     group: "signal",
     action: "passport",
-    icon: "shield-half-outline",
+    icon: "id-card-outline",
     target: 1,
     priority: 35,
     current: (i) => (i.viewedPassport ? 1 : 0),

@@ -13,11 +13,11 @@ const LANDED_MS = LOOP_LAST_FRAME * FRAME_MS;
 /**
  * The loop-closed moment: the walk is drawn round the block, the block fills
  * and lifts, then the words land with a burst of paper. The caller shows it
- * only when a loop shape was rebuilt from the recorded path, so the moment
- * never celebrates something that did not happen. The words say what
+ * only when the recorded route closed, and `detail` says how: the area where
+ * the path itself drew a shape, otherwise that it came back to its start. The words say what
  * happened; the motion is decoration.
  */
-export const LoopClosedCelebration = memo(function LoopClosedCelebration({ areaLabel, size = 250 }: { areaLabel: string; size?: number }) {
+export const LoopClosedCelebration = memo(function LoopClosedCelebration({ detail, size = 250 }: { detail: string; size?: number }) {
   const reducedMotion = useReducedMotion();
   const frame = useLoopFrames({ frameMs: FRAME_MS });
   const words = useRef(new Animated.Value(0)).current;
@@ -36,7 +36,7 @@ export const LoopClosedCelebration = memo(function LoopClosedCelebration({ areaL
   }, [reducedMotion, words]);
 
   return (
-    <View style={styles.root} accessible accessibilityRole="summary" accessibilityLabel={`Loop closed. ${areaLabel} inside your route.`}>
+    <View style={styles.root} accessible accessibilityRole="summary" accessibilityLabel={`Loop closed. ${detail}.`}>
       <View>
         <LoopFilm frame={frame} size={size} />
         <ConfettiBurst delay={LANDED_MS - 60} />
@@ -49,7 +49,7 @@ export const LoopClosedCelebration = memo(function LoopClosedCelebration({ areaL
         }]}
       >
         <Text style={styles.title}>Loop closed</Text>
-        <Text style={styles.detail}>{areaLabel} inside your route</Text>
+        <Text style={styles.detail}>{detail}</Text>
       </Animated.View>
     </View>
   );

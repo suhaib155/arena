@@ -25,11 +25,13 @@ export function readEducation(raw: string | null): EducationState {
   try { value = raw ? JSON.parse(raw) : null; } catch { value = null; }
   const object = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const seen = object.seen && typeof object.seen === "object" ? object.seen as Record<string, unknown> : {};
-  const accepted = object.acceptedVersion === LEGAL_VERSION;
+  /* The time was first stored together with the age question, so a record
+     without one agreed before the question existed and is asked again. */
+  const accepted = object.acceptedVersion === LEGAL_VERSION && typeof object.acceptedAt === "string";
   return {
     seen: { territory: seen.territory === true, deeds: seen.deeds === true, clubs: seen.clubs === true },
     acceptedVersion: accepted ? LEGAL_VERSION : null,
-    acceptedAt: accepted && typeof object.acceptedAt === "string" ? object.acceptedAt : null,
+    acceptedAt: accepted ? object.acceptedAt as string : null,
   };
 }
 
@@ -37,8 +39,14 @@ export function legalAccepted(state: EducationSnapshot): boolean {
   return state.hydrated && !state.busy && !state.failed && state.acceptedVersion === LEGAL_VERSION;
 }
 
-/** One install-scoped record: three education flags and an affirmative version.
- * No user, location, device identifier, timestamp or credential is stored. */
+/** Known to be unanswered. An unread or unreadable record is not an answer
+ *  either way, so it never stands between a player and their move. */
+export function legalUnanswered(state: EducationSnapshot): boolean {
+  return state.hydrated && !state.failed && state.acceptedVersion === null;
+}
+
+/** One install-scoped record: three education flags, an affirmative version and
+ * when it was given. No user, location, device identifier or credential. */
 export function createEducationController(storage: EducationStorage, now: () => Date = () => new Date()) {
   let snapshot: EducationSnapshot = { ...readEducation(null), hydrated: false, busy: false, failed: false };
   const listeners = new Set<() => void>();

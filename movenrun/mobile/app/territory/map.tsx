@@ -1,30 +1,34 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { AreaMap } from "@/components/AreaMap";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
-import { ZoneSheet } from "@/components/ZoneSheet";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
 import { SectionHeader } from "@/components/SectionHeader";
-import { colors, ink, palette, pressFade, radius, selectionRing, spacing, type } from "@/theme";
+import { colors, pressFade, radius, spacing, tones, type, type ToneName } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
-import { HEALTH_LABEL } from "@/lib/territory";
+import { HEALTH_LABEL, type ZoneHealth } from "@/lib/territory";
 import { buildTerritoryOverview } from "@/lib/territoryMap";
 import { tapFeedback } from "@/lib/haptics";
+
+/** The same colours the place page and the alerts use for each state. */
+const HEALTH_TONE: Record<ZoneHealth, ToneName> = {
+  yours: "positive",
+  atRisk: "urgent",
+  contestedPreview: "urgent",
+  dormant: "neutral",
+};
 
 export default function TerritoryMapScreen() {
   const router = useRouter();
   const zones = useGameStore(s => s.zones);
   const hydrated = useGameStore(s => s._hydrated);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const overview = useMemo(() => buildTerritoryOverview(zones, Date.now()), [zones]);
-  const selected = overview.cells.find(cell => cell.zone.id === selectedId);
   const atRisk = overview.atRisk + overview.contestedPreview + overview.dormant;
 
   return <Screen>
@@ -37,37 +41,24 @@ export default function TerritoryMapScreen() {
         {overview.cells.map(cell => <Pressable
           key={cell.zone.id}
           accessibilityRole="button"
-          accessibilityState={{ selected: cell.zone.id === selectedId }}
+          accessibilityHint="Opens this place"
           accessibilityLabel={`${cell.zone.name}, preview, ${HEALTH_LABEL[cell.status.health]}`}
-          onPress={() => { tapFeedback(); setExpanded(false); setSelectedId(cell.zone.id === selectedId ? null : cell.zone.id); }}
-          style={pressFade([styles.zoneRow, selectionRing(cell.zone.id === selectedId, palette.pulseGreen)])}
+          onPress={() => { tapFeedback(); router.push({ pathname: "/zone/[id]", params: { id: cell.zone.id } }); }}
+          style={pressFade(styles.zoneRow)}
         >
           <GameBadge icon="flag-outline" size={44} />
           <View style={styles.zoneWords}>
             <Text style={styles.zoneName}>{cell.zone.name}</Text>
-            <Text style={styles.zoneHealth}>{HEALTH_LABEL[cell.status.health]}</Text>
+            <Text style={[styles.zoneHealth, { color: tones[HEALTH_TONE[cell.status.health]].ink }]}>{HEALTH_LABEL[cell.status.health]}</Text>
           </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
         </Pressable>)}
       </View> : null}
-      {selected ? <ZoneSheet
-        zoneName={selected.zone.name}
-        statusLabel={`Preview · ${HEALTH_LABEL[selected.status.health]}`}
-        statusColor={palette.pulseGreen}
-        activity="Your recorded progress"
-        actionLabel="View place"
-        onAction={() => router.push({ pathname: "/zone/[id]", params: { id: selected.zone.id } })}
-        expanded={expanded}
-        onToggle={() => setExpanded(value => !value)}
-        onClose={() => setSelectedId(null)}
-        meters={[
-          { label: "Control", value: selected.status.control, color: palette.forest },
-          { label: "Defence", value: selected.status.defense, color: palette.pulseGreen },
-        ]}
-      /> : <View style={styles.context}>
+      <View style={styles.context}>
         <MeterRow items={[{ value: overview.total, label: "Places", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a place to see its progress." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk" onPress={() => router.push("/move")} />
-      </View>}
+      </View>
       <Button label="How my map works" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />
     </ScrollView>
     {hydrated ? <FirstTimeGuide topic="territory" /> : null}
@@ -83,6 +74,6 @@ const styles = StyleSheet.create({
   zoneRow: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
   zoneWords: { flex: 1, gap: 1 },
   zoneName: { ...type.heading, fontSize: 17 },
-  zoneHealth: { ...type.captionStrong, color: ink.green },
+  zoneHealth: { ...type.captionStrong },
   body: { ...type.body },
 });

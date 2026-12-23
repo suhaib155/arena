@@ -29,7 +29,7 @@ test("Collections and passport derive earned versus locked art from their existi
   const collections = screen("collections.tsx");
   const passport = screen("route/passport.tsx");
   assert.ok(collections.includes("<BadgeStamp id={badge.id} status={badge.status}"));
-  assert.ok(collections.includes("{view.unlocked} of {view.total} earned"));
+  assert.ok(collections.includes("{view.unlocked} of {view.total} medals earned"));
   assert.ok(collections.includes("view.collections.map"));
   assert.ok(passport.includes("{hasRoutes ? ("));
   assert.ok(passport.includes("stamps.map"));

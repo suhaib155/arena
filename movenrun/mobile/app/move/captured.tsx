@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react";
-import { BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { BackHandler, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
@@ -32,6 +32,9 @@ const LANDED_MS = (26 - FILM.from) * FRAME_MS;
 export default function ZoneCapturedScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  /* On a short phone the picture gives way, so the result is read whole. */
+  const picture = height < 720 ? 200 : 300;
   const { id, kind, defended } = useLocalSearchParams<{
     id: string;
     kind?: string;
@@ -59,10 +62,10 @@ export default function ZoneCapturedScreen() {
      coordinates and display seed — still held in module memory. Nothing here is
      unsaved: the save that produced this celebration already completed, so
      there is nothing to confirm. */
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { done(); return true; });
     return () => sub.remove();
-  }, [done]);
+  }, [done]));
 
   if (!zone) {
     return (
@@ -89,7 +92,7 @@ export default function ZoneCapturedScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          {isDefend ? <Art name="shield" size={230} /> : <LoopFilm frame={frame} size={300} />}
+          {isDefend ? <Art name="shield" size={Math.min(230, picture)} /> : <LoopFilm frame={frame} size={picture} />}
           <ConfettiBurst delay={isDefend ? 0 : LANDED_MS} spread={190} />
         </View>
         <FadeSlideIn delay={isDefend ? 0 : LANDED_MS - 100}>
@@ -98,7 +101,7 @@ export default function ZoneCapturedScreen() {
             <Text style={styles.name}>{zone.name}</Text>
             {!isDefend && defendedCount > 0 ? (
               <Text style={styles.also}>
-                Also defended {defendedCount} of your place{defendedCount > 1 ? "s" : ""} on the way.
+                Also defended {defendedCount} of your places on the way.
               </Text>
             ) : null}
           </View>

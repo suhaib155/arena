@@ -225,6 +225,6 @@ export function finishedSealLabel(seal: FinishedSeal | null): string {
   const parts: string[] = [];
   if (seal.loops === 1) parts.push("1 loop closed");
   else if (seal.loops > 1) parts.push(`${seal.loops} loops closed`);
-  if (seal.cameHome) parts.push("finished near your start");
+  if (seal.cameHome) parts.push(parts.length > 0 ? "finished near your start" : "Finished near your start");
   return parts.join(" · ");
 }

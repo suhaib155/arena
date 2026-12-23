@@ -42,13 +42,16 @@ test("a stamp carries no reward, rarity or value", () => {
   assert.doesNotMatch(code, /\b(rarity|rare|legendary|reward|MOVE|token|price|value)\b/i);
 });
 
-test("the loop-closed moment is gated on a rebuilt loop and holds still for reduced motion", () => {
+test("the loop-closed moment is gated on a closed route and holds still for reduced motion", () => {
   const celebration = read("src/components/LoopClosedCelebration.tsx");
   assert.match(celebration, /useReducedMotion\(\)/);
   assert.match(celebration, /<LoopFilm/);
 
   const summary = read("app/move/summary.tsx");
-  assert.match(summary, /\{loopShape \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
+  assert.match(summary, /\{loopClosed \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
+  assert.match(summary, /const loopClosed = loopShape !== null \|\| \(seal\?\.sealed === true && saveable && movedOverGround\);/);
+  // The map fills only what the recorded path drew, never a near-start finish.
+  assert.match(summary, /loops=\{loopShape\?\.rings\}/);
 });
 
 test("no artwork file is named for a hexagon or grid", () => {
@@ -89,14 +92,14 @@ test("the title face is bundled with its licence", () => {
 test("the summary and profile show no grid cell counts or cell names", () => {
   const summary = read("app/move/summary.tsx");
   assert.doesNotMatch(summary, /Areas traversed|Common Zone|zone\{zonesTouched/);
-  assert.match(summary, /loopShape \? "Closed loop" : "Your route"/);
+  assert.match(summary, /loopClosed \? "Closed loop" : "Your route"/);
   const profile = read("app/(tabs)/profile.tsx");
   assert.doesNotMatch(profile, /zones to explore|\$\{zones\.length\} zones/);
   assert.doesNotMatch(read("app/territory/map.tsx"), /Preview zones/);
 });
 
 test("no screen prints a map cell id or the grid name for a place", () => {
-  assert.doesNotMatch(read("src/components/ZoneCard.tsx"), /\{zone\.id\}/);
+  assert.doesNotMatch(read("app/territory/map.tsx"), />\{cell\.zone\.id\}/);
   assert.doesNotMatch(read("app/zone/[id].tsx"), />Common Zone</);
   assert.doesNotMatch(read("app/(tabs)/index.tsx"), /Preview zones/);
 });

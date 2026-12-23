@@ -103,7 +103,7 @@ const BADGE_DEFS: BadgeDef[] = [
   // Signal Runner
   { id: "strong-trust", title: "First Strong Route", description: "Record a Strong route-trust result.", collection: "Signal Runner", icon: "ribbon-outline", target: 1, current: (i) => (i.hasStrongTrust ? 1 : 0) },
   { id: "clean-3", title: "3 Clean Routes", description: "Save three routes with no risk flags.", collection: "Signal Runner", icon: "sparkles-outline", target: 3, current: (i) => i.cleanRoutes },
-  { id: "passport-building", title: "Signal Passport", description: "View your Signal Passport.", collection: "Signal Runner", icon: "shield-half-outline", target: 1, current: (i) => (i.viewedPassport ? 1 : 0) },
+  { id: "passport-building", title: "Signal Passport", description: "View your Signal Passport.", collection: "Signal Runner", icon: "id-card-outline", target: 1, current: (i) => (i.viewedPassport ? 1 : 0) },
 
   // Club Starter
   { id: "join-club", title: "Join a Club", description: "Pick a local club.", collection: "Club Starter", icon: "people-outline", target: 1, current: (i) => (i.hasClub ? 1 : 0) },

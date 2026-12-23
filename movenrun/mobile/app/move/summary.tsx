@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
@@ -165,10 +165,12 @@ export default function MoveSummaryScreen() {
     return true;
   }, [done]);
 
-  useEffect(() => {
+  /* Only while this screen is in front: with the share card open, Back belongs
+     to the share card, not to this prompt. */
+  useFocusEffect(useCallback(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", leave);
     return () => sub.remove();
-  }, [leave]);
+  }, [leave]));
 
   if (!session) {
     return (
@@ -262,6 +264,8 @@ export default function MoveSummaryScreen() {
    * shade ground. The zone list this writes to is local preview state that no
    * server has agreed to, and it stays that.
    */
+  const loopClosed = loopShape !== null || (seal?.sealed === true && saveable && movedOverGround);
+
   const captureEligible =
     saveable && evidenceComplete && !alreadySavedToday && candidate !== null && seal?.sealed === true;
 
@@ -428,11 +432,14 @@ export default function MoveSummaryScreen() {
             headline. A reader does not learn a fact twice by reading it twice —
             they start wondering whether the two are different facts. */}
         <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
-          {/* The loop-closed moment, only for a loop rebuilt from the recorded
-              path (the same shape the map fills below). */}
-          {loopShape ? (
+          {/* The loop-closed moment, for a route the game counts as closed. The
+              area is named only when the path itself drew the shape, which is
+              also when the map below fills it. */}
+          {loopClosed ? (
             <FadeSlideIn>
-              <LoopClosedCelebration areaLabel={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} />
+              <LoopClosedCelebration detail={loopShape
+                ? `${formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} inside your route`
+                : "You came back to where you started"} />
             </FadeSlideIn>
           ) : (
             <View style={styles.heroPlain}>
@@ -452,7 +459,7 @@ export default function MoveSummaryScreen() {
         </SkyScene>
 
         <View style={styles.body}>
-        {loopShape ? (
+        {loopClosed ? (
           <DisplayHeading {...result} />
         ) : null}
 
@@ -529,10 +536,10 @@ export default function MoveSummaryScreen() {
                 no cell counts, cell names or tile marks reach the player. */}
             <View style={styles.routeMarkRow}>
               <View style={styles.routeMarkTile}>
-                <Art name={loopShape ? "flag" : "route"} size={50} />
+                <Art name={loopClosed ? "flag" : "route"} size={50} />
               </View>
               <View style={styles.routeMarkText}>
-                <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Your route"}</Text>
+                <Text style={styles.zoneTitle}>{loopClosed ? "Closed loop" : "Your route"}</Text>
                 <Text style={styles.routeMarkDetail}>
                   {session.mode === "demo"
                     ? "Demo walk. Nothing here is saved to your map."

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Alert, AppState, BackHandler, Linking, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -826,6 +826,14 @@ export default function MoveSessionScreen() {
         accessibilityLabel="Map of the route recorded so far"
       />
       <View style={styles.chip} pointerEvents="none"><GpsChip mode={mode} presence={presence} /></View>
+      {/* No room for the loop panel on a short screen, so its one fact sits on
+          the map. */}
+      {compact ? (
+        <View style={[styles.loopPill, sealed ? styles.loopPillClosed : null]} pointerEvents="none">
+          <Ionicons name={sealed ? "checkmark-circle" : "git-branch-outline"} size={16} color={sealed ? colors.onAction : palette.progressGreen} />
+          <Text style={[styles.loopPillText, sealed ? { color: colors.onAction } : null]} maxFontSizeMultiplier={1.4}>{sealPreviewLabel(preview)}</Text>
+        </View>
+      ) : null}
       </View>
 
       {/* Critical metrics and actions remain in the viewport. On constrained
@@ -964,6 +972,9 @@ const styles = StyleSheet.create({
   stage: { flex: 1, minHeight: 0, marginTop: spacing.sm },
   map: { flex: 1, minHeight: 0, borderRadius: radius.xl },
   chip: { position: "absolute", top: spacing.md, left: spacing.md },
+  loopPill: { position: "absolute", left: spacing.md, bottom: spacing.md, maxWidth: "76%", flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: palette.night, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: spacing.md },
+  loopPillClosed: { backgroundColor: colors.action },
+  loopPillText: { ...type.captionStrong, flexShrink: 1, color: colors.onNight },
   middle: { flexGrow: 0, flexShrink: 0, paddingBottom: spacing.md },
   compactMetrics: { marginTop: spacing.xs, gap: spacing.xs },
   metrics: { marginTop: spacing.md, gap: spacing.sm },

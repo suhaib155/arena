@@ -21,7 +21,7 @@
 import { useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/Button";
-import { colors, radius, softTint, spacing, type, fonts } from "@/theme";
+import { colors, ink, radius, softTint, spacing, type, fonts } from "@/theme";
 import {
   authErrorMessage,
   canSubmitEmail,
@@ -202,5 +202,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.lg,
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: { ...type.caption, color: ink.coral },
 });

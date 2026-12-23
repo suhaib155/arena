@@ -88,8 +88,11 @@ export default function CollectionsScreen() {
             </View>
           )}
           <View style={styles.total}>
-            <XPBar progress={view.completionPct / 100} fill={palette.sun} onNight />
-            <Text style={styles.totalText}>{view.unlocked} of {view.total} earned</Text>
+            <XPBar progress={next ? next.current / next.target : 1} fill={palette.sun} onNight />
+            <View style={styles.totalRow}>
+              {next ? <Text style={styles.totalText}>{next.current} of {next.target}</Text> : null}
+              <Text style={styles.totalNote}>{view.unlocked} of {view.total} medals earned</Text>
+            </View>
           </View>
         </SkyScene>
 
@@ -164,6 +167,8 @@ const styles = StyleSheet.create({
   nextTitle: { ...type.title, fontSize: 27, lineHeight: 31, color: colors.onNight },
   nextDetail: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.onNightDim },
   total: { gap: spacing.sm, marginTop: spacing.sm },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
+  totalNote: { ...type.caption, fontSize: 14, color: colors.onNightDim },
   totalText: { ...type.captionStrong, fontSize: 14, color: colors.onNight },
   start: { paddingHorizontal: spacing.lg, gap: spacing.md },
   startText: { ...type.body, textAlign: "center" },

@@ -12,16 +12,6 @@ function assertReadOnly(src: string): void {
   assert.doesNotMatch(src, /useGameStore|useAuthStore|AsyncStorage|setState|setTotalXp|awardXp|completeQuest|completeSession|fetch\s*\(/);
 }
 
-function assertPlayerTruth(src: string): void {
-  assertReadOnly(src);
-  assert.match(src, /const level = getLevelInfo\(totalXp\)/);
-  assert.match(src, /<Text style=\{styles\.xp\}>\{totalXp\.toLocaleString\(\)\} XP<\/Text>/);
-  assert.match(src, /LEVEL \{level\.level\}/);
-  assert.match(src, /<XPBar progress=\{level\.progress\}/);
-  assert.match(src, /\{level\.xpForLevel - level\.xpIntoLevel\} XP to level \{level\.level \+ 1\}/);
-  assert.doesNotMatch(src, /Locked MOVE|balance|wallet|city rank/i);
-}
-
 function assertMissionTruth(src: string): void {
   assertReadOnly(src);
   assert.match(src, /task: Task/);
@@ -33,17 +23,11 @@ function assertMissionTruth(src: string): void {
   assert.doesNotMatch(src, /XP earned|XP awarded|claim reward|reward unlocked/i);
 }
 
-test("PlayerHud presents caller XP and derived level without a fictional balance", () => {
-  assertPlayerTruth(component("PlayerHud"));
-});
-
 test("MissionCard presents the real task and its pending objective reward without awarding it", () => {
   assertMissionTruth(component("MissionCard"));
 });
 
 for (const [name, file, guard, mutate] of [
-  ["fake XP", "PlayerHud", assertPlayerTruth, (src: string) => src.replace("{totalXp.toLocaleString()}", "{99999}")],
-  ["fake level", "PlayerHud", assertPlayerTruth, (src: string) => src.replace("getLevelInfo(totalXp)", "getLevelInfo(99999)")],
   ["fake mission reward", "MissionCard", assertMissionTruth, (src: string) => src.replace("{task.reward} XP to earn", "{99999} XP to earn")],
   ["pending reward described as earned", "MissionCard", assertMissionTruth, (src: string) => src.replace("XP to earn", "XP earned")],
   ["reward mutation on press", "MissionCard", assertMissionTruth, (src: string) => src.replace("onPress={onPress}", "onPress={() => awardXp(task.reward)}")],

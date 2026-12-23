@@ -11,8 +11,9 @@
  * not be advertised as a control), wallet sign-in (it lives in Account), any
  * identifier, token or backend host name, and any permission prompt.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
@@ -34,6 +35,12 @@ import { tapFeedback, successFeedback } from "@/lib/haptics";
 
 const FILM = { frameMs: 90, restMs: 2200 } as const;
 
+/** Its own component, so a frame redraws the picture and not the screen. */
+function WelcomeFilm({ size, playing }: { size: number; playing: boolean }) {
+  const frame = useLoopFrames({ ...FILM, playing });
+  return <LoopFilm frame={frame} size={size} style={styles.film} />;
+}
+
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -44,7 +51,6 @@ export default function WelcomeScreen() {
   const chooseLocalBeta = useGameStore((s) => s.chooseLocalBeta);
   const markSignedIn = useGameStore((s) => s.markSignedIn);
   const firstRunStage = useGameStore((s) => s.firstRun.stage);
-  const frame = useLoopFrames(FILM);
 
   const backendConfigured = isBackendConfigured();
   const busy = isAuthBusy(operation);
@@ -58,6 +64,11 @@ export default function WelcomeScreen() {
 
   /* Whatever the player tapped waits here while the sheet is open. */
   const [asking, setAsking] = useState(false);
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    return () => setFocused(false);
+  }, []));
   const answer = useRef<((agreed: boolean) => void) | null>(null);
   const confirmStart = (): Promise<boolean> => {
     if (accepted) return Promise.resolve(true);
@@ -99,7 +110,7 @@ export default function WelcomeScreen() {
           <Text style={styles.brand}>MovenRun</Text>
         </View>
 
-        <LoopFilm frame={frame} size={film} style={styles.film} />
+        <WelcomeFilm size={film} playing={focused && !asking} />
 
         <View style={styles.words}>
           <Text style={styles.h1} accessibilityRole="header">Make the city your playground.</Text>

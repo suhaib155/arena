@@ -40,7 +40,7 @@ export function AreaMap({ style, hero = false, overlay, idle }: {
   const explains = area.status !== "Find your area" && area.status !== "Your area";
   return <View style={[styles.frame, hero ? styles.hero : styles.card, style]}>
     {shown
-      ? <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} live={!!area.point} showStartMarker={false} style={styles.map} accessibilityLabel="Map of your area" />
+      ? <MovenMap key={area.viewportGeneration} ref={map} currentLocation={area.point} live={!!area.point} showStartMarker={false} controlsInset={PILL_HEIGHT + spacing.sm} style={styles.map} accessibilityLabel="Map of your area" />
       : <SkyScene style={styles.map}>
         <View style={styles.idle}>{idle ?? <Art name="map" size={150} />}</View>
       </SkyScene>}
@@ -66,6 +66,8 @@ function MapPill({ label, icon, onPress, hint, busy }: { label: string; icon: "l
   </ScalePress>;
 }
 
+const PILL_HEIGHT = 48;
+
 const styles = StyleSheet.create({
   frame: { overflow: "hidden", backgroundColor: colors.primaryDim },
   card: { minHeight: 250, borderRadius: radius.xl, ...shadows.card },
@@ -75,6 +77,6 @@ const styles = StyleSheet.create({
   controls: { position: "absolute", left: spacing.md, right: spacing.md, bottom: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   statusSlot: { flexShrink: 1 },
   status: { ...type.captionStrong, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.md, overflow: "hidden", paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  pill: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, ...shadows.card },
+  pill: { minHeight: PILL_HEIGHT, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, ...shadows.card },
   pillText: { fontFamily: fonts.bold, fontSize: 14.5, color: colors.text },
 });

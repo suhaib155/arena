@@ -122,6 +122,9 @@ interface MovenMapProps {
   paused?: boolean;
   /** Allow panning and zooming, and show the camera controls. */
   interactive?: boolean;
+  /** Lifts the camera controls clear of whatever the caller draws at the
+   *  bottom of the map. */
+  controlsInset?: number;
   style?: StyleProp<ViewStyle>;
   /** Describes the map to a screen reader. */
   accessibilityLabel?: string;
@@ -172,6 +175,7 @@ function MovenMapView(
     showStartMarker = true,
     paused = false,
     interactive = true,
+    controlsInset = 0,
     style,
     accessibilityLabel = "Map of your route",
   }: MovenMapProps,
@@ -328,7 +332,7 @@ function MovenMapView(
       ) : null}
 
       {interactive ? (
-        <View style={styles.controls}>
+        <View style={[styles.controls, controlsInset ? { bottom: spacing.md + controlsInset } : null]}>
           {/* Only offered once it would do something: while the camera is
               already following, a recentre control is a button that does
               nothing, and a control that does nothing teaches the player to

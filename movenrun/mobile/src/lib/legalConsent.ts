@@ -114,7 +114,7 @@ export function underAgeNotice(): string {
 
 /** The three lines everyone reads before the first move, guest or not. */
 export const FIRST_NOTICE: readonly { art: "pin" | "phone" | "shield"; text: string }[] = Object.freeze([
-  { art: "pin", text: "Location is used only while a move is running, to measure it. Never in the background." },
+  { art: "pin", text: "Location measures your move and shows your map while the app is open. Never in the background." },
   { art: "phone", text: "As a guest, your moves stay on this phone. If you sign in, saving a move sends its route to MovenRun to check the distance." },
   { art: "shield", text: "No ads. You can delete your account at any time in Account security." },
 ]);

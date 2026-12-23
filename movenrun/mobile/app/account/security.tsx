@@ -14,7 +14,7 @@ import { Badge } from "@/components/Badge";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHero } from "@/components/PageHero";
 import { SectionHeader } from "@/components/SectionHeader";
-import { colors, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { PublicSessionSummary } from "@/services/identityApi";
 import {
@@ -387,5 +387,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.lg,
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: { ...type.caption, color: ink.coral },
 });

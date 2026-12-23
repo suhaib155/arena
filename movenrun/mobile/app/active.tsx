@@ -143,7 +143,7 @@ export default function ActiveQuestScreen() {
           <Text style={styles.timer} maxFontSizeMultiplier={1.2}>{mmss(remaining)}</Text>
           <Text style={styles.state}>{paused ? "Paused" : "Keep moving"}</Text>
         </ProgressRing>
-        <Text style={styles.reward}>+{quest.xpReward} XP when you finish</Text>
+        <Text style={styles.reward}>+{quest.xpReward} XP when the timer ends</Text>
       </View>
 
       <View style={styles.controls}>
@@ -163,6 +163,7 @@ export default function ActiveQuestScreen() {
         <Button
           label="Finish"
           icon="checkmark"
+          variant="dark"
           onPress={finish}
           disabled={!attempt || !hydrated}
           style={styles.control}

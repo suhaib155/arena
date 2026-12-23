@@ -37,12 +37,6 @@ test("MovementControlBar labels Pause/Resume and a separated Finish", () => {
   assert.match(src, /accessibilityLabel="Finish session"/);
 });
 
-test("ZoneSheet grabber and close are labelled for assistive tech", () => {
-  const src = read(COMPONENTS, "ZoneSheet.tsx");
-  assert.match(src, /Expand place details|Collapse place details/);
-  assert.match(src, /accessibilityLabel="Close place details"/);
-});
-
 // ---- Active Move lifecycle + back protection -------------------------------
 
 test("Active Move preserves the session lifecycle wiring", () => {

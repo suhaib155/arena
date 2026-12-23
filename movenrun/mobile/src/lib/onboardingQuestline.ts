@@ -134,7 +134,7 @@ const STEP_DEFS: StepDef[] = [
     id: "passport",
     title: "View your Signal Passport",
     description: "Check your local GPS-quality readiness preview.",
-    icon: "shield-half-outline",
+    icon: "id-card-outline",
     action: "passport",
     ctaLabel: "View Passport",
     done: (i) => i.viewedPassport,
