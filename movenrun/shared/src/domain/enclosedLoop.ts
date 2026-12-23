@@ -47,9 +47,10 @@
  *
  * Pure: no I/O and no clock.
  */
-import { hasEvidenceBreak } from "./evidence";
+import { hasExplicitBreak } from "./evidence";
 import { EARTH_RADIUS_M, haversineMeters, projector, RouteGeometryError, segmentCrossing, type PlanarPoint, type Projector } from "./geo";
 import type { GeoCoordinate } from "./h3";
+import { isUnobservedBridge } from "./measurement";
 import type { PauseSource } from "./sealing";
 
 export interface EnclosedLoopRule {
@@ -59,6 +60,14 @@ export interface EnclosedLoopRule {
   maxStepMeters: number;
   /** Longest time between consecutive accepted fixes that counts as observed. */
   maxStepMs: number;
+  /**
+   * A stop: standing still gives no accepted fix, so the next one can come much
+   * later. Up to this distance and time the two sides still belong together.
+   * The step is no longer than a closing edge the rule already accepts, so a
+   * stop cannot make a loop that going round did not.
+   */
+  maxStillMeters: number;
+  maxStillMs: number;
   /** Fastest observed step (the on-foot policy's limit). */
   maxSpeedMetersPerSecond: number;
   /** Longest closing edge with a good signal, and the ceiling it may grow to with a weak one. */
@@ -95,6 +104,8 @@ export const ENCLOSED_LOOP_V2: Readonly<EnclosedLoopRule> = Object.freeze({
   version: 2,
   maxStepMeters: 120,
   maxStepMs: 120_000,
+  maxStillMeters: 60,
+  maxStillMs: 1_800_000,
   maxSpeedMetersPerSecond: 12,
   minClosureMeters: 60,
   maxClosureMeters: 75,
@@ -118,6 +129,7 @@ export function enclosedLoopRuleProblems(r: EnclosedLoopRule): string[] {
   if (r.name !== "enclosed-loop" || r.version !== 2) p.push("unknown enclosed loop rule");
   if (!(r.maxStepMeters > 0 && r.maxStepMeters <= 200)) p.push("observed step must be above 0 and at most the 200 m continuity break");
   if (!(r.maxStepMs > 0)) p.push("observed step time must be positive");
+  if (!(r.maxStillMeters >= 0 && r.maxStillMeters <= r.maxClosureMeters && r.maxStillMs >= r.maxStepMs)) p.push("a stop may not be longer than a closing edge");
   if (!(r.maxSpeedMetersPerSecond > 0 && r.maxSpeedMetersPerSecond <= 12)) p.push("observed step speed may not exceed the on-foot policy's 12 m/s");
   if (!(r.minClosureMeters >= 0 && r.minClosureMeters <= r.maxClosureMeters && r.maxClosureMeters <= r.maxStepMeters)) p.push("closing edge may not be longer than an observed step");
   if (!(r.simplifyMeters >= 0 && r.simplifyMeters <= 50)) p.push("simplification must be 0 to 50 m");
@@ -400,10 +412,12 @@ function uncertaintyOf(fixes: readonly LoopFix[], idx: readonly number[]): numbe
 }
 
 function observed(a: LoopFix, b: LoopFix, pauses: PauseSource, rule: EnclosedLoopRule): boolean {
-  if (hasEvidenceBreak(a, b, pauses)) return false;
+  if (hasExplicitBreak(a, b, pauses)) return false;
   const dt = b.timestamp - a.timestamp;
-  if (!(dt > 0) || dt > rule.maxStepMs) return false;
+  if (!(dt > 0)) return false;
   const d = haversineMeters(a, b);
+  if (dt > rule.maxStepMs) return dt <= rule.maxStillMs && d <= rule.maxStillMeters;
+  if (isUnobservedBridge(a, b)) return false;
   return d <= rule.maxStepMeters && d / (dt / 1000) <= rule.maxSpeedMetersPerSecond;
 }
 

@@ -180,3 +180,26 @@ test("a loop closed in good signal stays closed when an hour of poor signal foll
     assert.equal(evaluateEnclosedLoop([...loop, ...after]).enclosed, true, `seed ${seed}`);
   }
 });
+
+/** The same route with a rest of `ms` before fix `index`; the phone gives no accepted fix while standing. */
+const rest = (route: LoopFix[], index: number, ms: number) =>
+  route.map((f, i) => (i < index ? f : { ...f, timestamp: f.timestamp + ms }));
+
+test("stopping to talk halfway round does not keep the loop open", () => {
+  const route = walk(block(250, 150), { noise: 3 });
+  for (const minutes of [2, 4, 10, 29]) {
+    assert.equal(evaluateEnclosedLoop(rest(route, 25, minutes * 60_000)).enclosed, true, `${minutes} minutes`);
+  }
+  assert.equal(evaluateEnclosedLoop(rest(route, 25, 40 * 60_000)).enclosed, false, "too long to be one walk");
+});
+
+test("a rest joins only what is close by, never across a pause or a missing stretch", () => {
+  const route = walk(block(250, 150));
+  const missing = rest(route, 25, 180_000).filter((_, i) => i < 20 || i >= 25);
+  assert.equal(evaluateEnclosedLoop(missing).enclosed, false, "84 m nobody saw");
+  const rested = rest(route, 25, 180_000);
+  const at = rested[24]!.timestamp + 60_000;
+  assert.equal(evaluateEnclosedLoop(rested, [{ startedAt: at, endedAt: at + 30_000 }]).enclosed, false);
+  const thereAndBack = walk([[0, 0], [600, 0], [0, 0]], { noise: 4 });
+  assert.equal(evaluateEnclosedLoop(rest(thereAndBack, 43, 300_000)).enclosed, false);
+});

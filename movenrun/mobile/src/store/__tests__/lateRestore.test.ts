@@ -61,10 +61,10 @@ test("once the wait is over, an unsaved walk is offered before a new one can rep
 });
 
 test("a sign-in found to be over does not erase the walk on screen; it waits for it", async (t: TestContext) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const s = await slowStart();
   state().continueWithoutWaiting();
   const walkClosed = holdForWalk();
-  t.mock.timers.enable({ apis: ["setTimeout"] });
   s.answer(false);
   await settle();
   assert.equal(s.erased(), 0);

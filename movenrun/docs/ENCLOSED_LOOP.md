@@ -13,6 +13,8 @@ local capture all use that answer.
 - The loop must hold at least 2,000 m² and be at least 25 m wide on average. Weak
   GPS raises the width.
 - A loop never runs across a pause or a stretch the phone did not see.
+- Stopping to talk or wait, with the app open, does not break the route for up to
+  30 minutes.
 - A look at another app for up to 45 seconds does not break the route, if the next
   position is one an ordinary step reaches.
 
@@ -35,6 +37,10 @@ The columns are the typical GPS error the phone reports.
 | There and back, 20 m apart | 0 | 9 | 9 | 2 | 0 |
 | Three sides of a 200 m block, gap 110 m | 0 | 0 | 0 | 0 | 3 |
 | Standing, pacing, one-way walks | 0 | 0 | 0 | 0 | 0 |
+
+Accuracy that changes along the walk is harder: there-and-back walks on two sides
+of a wide street, 20 m apart, closed in up to a third of such simulations, and on
+the same pavement in up to 8 of 100.
 
 These are simulations. About twenty recorded walks are needed before the numbers
 can be called right, above all in narrow lanes and between tall buildings.
