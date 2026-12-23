@@ -47,6 +47,7 @@ import { successFeedback, tapFeedback } from "@/lib/haptics";
    movement session apart from an indoor warmup quest. */
 import { movementXpLabel, movementXpStatus } from "@/lib/movementXp";
 import { SESSION_QUEST_ID } from "@/lib/sessionQuest";
+import { refusalReason } from "@/lib/refusalReason";
 import { sessionXpLeft } from "@/lib/sessionXpDay";
 import { defendedToday } from "@/lib/territory";
 import { backIntent, returnToToday, type BackContext } from "@/lib/todayNavigation";
@@ -517,7 +518,9 @@ export default function MoveSummaryScreen() {
 
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
           <Text style={styles.zoneTitle}>{verificationLabel(verification)}</Text>
-          <Text style={styles.sealLine}>{LOOP_CHECK_NOTE}</Text>
+          <Text style={styles.sealLine}>
+            {verification.kind === "rejected" ? refusalReason(verification.reasons) : LOOP_CHECK_NOTE}
+          </Text>
         </View> : null}
 
         {/* Rewards — only when there's a real reward to bank; always local preview */}
