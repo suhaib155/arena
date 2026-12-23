@@ -147,12 +147,13 @@ test("caller cannot substitute another attempt, shorten definition, or inflate i
   assert.equal(outcome.xpGained, 120);
 });
 
-test("GPS summary reward path retains its existing independent saveability caller gate", async () => {
+test("a walk earns without a timed attempt, up to the day's limit", async () => {
   const { store } = await loadStore();
   const quest = { ...questService.getQuestById("sunrise-sprint")!, id: "move-session", xpReward: 35 };
   assert.equal(store.getState().completeQuest(quest).xpGained, 35);
+  assert.equal(store.getState().completeQuest({ ...quest, xpReward: 290 }).xpGained, 265);
   assert.equal(store.getState().completeQuest(quest).xpGained, 0);
-  assert.equal(store.getState().totalXp, 35);
+  assert.equal(store.getState().totalXp, 300);
 });
 
 test("reset removes the persisted attempt; hydration is required before starting", async () => {

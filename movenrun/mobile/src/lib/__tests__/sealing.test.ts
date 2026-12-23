@@ -247,7 +247,7 @@ test("an unsealed route cannot create new local territory", () => {
   );
   assert.match(
     screen,
-    /captureEligible =\s*saveable && evidenceComplete && !alreadySavedToday && candidate !== null && seal\?\.sealed === true;/,
+    /captureEligible =\s*saveable && !saved && evidenceComplete && candidate !== null && seal\?\.sealed === true;/,
     "the eligibility the screen shows is not gated on sealing either",
   );
 
