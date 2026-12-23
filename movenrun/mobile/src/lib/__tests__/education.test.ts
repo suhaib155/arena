@@ -31,7 +31,8 @@ test("an acceptance from before the age question is asked again, and an unread r
   const read = { ...before, hydrated: true, busy: false, failed: false };
   assert.equal(legalUnanswered(read), true);
   assert.equal(legalUnanswered({ ...read, hydrated: false }), false);
-  assert.equal(legalUnanswered({ ...read, failed: true }), false);
+  assert.equal(legalUnanswered({ ...read, failed: true, unread: true }), false);
+  assert.equal(legalUnanswered({ ...read, failed: true }), true, "an answer that could not be saved is still owed");
   assert.equal(legalUnanswered({ ...read, acceptedVersion: LEGAL_VERSION, acceptedAt: "2026-12-23T10:00:00.000Z" }), false);
 });
 

@@ -117,7 +117,9 @@ function TabButton({
       selected={isTab ? active : undefined}
       accessibilityLabel={label}
     >
-      <View style={[styles.glyph, active ? styles.glyphActive : null]}>
+      {/* Remounted when it changes: Android keeps square corners on a view that
+          only gains its fill later. */}
+      <View key={active ? "on" : "off"} style={[styles.glyph, active ? styles.glyphActive : null]}>
         <Ionicons name={icon} size={23} color={color} />
       </View>
       <Text style={[styles.tabLabel, { color, fontFamily: active ? fonts.bold : fonts.regular }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</Text>

@@ -152,7 +152,7 @@ export default function ResultScreen() {
   };
 
   return (
-    <Screen edgeTop={false} style={styles.screen}>
+    <Screen edgeTop={false} nightTop style={styles.screen}>
       <NightStatusBar />
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}

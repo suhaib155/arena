@@ -56,7 +56,7 @@ export default function RoutePassportScreen() {
   const hasRoutes = p.reviewedRouteCount > 0;
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Passport"
@@ -68,7 +68,7 @@ export default function RoutePassportScreen() {
             <StatStrip
               onNight
               stats={[
-                { value: `${p.reviewedRouteCount}`, label: "moves" },
+                { value: `${p.reviewedRouteCount}`, label: p.reviewedRouteCount === 1 ? "move" : "moves" },
                 { value: `${p.averageTrustScore}`, label: "GPS quality" },
                 { value: `${p.cleanRouteStreak}`, label: "clean in a row" },
               ]}

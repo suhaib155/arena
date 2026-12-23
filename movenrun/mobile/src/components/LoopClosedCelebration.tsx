@@ -14,7 +14,7 @@ const LANDED_MS = LOOP_LAST_FRAME * FRAME_MS;
  * The loop-closed moment: the walk is drawn round the block, the block fills
  * and lifts, then the words land with a burst of paper. The caller shows it
  * only when the recorded route closed, and `detail` says how: the area where
- * the path itself drew a shape, otherwise that it came back to its start. The words say what
+ * the path itself drew a shape, otherwise how the route met itself. The words say what
  * happened; the motion is decoration.
  */
 export const LoopClosedCelebration = memo(function LoopClosedCelebration({ detail, size = 250 }: { detail: string; size?: number }) {

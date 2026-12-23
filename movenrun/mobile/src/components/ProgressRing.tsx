@@ -25,12 +25,13 @@ export function ProgressRing({ progress, size, stroke, track = colors.surfaceAlt
   return (
     <View style={{ width: size, height: size }}>
       <View style={[ring, { borderColor: track, backgroundColor: face }]} />
-      <View style={[half, { right: 0 }]}>
+      {/* An empty half is not drawn: its edge would show as a hairline. */}
+      {p > 0 ? <View style={[half, { right: 0 }]}>
         <View style={[ring, styles.halfRing, { right: 0, borderTopColor: fill, borderRightColor: fill }, turn(-135 + Math.min(p, 0.5) * 360)]} />
-      </View>
-      <View style={[half, { left: 0 }]}>
+      </View> : null}
+      {p > 0.5 ? <View style={[half, { left: 0 }]}>
         <View style={[ring, styles.halfRing, { left: 0, borderBottomColor: fill, borderLeftColor: fill }, turn(-135 + Math.max(p - 0.5, 0) * 360)]} />
-      </View>
+      </View> : null}
       <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
     </View>
   );

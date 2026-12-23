@@ -14,6 +14,8 @@ export interface EducationSnapshot extends EducationState {
   hydrated: boolean;
   busy: boolean;
   failed: boolean;
+  /** The stored record could not be read, so what it says is unknown. */
+  unread?: boolean;
 }
 export interface EducationStorage {
   getItem(key: string): Promise<string | null>;
@@ -39,10 +41,11 @@ export function legalAccepted(state: EducationSnapshot): boolean {
   return state.hydrated && !state.busy && !state.failed && state.acceptedVersion === LEGAL_VERSION;
 }
 
-/** Known to be unanswered. An unread or unreadable record is not an answer
- *  either way, so it never stands between a player and their move. */
+/** Known to be unanswered. A record that could not be read is not an answer
+ *  either way, so it never stands between a player and their move. An answer
+ *  that could not be saved is still owed. */
 export function legalUnanswered(state: EducationSnapshot): boolean {
-  return state.hydrated && !state.failed && state.acceptedVersion === null;
+  return state.hydrated && !state.unread && state.acceptedVersion === null;
 }
 
 /** One install-scoped record: three education flags, an affirmative version and
@@ -64,7 +67,7 @@ export function createEducationController(storage: EducationStorage, now: () => 
         const state = readEducation(await storage.getItem(EDUCATION_STORAGE_KEY));
         publish({ ...state, hydrated: true, failed: false });
       } catch {
-        publish({ hydrated: true, failed: true });
+        publish({ hydrated: true, failed: true, unread: true });
       }
     })();
     return hydration;
@@ -78,7 +81,7 @@ export function createEducationController(storage: EducationStorage, now: () => 
       const next = change({ seen: snapshot.seen, acceptedVersion: snapshot.acceptedVersion, acceptedAt: snapshot.acceptedAt });
       try {
         await storage.setItem(EDUCATION_STORAGE_KEY, JSON.stringify(next));
-        publish({ ...next, failed: false });
+        publish({ ...next, failed: false, unread: false });
         succeeded = true;
       } catch {
         publish({ failed: true });

@@ -1,17 +1,20 @@
 import { ReactNode } from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, spacing } from "@/theme";
+import { colors, palette, spacing } from "@/theme";
 
 interface ScreenProps {
   children: ReactNode;
   /** Apply top safe-area padding (screens without a header want this). */
   edgeTop?: boolean;
+  /** For a night hero that scrolls: keeps the strip behind the light system
+   *  icons dark once the ivory page has scrolled up under them. */
+  nightTop?: boolean;
   style?: ViewStyle;
 }
 
 /** Full-bleed dark background with safe-area handling. */
-export function Screen({ children, edgeTop = true, style }: ScreenProps) {
+export function Screen({ children, edgeTop = true, nightTop = false, style }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -22,11 +25,13 @@ export function Screen({ children, edgeTop = true, style }: ScreenProps) {
       ]}
     >
       {children}
+      {nightTop ? <View pointerEvents="none" style={[styles.nightTop, { height: insets.top }]} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  nightTop: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: palette.skyTop },
   root: {
     flex: 1,
     backgroundColor: colors.bg,

@@ -115,7 +115,7 @@ export default function WalletsScreen() {
   };
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <PageHero title="Wallets" headline="Your wallets, your keys." art="lock" />
         <View style={styles.content}>

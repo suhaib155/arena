@@ -76,7 +76,7 @@ export default function AccountScreen() {
 
   if (status === "signedIn" && user) {
     return (
-      <Screen edgeTop={false} style={styles.page}>
+      <Screen edgeTop={false} nightTop style={styles.page}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <PageHero title="Account" headline="You're signed in." detail="Your verified moves are safe in your account." art="person" />
           <View style={styles.content}>
@@ -122,7 +122,7 @@ export default function AccountScreen() {
   }
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <PageHero
           title="Account"

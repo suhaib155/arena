@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: radius.xl + 6,
     borderBottomRightRadius: radius.xl + 6,
   },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginBottom: spacing.xs },
   copy: { flex: 1, gap: spacing.xs },
   headline: { ...type.display, fontSize: 30, lineHeight: 34, color: colors.onNight },
   detail: { ...type.body, color: colors.onNightDim },

@@ -21,7 +21,7 @@ const HEALTH_TONE: Record<ZoneHealth, ToneName> = {
   yours: "positive",
   atRisk: "urgent",
   contestedPreview: "urgent",
-  dormant: "neutral",
+  dormant: "urgent",
 };
 
 export default function TerritoryMapScreen() {

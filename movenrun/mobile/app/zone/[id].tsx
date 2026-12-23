@@ -117,7 +117,7 @@ export default function ZoneDetailScreen() {
   const healthy = status.health === "yours";
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The hero names the place and never its cell id: an id means nothing
             to a player, and is location data once it leaves the screen. */}

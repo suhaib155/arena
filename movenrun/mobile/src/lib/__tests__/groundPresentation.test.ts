@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ART_NAMES, artForIcon } from "../art";
 import { LAND_STAGES, landName, landStage, nextLandAddition } from "../land";
+import { loopMoment } from "../loopMoment";
 import { LOOP_LAST_FRAME, LOOP_WALK_END } from "../loopFilm";
 import { MOVE_STYLES, firstLoopDistance, firstLoopProgress, readMoveStyle } from "../moveStyle";
 import { formatQuestDuration } from "../questText";
@@ -71,4 +72,17 @@ test("a warmup's length reads as words", () => {
   assert.equal(formatQuestDuration(45), "45 sec");
   assert.equal(formatQuestDuration(120), "2 min");
   assert.equal(formatQuestDuration(90), "1 min 30 sec");
+});
+
+test("the loop-closed moment is earned by a shape, a crossing or a real way round", () => {
+  const at = (latitude: number, timestamp: number) => ({ latitude, longitude: 77.2, timestamp, accuracy: 5 });
+  // About 111 m apart: a straight walk that ends inside the start radius.
+  const points = [at(28.5, 0), at(28.501, 300_000)];
+  const home = { sealed: true, loops: 0, cameHome: true };
+  assert.equal(loopMoment({ seal: home, hasShape: false, points, distanceM: 116 }), null);
+  assert.equal(loopMoment({ seal: home, hasShape: false, points, distanceM: 900 }), "home");
+  const crossed = { sealed: true, loops: 1, cameHome: false };
+  assert.equal(loopMoment({ seal: crossed, hasShape: false, points, distanceM: 1200 }), "crossed");
+  assert.equal(loopMoment({ seal: crossed, hasShape: true, points, distanceM: 1200 }), "shape");
+  assert.equal(loopMoment({ seal: null, hasShape: false, points, distanceM: 1200 }), null);
 });

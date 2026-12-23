@@ -23,6 +23,8 @@ export const palette = {
   /** Hero ground, its deeper shade (edges, wells) and its raised step. */
   night: "#0B3B2C",
   nightDeep: "#062A1E",
+  /** The top edge of the painted night sky. */
+  skyTop: "#052218",
   nightLift: "#14543F",
   /** XP and rewards, drawn as a fill. Text in this hue uses `ink.gold`. */
   sun: "#FFC83D",

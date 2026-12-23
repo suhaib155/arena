@@ -70,7 +70,7 @@ export function useLoopFrames({ from = 0, to = LOOP_LAST_FRAME, frameMs = 70, re
   frameMs?: number;
   /** Set to repeat: how long the last frame rests before the film restarts. */
   restMs?: number;
-  /** False holds the film where it is, for a screen that is covered. */
+  /** False holds the film, for a screen that is covered. It then starts over. */
   playing?: boolean;
 } = {}): number {
   const reducedMotion = useReducedMotion();

@@ -78,7 +78,7 @@ export default function RouteReviewHistoryScreen() {
   ).length;
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Activity"

@@ -160,7 +160,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen edgeTop={false} style={styles.screen}>
+    <Screen edgeTop={false} nightTop style={styles.screen}>
       <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Who this is and how far they have come, on their own land. */}

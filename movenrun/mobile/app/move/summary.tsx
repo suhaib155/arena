@@ -31,6 +31,7 @@ import { submitCompletedSession } from "@/services/verifySession";
 import { serverSealLabel, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
 import { discardWalkDraft } from "@/services/walkDraftStore";
 import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification";
+import { loopMoment } from "@/lib/loopMoment";
 import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
@@ -264,7 +265,10 @@ export default function MoveSummaryScreen() {
    * shade ground. The zone list this writes to is local preview state that no
    * server has agreed to, and it stays that.
    */
-  const loopClosed = loopShape !== null || (seal?.sealed === true && saveable && movedOverGround);
+  const moment = loopShape !== null || (saveable && movedOverGround)
+    ? loopMoment({ seal, hasShape: loopShape !== null, points: session.points, distanceM: session.distanceM })
+    : null;
+  const loopClosed = moment !== null;
 
   const captureEligible =
     saveable && evidenceComplete && !alreadySavedToday && candidate !== null && seal?.sealed === true;
@@ -422,7 +426,7 @@ export default function MoveSummaryScreen() {
   };
 
   return (
-    <Screen edgeTop={false} style={styles.screen}>
+    <Screen edgeTop={false} nightTop style={styles.screen}>
       <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The result, stated once.
@@ -439,7 +443,7 @@ export default function MoveSummaryScreen() {
             <FadeSlideIn>
               <LoopClosedCelebration detail={loopShape
                 ? `${formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} inside your route`
-                : "You came back to where you started"} />
+                : moment === "home" ? "You finished near where you started" : "You crossed your own trail"} />
             </FadeSlideIn>
           ) : (
             <View style={styles.heroPlain}>

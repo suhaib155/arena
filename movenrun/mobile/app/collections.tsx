@@ -67,7 +67,7 @@ export default function CollectionsScreen() {
   };
 
   return (
-    <Screen edgeTop={false} style={styles.screen}>
+    <Screen edgeTop={false} nightTop style={styles.screen}>
       <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top }]}>

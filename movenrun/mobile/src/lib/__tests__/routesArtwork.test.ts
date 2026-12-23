@@ -49,7 +49,7 @@ test("the loop-closed moment is gated on a closed route and holds still for redu
 
   const summary = read("app/move/summary.tsx");
   assert.match(summary, /\{loopClosed \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
-  assert.match(summary, /const loopClosed = loopShape !== null \|\| \(seal\?\.sealed === true && saveable && movedOverGround\);/);
+  assert.match(summary, /const loopClosed = moment !== null;/);
   // The map fills only what the recorded path drew, never a near-start finish.
   assert.match(summary, /loops=\{loopShape\?\.rings\}/);
 });

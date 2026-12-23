@@ -82,7 +82,7 @@ export default function TerritoryAlertsScreen() {
   const calm = summary.urgent === 0 && summary.caution === 0;
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Alerts"

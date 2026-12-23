@@ -66,10 +66,10 @@ no animation libraries. The hex motif (`Hexagon`) is plain Views, no SVG.
 derived from XP, always labeled "preview · in-app progress, not a payout". No
 balance is stored and no earning is implied.
 
-**Fonts follow-up:** the `type` scale targets Sora (display), Plus Jakarta Sans
-(body) and Space Grotesk (numeric) with platform-sans fallbacks today. A future
-PR should add `expo-font` + the matching `@expo-google-fonts/*` packages and set
-`fontFamily` in `src/theme.ts` once the build is device-verified.
+**Fonts:** Bricolage Grotesque for headings, buttons and numbers, Plus Jakarta Sans
+for body text. Both ship with the app and are set through `fonts` in
+`src/theme.ts`. Never set `fontWeight` on them: Android then falls back to the
+system font.
 
 ## Quest data: always go through `questService`
 

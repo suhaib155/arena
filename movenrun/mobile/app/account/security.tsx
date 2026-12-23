@@ -213,7 +213,7 @@ export default function SecurityScreen() {
   const refreshing = sessionsStatus === "refreshing";
 
   return (
-    <Screen edgeTop={false} style={styles.page}>
+    <Screen edgeTop={false} nightTop style={styles.page}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
