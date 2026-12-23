@@ -375,9 +375,9 @@ test("the daily quest is passed through unchanged", () => {
   assert.equal(input.dailyQuestDone, true);
 });
 
-test("resume is honestly false until movement recovery exists", () => {
-  // Recovery is not implemented: a finished route lives only in memory during
-  // the summary flow. Claiming otherwise would surface an unusable task.
+test("the board never offers to resume a walk", () => {
+  // A walk the app was closed on comes back through UnfinishedWalkCard, to be
+  // saved as it stands. It cannot be carried on, so a "resume" task would lie.
   assert.equal(from({ history: [completion(SESSION_QUEST_ID, "2026-08-09T09:00:00Z")] })
     .hasRecoverableMovement, false);
 });

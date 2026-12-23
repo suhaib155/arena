@@ -9,6 +9,8 @@ import {
   captureVerificationScope, invalidateVerificationPrivacy,
   isVerificationScopeCurrent,
 } from "./verificationPrivacy";
+import { eraseWalkDraft } from "./walkDraftStore";
+import type { WalkOwner } from "@/lib/walkDraft";
 
 export interface VerificationQueueStore {
   getItem(key: string): Promise<string | null>;
@@ -71,16 +73,39 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
     try { await write(adapter, next); } catch { /* Durability unavailable. */ }
   });
 }
+/**
+ * Why everything is being cleared.
+ *
+ * `ended`: someone signed out, reset progress or deleted the account. Nothing
+ * with coordinates may stay. `found_signed_out`: the app looked for a stored
+ * sign-in and there is none, which is every start of the app for a guest. The
+ * guest's own unsaved walk is theirs to be offered, so that one stays.
+ * `signedInAs`: this account has just signed in, so only its own walk stays.
+ */
+export type ClearReason = "ended" | "found_signed_out" | { signedInAs: string };
+
+function walkThatStays(reason: ClearReason): ((owner: WalkOwner) => boolean) | undefined {
+  if (reason === "ended") return undefined;
+  if (reason === "found_signed_out") return (owner) => owner.kind === "guest";
+  return (owner) => owner.kind === "account" && owner.userId === reason.signedInAs;
+}
+
 /** Invalidation is synchronous. Removal is ordered after any already-started
  * write and before later-generation writes. Await for a durable checkpoint;
  * total storage failure rejects instead of claiming erasure. */
-export function clearPendingQueue(): Promise<void> {
+export async function clearPendingQueue(reason: ClearReason = "ended"): Promise<void> {
   invalidateVerificationPrivacy();
   const adapter = store;
-  return serialize(async () => { if (adapter) await write(adapter, []); });
+  const results = await Promise.allSettled([
+    serialize(async () => { if (adapter) await write(adapter, []); }),
+    /* Nobody has signed in on a guest's start, so an unreadable walk can wait
+       for the ownership check at the next look. After a sign-in it may not. */
+    eraseWalkDraft(walkThatStays(reason), reason === "found_signed_out"),
+  ]);
+  for (const result of results) if (result.status === "rejected") throw result.reason;
 }
-export function discardPendingVerifications(): Promise<void> {
-  const clearing = clearPendingQueue();
+export function discardPendingVerifications(reason: ClearReason = "ended"): Promise<void> {
+  const clearing = clearPendingQueue(reason);
   // Synchronous auth transitions may intentionally ignore the result; explicit
   // reset/sign-out actions await it before claiming durable erasure.
   void clearing.catch(() => {});

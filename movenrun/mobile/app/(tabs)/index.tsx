@@ -5,6 +5,7 @@ import { Screen } from "@/components/Screen";
 import { AreaMap } from "@/components/AreaMap";
 import { Button } from "@/components/Button";
 import { heldCells } from "@/lib/mapCells";
+import { UnfinishedWalkCard } from "@/components/UnfinishedWalkCard";
 import { TaskRow } from "@/components/TaskRow";
 import { SectionHeader } from "@/components/SectionHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
@@ -94,6 +95,7 @@ export default function TodayScreen() {
             }}
           />} />
         <DisplayHeading eyebrow="MOVENRUN" title="Make your next move." />
+        <UnfinishedWalkCard />
         {board.focus ? <MissionCard task={board.focus} progressLabel={board.progressLabel} onPress={() => openTask(board.focus!)} /> : null}
 
         <View style={styles.mapHero}>

@@ -148,7 +148,10 @@ test("the id is minted at session start, not at finish, save, or per attempt", (
     /trackerStarted\(lifecycleRef\.current, \{\s*clientSessionId: newClientSessionId\(\)/,
     "the id must be minted at the start transition, which only fires once per session",
   );
-  assert.match(screen, /clientSessionId: id,/, "the finished session carries the minted id");
+  const builder = read(join(process.cwd(), "src", "lib", "finishedSession.ts"));
+  assert.match(builder, /const id = capture\.lifecycle\.clientSessionId;/);
+  assert.match(builder, /clientSessionId: id,/, "the finished session carries the minted id");
+  assert.ok(!builder.includes("newClientSessionId"), "the builder must never mint an id of its own");
 
   /* And crucially NOT inside finish() — minting there would tie identity to
      the end of the session rather than the whole of it. */

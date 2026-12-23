@@ -423,7 +423,7 @@ export class IdentityApiClient {
     const result = await this.request<LoginResult>(path, { method: "POST", body, timeoutMs: this.signInTimeoutMs });
     try {
       if (startedGeneration !== verificationGeneration()) throw new IdentityApiError(0, "session_changed");
-      const clearing = clearPendingQueue();
+      const clearing = clearPendingQueue({ signedInAs: result.user.id });
       void clearing.catch(() => {});
       const generation = verificationGeneration();
       await clearing;

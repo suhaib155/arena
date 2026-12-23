@@ -14,7 +14,7 @@
  * constructed — screens read `client` from here and never build their own.
  */
 import { create } from "zustand";
-import { clearPendingQueue, discardPendingVerifications } from "@/services/verificationQueue";
+import { clearPendingQueue, discardPendingVerifications, type ClearReason } from "@/services/verificationQueue";
 import type { DeletionOutcome } from "@/lib/accountDeletionCopy";
 import { setVerificationAccount } from "@/services/verificationPrivacy";
 import {
@@ -167,9 +167,9 @@ const SIGNED_OUT_BASE = {
  * is a server measurement of a workout they still have. That is the cheaper
  * mistake by a wide margin.
  */
-function signedOut<T extends object>(patch: T): typeof SIGNED_OUT_BASE & T {
+function signedOut<T extends object>(patch: T, reason: ClearReason = "ended"): typeof SIGNED_OUT_BASE & T {
   setVerificationAccount(null);
-  discardPendingVerifications();
+  discardPendingVerifications(reason);
   return { ...SIGNED_OUT_BASE, ...patch };
 }
 
@@ -279,7 +279,7 @@ async function runRestore(
     return;
   }
   beginSessionGeneration();
-  set(signedOut({ lastRestore: outcome.kind, restoreErrorCode: null }));
+  set(signedOut({ lastRestore: outcome.kind, restoreErrorCode: null }, "found_signed_out"));
 }
 
 /**

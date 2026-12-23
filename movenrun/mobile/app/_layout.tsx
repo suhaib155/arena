@@ -18,6 +18,8 @@ import { authErrorMessage } from "@/lib/emailAuth";
 import { isDecidingStartup, type StartupRoute } from "@/lib/startupDecision";
 import { installExpoSecureSessionStore } from "@/lib/secureSessionExpo";
 import { installAsyncVerificationQueueStore } from "@/services/verificationQueueStorage";
+import { installWalkDraftStorage } from "@/services/walkDraftFile";
+import { sweepWalkDraft } from "@/services/walkDraftStore";
 import { useVerificationRetry } from "@/hooks/useVerificationRetry";
 import { useLegalConsentGate } from "@/hooks/useLegalConsentGate";
 import { ensureShareCacheClean } from "@/services/shareCache";
@@ -32,6 +34,9 @@ installExpoSecureSessionStore();
 // failed verification; without it the feature degrades to in-memory only rather
 // than throwing (see services/verificationQueue.ts).
 installAsyncVerificationQueueStore();
+
+// Where an unsaved walk is kept in case the app closes (services/walkDraftStore.ts).
+installWalkDraftStorage();
 
 /** How long the branded cover waits before it shows a loading indicator. */
 const SPLASH_SPINNER_DELAY_MS = 1000;
@@ -148,6 +153,12 @@ function useReleaseRouteGuard() {
 
 function RootNavigator() {
   useEffect(() => { void ensureShareCacheClean().catch(() => { /* Sharing fails closed if cleanup is unavailable. */ }); }, []);
+  /* The 24-hour limit on an unsaved walk holds whichever screen opens first. */
+  useEffect(() => {
+    void sweepWalkDraft();
+    const sub = AppState.addEventListener("change", (next) => { if (next === "active") void sweepWalkDraft(); });
+    return () => sub.remove();
+  }, []);
   const decision = useAppBootstrap();
   // Foreground-only, authenticated-only retry of queued verifications. Mounted
   // at the root because it belongs to the app lifecycle, not to a screen — but

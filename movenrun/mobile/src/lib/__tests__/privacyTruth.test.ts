@@ -180,6 +180,20 @@ test("the retention stated to users matches the retention actually enforced", ()
   assert.equal(match[1], "7", "the welcome copy says seven days; change both or neither");
 });
 
+test("the privacy text states the unsaved-walk copy, and its limit matches the code", () => {
+  const legal = read(join(MOBILE, "app", "legal.tsx"));
+  const entry = legal.split("\n").find((line) => line.includes('["Unsaved walks"'));
+  assert.ok(entry, "the copy must be disclosed");
+  assert.match(entry, /on this device, with its route/);
+  assert.match(entry, /deleted when you save or discard the walk, record a new one, sign out, reset local progress, or sign in to an account it was not recorded with/);
+  assert.match(read(join(MOBILE, "app", "_layout.tsx")), /void sweepWalkDraft\(\);/, "applied on every start and return, not only on Today");
+  /* Nothing runs while the app is closed, so the text may not promise an exact
+     moment of deletion. */
+  assert.match(entry, /the first time you open the app after 24 hours/);
+  assert.match(read(join(MOBILE, "src", "lib", "walkDraft.ts")), /MAX_DRAFT_AGE_MS = 24 \* 60 \* 60 \* 1000/);
+  assert.match(read(join(MOBILE, "src", "components", "UnfinishedWalkCard.tsx")), /up to 24 hours/);
+});
+
 test("the shareable proof claims only what the proof itself contains", () => {
   const proof = read(join(MOBILE, "src", "lib", "routeProof.ts"));
   assert.match(
