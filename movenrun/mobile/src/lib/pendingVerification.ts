@@ -20,9 +20,10 @@
  * {@link buildPendingItem} takes observations from a live session rather than a
  * session id to look up.
  *
- * ## Why this is the app's first durable location store
+ * ## Why this holds coordinates at all
  *
- * Nothing else in the app persists coordinates. `RouteTrustRecord` is explicit
+ * One other thing in the app persists coordinates: the copy of a walk that has
+ * not been saved or discarded yet (`walkDraft.ts`), which is deleted at Save. `RouteTrustRecord` is explicit
  * that it "deliberately holds no coordinates, polyline, path, or place names",
  * `FinishedSession` lives in memory only, and Task 4's `VerifiedMovementRecord`
  * keeps a traversed-hex *count* rather than the trail. So a retry queue cannot
@@ -495,7 +496,7 @@ export function parsePendingItem(value: unknown): PendingVerificationItem | null
  * that could only ever be refused is dropped here rather than spending an
  * attempt and a GPS upload to find out.
  */
-function parseSessionMetadata(value: unknown): SessionMetadata | null {
+export function parseSessionMetadata(value: unknown): SessionMetadata | null {
   if (typeof value !== "object" || value === null) return null;
   const raw = value as Record<string, unknown>;
   if (!isMovementMode(raw.mode)) return null;

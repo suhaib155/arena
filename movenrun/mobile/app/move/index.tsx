@@ -8,6 +8,7 @@ import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
 import { IconTile } from "@/components/IconTile";
 import { SkyScene } from "@/components/SkyScene";
+import { UnfinishedWalkCard } from "@/components/UnfinishedWalkCard";
 import { ReadinessChip } from "@/components/ReadinessChip";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, iconTile, radius, shadows, spacing, tones, type, type Tone } from "@/theme";
@@ -139,6 +140,7 @@ export default function MoveStartScreen() {
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <UnfinishedWalkCard />
         {/* Activity context — one supported movement session (foreground GPS) */}
         <SkyScene style={styles.scene}>
           <Art name="shoe" size={210} style={styles.sceneArt} />

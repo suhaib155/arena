@@ -1082,10 +1082,14 @@ test("every signed-out transition goes through the discard helper", () => {
     1,
     "SIGNED_OUT_BASE may only be spread inside `signedOut()`, which is what discards queued routes",
   );
-  assert.ok(auth.includes("discardPendingVerifications()"));
   const helper = auth.slice(auth.indexOf("function signedOut"));
   const body = helper.slice(0, helper.indexOf("\n}"));
-  assert.ok(body.includes("discardPendingVerifications()"), "the discard must be unconditional");
+  assert.match(body, /\n  discardPendingVerifications\(reason\);/, "the discard must be unconditional");
+  /* The reason only decides whether a guest's own unsaved walk stays, and only
+     the start-up check may give it. Everything else ends in a full wipe. */
+  assert.match(auth, /function signedOut<[^>]*>\(patch: T, reason: ClearReason = "ended"\)/);
+  assert.equal((auth.match(/"found_signed_out"/g) ?? []).length, 1);
+  assert.match(auth, /lastRestore: outcome\.kind, restoreErrorCode: null \}, "found_signed_out"\)/);
 });
 
 test("an account/progress reset discards queued routes too", () => {

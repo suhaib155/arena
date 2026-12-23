@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { AreaMap } from "@/components/AreaMap";
 import { Button } from "@/components/Button";
+import { UnfinishedWalkCard } from "@/components/UnfinishedWalkCard";
 import { TaskRow } from "@/components/TaskRow";
 import { SectionHeader } from "@/components/SectionHeader";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
@@ -125,6 +126,7 @@ export default function TodayScreen() {
         />
 
         <View style={styles.sheet}>
+          <UnfinishedWalkCard />
           {board.focus ? <MissionCard task={board.focus} progressLabel={board.progressLabel} onPress={() => openTask(board.focus!)} /> : null}
           <Button label="Start Move" icon="walk" onPress={() => go("move")} />
         </View>

@@ -338,7 +338,8 @@ test("display position and route evidence stay separate all the way to the scree
 
   /* The finished session carries the position for the summary to draw, and
      `toSubmission` names the fields it sends, so it cannot reach the wire. */
-  assert.match(session, /displaySeed: displayLocationRef\.current === null \? null : \{ \.\.\.displayLocationRef\.current \}/);
+  assert.match(session, /displaySeed: displayLocationRef\.current,/);
+  assert.match(source("lib/finishedSession.ts"), /displaySeed: capture\.displaySeed === null \? null : \{ \.\.\.capture\.displaySeed \}/);
 });
 
 test("the map draws the player from the position input, not from the route", () => {
