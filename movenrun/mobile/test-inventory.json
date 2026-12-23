@@ -104,6 +104,7 @@
     "src/services/__tests__/walkDraft.test.ts",
     "src/store/__tests__/authLifecycle.test.ts",
     "src/store/__tests__/bootstrapRecovery.test.ts",
+    "src/store/__tests__/lateRestore.test.ts",
     "src/store/__tests__/loginCommit.test.ts",
     "src/store/__tests__/movementXpStatus.test.ts",
     "src/store/__tests__/questCompletion.test.ts",

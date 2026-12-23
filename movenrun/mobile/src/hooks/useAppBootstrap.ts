@@ -24,7 +24,7 @@ export function useAppBootstrap(): StartupDecision {
   const restoreErrorCode = useAuthStore((s) => s.restoreErrorCode);
   const serviceErrorAcknowledged = useAuthStore((s) => s.restoreErrorAcknowledged);
   const initialize = useAuthStore((s) => s.initialize);
-  const acknowledgeRestoreError = useAuthStore((s) => s.acknowledgeRestoreError);
+  const continueWithoutWaiting = useAuthStore((s) => s.continueWithoutWaiting);
 
   useEffect(() => {
     // `initialize` is idempotent at the store level, so a re-run of this effect
@@ -32,16 +32,14 @@ export function useAppBootstrap(): StartupDecision {
     void initialize();
   }, [initialize]);
 
-  /* A slow server must not hold the door. Acknowledging in advance opens the
-     app and, if the restore then fails, keeps the error page from covering a
-     walk that has started; the app asks again each time it comes back to the
-     foreground (`resumeRestoreQuietly`). */
-  const waiting = hydrated && authStatus === "restoring" && firstRun.stage === "ready" && !serviceErrorAcknowledged;
+  /* A slow server must not hold the door for an established player. During first
+     run the account decides which screen comes next, so there the app waits. */
+  const waiting = hydrated && authStatus === "restoring" && firstRun.stage === "ready";
   useEffect(() => {
     if (!waiting) return;
-    const timer = setTimeout(acknowledgeRestoreError, RESTORE_WAIT_MS);
+    const timer = setTimeout(continueWithoutWaiting, RESTORE_WAIT_MS);
     return () => clearTimeout(timer);
-  }, [waiting, acknowledgeRestoreError]);
+  }, [waiting, continueWithoutWaiting]);
 
   return decideStartup({
     hydrated,

@@ -407,6 +407,19 @@ function observed(a: LoopFix, b: LoopFix, pauses: PauseSource, rule: EnclosedLoo
   return d <= rule.maxStepMeters && d / (dt / 1000) <= rule.maxSpeedMetersPerSecond;
 }
 
+/** Fixes either side of one whose accuracies are read together. */
+const LOCAL_FIXES = 7;
+
+/** For every fix, the median accuracy of the fixes around it. */
+function localUncertainty(fixes: readonly LoopFix[]): Float64Array {
+  const around: number[] = [];
+  return Float64Array.from(fixes, (_, q) => {
+    around.length = 0;
+    for (let j = Math.max(0, q - LOCAL_FIXES); j <= Math.min(fixes.length - 1, q + LOCAL_FIXES); j++) around.push(j);
+    return uncertaintyOf(fixes, around);
+  });
+}
+
 /** Most fixes looked at per grid cell and direction when searching for a near pass. */
 const NEAR_SCAN_PER_CELL = 64;
 /** How many of the largest rings are measured again as one whole. */
@@ -451,13 +464,16 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
   }
   // Isoperimetric bound: a ring shorter than this cannot reach the minimum area, whatever its shape.
   const minRing = 2 * Math.sqrt(Math.PI * rule.minAreaM2);
-  const sessionU = uncertaintyOf(fixes, Array.from({ length: n }, (_, q) => q));
-  const closure = Math.min(rule.maxClosureMeters, Math.max(rule.minClosureMeters, sessionU * rule.closurePerAccuracy));
+  /* The signal around each fix, not of the whole session: a loop closed in
+     good signal must stay closed when an hour of poor signal follows. */
+  const localU = localUncertainty(fixes);
+  const uAt = (i: number, k: number) => (localU[i]! + localU[k]!) / 2;
+  const closureAt = (i: number, k: number) =>
+    Math.min(rule.maxClosureMeters, Math.max(rule.minClosureMeters, uAt(i, k) * rule.closurePerAccuracy));
+  const closure = rule.maxClosureMeters;
   const cell = Math.max(closure, rule.maxStepMeters, 1);
-  // Sticks are trimmed at the retrace distance for the session's median
-  // accuracy; each loop's spurs are then cut at its own retrace distance (the
+  // Sticks are trimmed at the retrace distance for the accuracy around them; each loop's spurs are then cut at its own retrace distance (the
   // same distance the retrace test uses, so nothing it would accept is cut).
-  const trimRadius = Math.max(rule.retraceMeters, sessionU * rule.retracePerAccuracy);
 
   let best: LoopMeasure | null = null;
   let bestReason: LoopReason = "no_closed_loop";
@@ -482,7 +498,7 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
         budget.spend(3);
         const a = dist(pts[i + 1]!, pts[k]!), b = dist(pts[i]!, pts[k - 1]!), c = dist(pts[i + 1]!, pts[k - 1]!);
         const m = Math.min(a, b, c);
-        if (m > trimRadius) { end = [i, k]; break; }
+        if (m > Math.max(rule.retraceMeters, uAt(i, k) * rule.retracePerAccuracy)) { end = [i, k]; break; }
         if (m === c) { i += 1; k -= 1; } else if (m === a) i += 1; else k -= 1;
       }
       for (let q = 0; q < seen.length; q += 2) { memoK[seen[q]!] = seen[q + 1]!; memoI[seen[q]!] = end[0]; memoTo[seen[q]!] = end[1]; }
@@ -531,7 +547,7 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
             const k = bucket[q]!;
             if (k <= latest || k <= i) break;
             budget.spend(1);
-            if (stretchOf[k] === stretchOf[i] && dist(pts[k]!, p) <= closure) { latest = k; break; }
+            if (stretchOf[k] === stretchOf[i] && dist(pts[k]!, p) <= closureAt(i, k)) { latest = k; break; }
           }
           // First return: binary search past the minimum ring length, then scan forward.
           let lo = 0, hi = bucket.length;
@@ -542,7 +558,7 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
             if (first >= 0 && k >= first) break;
             if (stretchOf[k] !== stretchOf[i]) break;
             budget.spend(1);
-            if (dist(pts[k]!, p) <= closure) { first = k; break; }
+            if (dist(pts[k]!, p) <= closureAt(i, k)) { first = k; break; }
           }
         }
         if (latest >= 0) addNear(i, latest);
@@ -668,7 +684,7 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
     return { version: rule.version, enclosed: true, reason: "enclosed", loops: distinctShapes(shapes, frame), weakSignal: false,
       best: largest, work: budget.spent };
   }
-  return out(bestReason, { best, weakSignal: best !== null && sessionU >= WEAK_LOOP_ACCURACY_M });
+  return out(bestReason, { best, weakSignal: best !== null && best.uncertaintyMeters >= WEAK_LOOP_ACCURACY_M });
 }
 
 /* ── while the route is still growing ─────────────────────────────────────── */
@@ -677,8 +693,10 @@ export function evaluateEnclosedLoop(fixes: readonly LoopFix[], pauses: PauseSou
 const RETURN_LOOK_M = ENCLOSED_LOOP_V2.maxClosureMeters;
 /** Path that must lie between the two, so an ordinary step never counts as a return. */
 const RETURN_PATH_M = 2 * Math.sqrt(Math.PI * ENCLOSED_LOOP_V2.minAreaM2) - ENCLOSED_LOOP_V2.maxClosureMeters;
-/** Shortest time between two full looks at a growing route. */
+/** Shortest time between two full looks at a growing route, and the longer rest
+ *  after a costly one, so a long walk of many laps never keeps the phone busy. */
 const LOOK_EVERY_MS = 10_000;
+const REST_MS_PER_UNIT = 0.02;
 /** How far from the start the way home is suggested, and the pace it is imagined at. */
 const HOME_HINT_M = 150;
 const HOME_STEP_M = 40;
@@ -735,7 +753,7 @@ export interface LoopWatch {
  * loop count never goes down, so a loop the player was told about stays.
  */
 export function createLoopWatch(pauses: PauseSource = []): LoopWatch {
-  let loops = 0, homeCloses = false, lookedAt = -Infinity, waiting = false;
+  let loops = 0, homeCloses = false, nextLook = -Infinity, waiting = false;
   return {
     grew(fixes) {
       const last = fixes[fixes.length - 1];
@@ -743,10 +761,11 @@ export function createLoopWatch(pauses: PauseSource = []): LoopWatch {
       const nearHome = loops === 0 && haversineMeters(fixes[0]!, last) <= HOME_HINT_M;
       if (!nearHome) homeCloses = false;
       waiting ||= nearHome || isBackBesideRoute(fixes);
-      if (!waiting || last.timestamp - lookedAt < LOOK_EVERY_MS) return false;
+      if (!waiting || last.timestamp < nextLook) return false;
       waiting = false;
-      lookedAt = last.timestamp;
-      const found = evaluateEnclosedLoop(fixes, pauses).loops.length;
+      const result = evaluateEnclosedLoop(fixes, pauses);
+      nextLook = last.timestamp + Math.max(LOOK_EVERY_MS, result.work * REST_MS_PER_UNIT);
+      const found = result.loops.length;
       const closed = found > loops;
       if (closed) loops = found;
       homeCloses = nearHome && loops === 0 && wouldEncloseAtStart(fixes, pauses);
@@ -754,7 +773,7 @@ export function createLoopWatch(pauses: PauseSource = []): LoopWatch {
     },
     get loops() { return loops; },
     get homeCloses() { return homeCloses; },
-    clear() { loops = 0; homeCloses = false; lookedAt = -Infinity; waiting = false; },
+    clear() { loops = 0; homeCloses = false; nextLook = -Infinity; waiting = false; },
   };
 }
 

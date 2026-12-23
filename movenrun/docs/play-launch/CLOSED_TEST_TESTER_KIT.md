@@ -26,7 +26,7 @@ phone with the Play Store and a Gmail (Google) account.
 > 4. Please keep it installed for 14 days and go for at least two short walks
 >    with it. Tell me anything that feels broken or confusing.
 >
-> It's free, has no ads and asks for location only while a walk is running.
+> It's free, has no ads and uses your location only while it is open: during a walk, and to centre the map on you.
 > Thank you!
 
 ## Rules that make the 14 days count

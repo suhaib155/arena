@@ -47,6 +47,7 @@ import { finishedSessionFrom } from "@/lib/finishedSession";
 import { DRAFT_INTERVAL_MS, walkOwner } from "@/lib/walkDraft";
 import { discardWalkDraft, saveWalkDraft } from "@/services/walkDraftStore";
 import { captureVerificationScope, onVerificationPrivacyReset, type VerificationScope } from "@/services/verificationPrivacy";
+import { holdForWalk } from "@/services/walkInProgress";
 import { useAuthStore } from "@/store/useAuthStore";
 import { newClientSessionId } from "@/lib/movementVerification";
 import {
@@ -182,8 +183,9 @@ export default function MoveSessionScreen() {
   const backgroundedAtRef = useRef<number | null>(null);
   const trackerGapAtRef = useRef<number | null>(null);
   const continuityBrokenRef = useRef(false);
-  /** A spell in the background not yet judged a glance or a gap; see `lib/backgroundGlance.ts`. */
-  const awayRef = useRef<{ lastFixMs: number; checked: boolean } | null>(null);
+  /** A glance is over and the next accepted step has yet to join its two sides;
+   *  see `lib/backgroundGlance.ts`. */
+  const glanceRef = useRef(false);
   /**
    * Every time this session measures comes from here, never from `Date.now()`:
    * the wall clock read once at Start and advanced by a monotonic source, so a
@@ -271,7 +273,7 @@ export default function MoveSessionScreen() {
       trackerGapAtRef.current = null;
       lastFixSeenAtRef.current = null;
       continuityBrokenRef.current = false;
-      awayRef.current = null;
+      glanceRef.current = false;
     };
     const unsubscribePrivacyReset = onVerificationPrivacyReset(() => {
       // Sign-out/reset/account replacement explicitly ends this evidence owner.
@@ -296,14 +298,6 @@ export default function MoveSessionScreen() {
            user has already ended. */
         if (cancelled || lifecycleRef.current.state !== "active") return;
         if (backgroundedAtRef.current !== null) return;
-        const away = awayRef.current;
-        if (away !== null && !away.checked && p.timestamp > lastFixTimestampRef.current) {
-          away.checked = true;
-          if (awayTooLong(away.lastFixMs, p.timestamp)) {
-            awayRef.current = null;
-            continuityBrokenRef.current = true;
-          }
-        }
         const prev = continuityBrokenRef.current ? null : pointsRef.current[pointsRef.current.length - 1] ?? null;
         /* After a background spell the clock may be behind real time (see
            sessionClock.ts); a fix's own time lets it catch up, within budget. */
@@ -348,8 +342,8 @@ export default function MoveSessionScreen() {
           setStartError(null);
           markInterruption(null);
         }
-        if (awayRef.current?.checked) {
-          awayRef.current = null;
+        if (glanceRef.current) {
+          glanceRef.current = false;
           if (prev && !joinsAcrossGlance(decision.segmentMeters, prev.timestamp, p.timestamp)) {
             continuityBrokenRef.current = true;
           }
@@ -560,8 +554,8 @@ export default function MoveSessionScreen() {
          different facts that must not overwrite each other. */
       const state = lifecycleRef.current.state;
       if (state !== "active" && state !== "paused") return;
-      if (next === "active") clockRef.current.resume();
-      else clockRef.current.suspend();
+      const awayMs = next === "active" ? clockRef.current.resume() : null;
+      if (next !== "active") clockRef.current.suspend();
       const at = clockRef.current.now();
       if (next === "active") {
         const startedAt = backgroundedAtRef.current;
@@ -571,6 +565,10 @@ export default function MoveSessionScreen() {
         if (openGap !== null) trackerGapAtRef.current = openGap;
         else if (startedAt != null) recordGap(gapsRef.current, startedAt, at);
         backgroundedAtRef.current = null;
+        if (awayMs !== null) {
+          if (awayTooLong(awayMs)) continuityBrokenRef.current = true;
+          else glanceRef.current = true;
+        }
         healthRef.current?.rearm(at);
         /* Fixes can arrive again from here, so a later silent-toggle gap may
            not reach back across the pause or the background spell. */
@@ -580,11 +578,12 @@ export default function MoveSessionScreen() {
            at which it is sure to be running. */
         keepDraft();
         backgroundedAtRef.current = at;
-        awayRef.current = { lastFixMs: lastFixTimestampRef.current, checked: false };
       }
     });
     return () => sub.remove();
   }, [keepDraft]);
+
+  useEffect(() => holdForWalk(), []);
 
   useEffect(() => {
     if (captureState !== "active") return;

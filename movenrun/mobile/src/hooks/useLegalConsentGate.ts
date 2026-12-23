@@ -11,8 +11,10 @@ import { decideConsentGate } from "@/lib/legalConsent";
  */
 const checkedThisStart = new Set<string>();
 
-/** Screens the consent screen must not open over: first run and itself. */
-const QUIET_PATHS = ["/welcome", "/opening", "/onboarding", "/consent", "/legal"];
+/** Screens the consent screen must not open over: first run, itself, and a
+ *  running walk or mission with its result. It asks on the next screen instead. */
+const QUIET_PATHS = ["/welcome", "/opening", "/onboarding", "/consent", "/legal",
+  "/move", "/active", "/result"];
 
 export function useLegalConsentGate() {
   const router = useRouter();

@@ -91,8 +91,13 @@ export interface SessionClock {
   readonly monotonic: boolean;
   /** The app is going to the background (the phone may sleep from here). */
   suspend(): void;
-  /** Back in the foreground: allow catching up what sleep may have cost. */
-  resume(): void;
+  /**
+   * Back in the foreground: allow catching up what sleep may have cost.
+   * Returns how long the app was away, by whichever source counted more, so
+   * neither a sleeping monotonic source nor a clock set back shortens it.
+   * Null when the app was not away.
+   */
+  resume(): number | null;
   /**
    * A delivered fix's timestamp. When the clock is behind it and a catch-up
    * budget remains from `resume`, advance to it (never beyond, never more than
@@ -129,10 +134,11 @@ export function createSessionClock(
         away ??= { wall: wall(), mono: monotonic() };
       },
       resume() {
-        if (!away) return;
-        const lag = (wall() - away.wall) - (monotonic() - away.mono);
+        if (!away) return null;
+        const byWall = wall() - away.wall, byMono = monotonic() - away.mono;
         away = null;
-        if (lag > 0) budget += lag;
+        if (byWall > byMono) budget += byWall - byMono;
+        return Math.max(byWall, byMono);
       },
       catchUp(fixTimestamp) {
         if (!(budget > 0) || !Number.isFinite(fixTimestamp)) return;
@@ -147,6 +153,7 @@ export function createSessionClock(
       },
     };
   }
+  let left: number | null = null;
   return {
     anchoredAt,
     monotonic: false,
@@ -156,8 +163,13 @@ export function createSessionClock(
     },
     /* The wall clock already counts through sleep; only the lag of the anchor
        is left to correct. */
-    suspend() {},
-    resume() {},
+    suspend() { left ??= wall(); },
+    resume() {
+      if (left === null) return null;
+      const awayMs = wall() - left;
+      left = null;
+      return awayMs;
+    },
     catchUp(fixTimestamp) {
       if (fixTimestamp > last && fixTimestamp - last <= anchorLagMs) last = fixTimestamp;
     },

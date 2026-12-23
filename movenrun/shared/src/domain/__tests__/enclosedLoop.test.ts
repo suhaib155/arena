@@ -168,3 +168,15 @@ test("unusable input is refused, and the numbers are checked", () => {
   assert.deepEqual(enclosedLoopRuleProblems(ENCLOSED_LOOP_V2), []);
   assert.equal(enclosedLoopRuleProblems({ ...ENCLOSED_LOOP_V2, maxClosureMeters: 130 }).length, 1);
 });
+
+test("a loop closed in good signal stays closed when an hour of poor signal follows", () => {
+  for (let seed = 1; seed <= 5; seed++) {
+    const loop = walk(block(80, 80), { noise: 4, seed });
+    const start = loop[loop.length - 1]!.timestamp;
+    const after = walk([[0, 0], [-4000, 0]], { step: 70, noise: 20, accuracy: 32, seed })
+      .slice(1).map((f) => ({ ...f, timestamp: start + (f.timestamp - T0) }));
+    assert.ok(after.length > loop.length, "most of the walk has poor signal");
+    assert.equal(evaluateEnclosedLoop(loop).enclosed, true);
+    assert.equal(evaluateEnclosedLoop([...loop, ...after]).enclosed, true, `seed ${seed}`);
+  }
+});

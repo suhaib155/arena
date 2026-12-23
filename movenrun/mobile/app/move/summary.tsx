@@ -13,6 +13,7 @@ import { MovementMetric } from "@/components/MovementMetric";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
 import { formatDuration, formatPace } from "@/lib/geo";
+import { holdForWalk } from "@/services/walkInProgress";
 import {
   clearLastSession,
   getLastSession,
@@ -113,6 +114,8 @@ export default function MoveSummaryScreen() {
   const savingRef = useRef(false);
   /** The Back handler's inputs, refreshed each render. See `leave` below. */
   const exitRef = useRef<BackContext>({ saveInFlight: false, unsavedProgress: false });
+  /* A sign-in found to be over is acted on after this screen, not under it. */
+  useEffect(() => holdForWalk(), []);
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);

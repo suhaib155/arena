@@ -85,8 +85,8 @@ function routeForStage(firstRun: FirstRunState): StartupRoute {
  * Order matters:
  *  1. Nothing renders before persisted state exists (no signed-out flash, no
  *     flash of empty gameplay data).
- *  2. Nothing renders while a stored session is still being restored, for a few
- *     seconds at most once the player is past first run.
+ *  2. Nothing renders while a stored session is still being restored. Past
+ *     first run the caller ends that wait after {@link RESTORE_WAIT_MS}.
  *  3. A restore that failed *transiently* only blocks a user who actually had
  *     a session (`mode: "signed_in"`); everyone else continues into the local
  *     experience rather than being held hostage by an unreachable backend.
@@ -98,19 +98,14 @@ export function decideStartup(input: StartupInput): StartupDecision {
     return { status: "hydrating", route: "splash", errorCode: null };
   }
 
-  /* The wait is over for an established player: open the app and let the
-     restore finish behind it. Never during first run, where the account
-     decides which screen comes next. */
-  const openAnyway = input.serviceErrorAcknowledged && input.firstRun.stage === "ready";
-
-  if (input.authStatus === "restoring" && !openAnyway) {
+  if (input.authStatus === "restoring") {
     return { status: "restoring-session", route: "splash", errorCode: null };
   }
 
   // `unknown` before the attempt finishes means we are still deciding; the
   // same `unknown` AFTER it finishes means the service could not be reached,
   // which is a resolved (retryable) state, not an endless splash.
-  if (input.authStatus === "unknown" && !input.restoreResolved && !openAnyway) {
+  if (input.authStatus === "unknown" && !input.restoreResolved) {
     return { status: "restoring-session", route: "splash", errorCode: null };
   }
 

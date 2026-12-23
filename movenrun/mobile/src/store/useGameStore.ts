@@ -486,7 +486,7 @@ export const useGameStore = create<GameState>()(
            key, their own retention policy), so clearing the store alone would
            leave them behind — orphaned precise location belonging to an account
            the user believes they have just wiped. */
-        return discardPendingVerifications().then(() => gameStorage.forgetCopies()).then(() => {
+        return discardPendingVerifications().then(() => {
           set({
             questAttempt: null,
             totalXp: 0,
@@ -508,6 +508,7 @@ export const useGameStore = create<GameState>()(
             viewedRoutePassport: false,
             viewedRouteProof: false,
           });
+          return gameStorage.forgetCopies();
         });
       },
     }),
