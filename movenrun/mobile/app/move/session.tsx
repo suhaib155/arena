@@ -60,6 +60,7 @@ import {
   trackerStarted,
   type SessionLifecycle,
 } from "@/lib/sessionLifecycle";
+import { awayTooLong, joinsAcrossGlance } from "@/lib/backgroundGlance";
 import {
   EMPTY_PREVIEW,
   createSealPreview,
@@ -181,6 +182,8 @@ export default function MoveSessionScreen() {
   const backgroundedAtRef = useRef<number | null>(null);
   const trackerGapAtRef = useRef<number | null>(null);
   const continuityBrokenRef = useRef(false);
+  /** A spell in the background not yet judged a glance or a gap; see `lib/backgroundGlance.ts`. */
+  const awayRef = useRef<{ lastFixMs: number; checked: boolean } | null>(null);
   /**
    * Every time this session measures comes from here, never from `Date.now()`:
    * the wall clock read once at Start and advanced by a monotonic source, so a
@@ -268,6 +271,7 @@ export default function MoveSessionScreen() {
       trackerGapAtRef.current = null;
       lastFixSeenAtRef.current = null;
       continuityBrokenRef.current = false;
+      awayRef.current = null;
     };
     const unsubscribePrivacyReset = onVerificationPrivacyReset(() => {
       // Sign-out/reset/account replacement explicitly ends this evidence owner.
@@ -292,6 +296,14 @@ export default function MoveSessionScreen() {
            user has already ended. */
         if (cancelled || lifecycleRef.current.state !== "active") return;
         if (backgroundedAtRef.current !== null) return;
+        const away = awayRef.current;
+        if (away !== null && !away.checked && p.timestamp > lastFixTimestampRef.current) {
+          away.checked = true;
+          if (awayTooLong(away.lastFixMs, p.timestamp)) {
+            awayRef.current = null;
+            continuityBrokenRef.current = true;
+          }
+        }
         const prev = continuityBrokenRef.current ? null : pointsRef.current[pointsRef.current.length - 1] ?? null;
         /* After a background spell the clock may be behind real time (see
            sessionClock.ts); a fix's own time lets it catch up, within budget. */
@@ -335,6 +347,12 @@ export default function MoveSessionScreen() {
           trackerGapAtRef.current = null;
           setStartError(null);
           markInterruption(null);
+        }
+        if (awayRef.current?.checked) {
+          awayRef.current = null;
+          if (prev && !joinsAcrossGlance(decision.segmentMeters, prev.timestamp, p.timestamp)) {
+            continuityBrokenRef.current = true;
+          }
         }
         if (continuityBrokenRef.current) {
           p = { ...p, breakBefore: true };
@@ -562,7 +580,7 @@ export default function MoveSessionScreen() {
            at which it is sure to be running. */
         keepDraft();
         backgroundedAtRef.current = at;
-        continuityBrokenRef.current = true;
+        awayRef.current = { lastFixMs: lastFixTimestampRef.current, checked: false };
       }
     });
     return () => sub.remove();
@@ -881,7 +899,7 @@ export default function MoveSessionScreen() {
         <Text style={styles.zoneNote}>
           {sealed
             ? "Loop closed on this phone. The trail ahead is open again. This is a preview and nothing is claimed."
-            : "Cross your own trail, or finish near where you started, to close a loop. This is a preview."}
+            : "Go around something and come back to your trail to close a loop. The same street there and back stays open. This is a preview."}
         </Text>
       </View> : null}
       </View>

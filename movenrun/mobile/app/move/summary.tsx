@@ -24,7 +24,7 @@ import {
 } from "@/services/moveSession";
 import { MovementApiClient } from "@/services/movementApi";
 import { submitCompletedSession } from "@/services/verifySession";
-import { serverSealLabel, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
+import { LOOP_CHECK_NOTE, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
 import { discardWalkDraft } from "@/services/walkDraftStore";
 import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification";
 import { newCapturedZone } from "@/lib/zones";
@@ -258,8 +258,8 @@ export default function MoveSummaryScreen() {
    * Did this route close?
    *
    * Computed once from the finished route, locally, through the same shared
-   * engine the server runs. It is a **preview**: the server recomputes sealing
-   * from verified evidence and that is the answer that counts. Null when the
+   * rule the live screen used. It is a **preview**: nothing on a server has
+   * agreed to it. Null when the
    * session carries no provenance or a rules version this build cannot read —
    * which means *unknown*, and unknown never grants anything.
    */
@@ -498,7 +498,7 @@ export default function MoveSummaryScreen() {
 
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
           <Text style={styles.zoneTitle}>{verificationLabel(verification)}</Text>
-          <Text style={styles.sealLine}>{serverSealLabel(verification)}</Text>
+          <Text style={styles.sealLine}>{LOOP_CHECK_NOTE}</Text>
         </View> : null}
 
         {/* Rewards — only when there's a real reward to bank; always local preview */}

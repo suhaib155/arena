@@ -47,6 +47,10 @@ export * from "./domain/geo";
    `@movenrun/shared/sealing`. */
 export * from "./domain/sealing";
 
+/* The stricter "did this route enclose ground" question, and the shape to
+   draw. Also at `@movenrun/shared/enclosedLoop`. */
+export * from "./domain/enclosedLoop";
+
 /* Zone-economy thresholds. `H3_RESOLUTION` lives in the same file but is
    deliberately not re-exported here — the domain module above already exports
    it, and two star exports of one name would silently drop it from this

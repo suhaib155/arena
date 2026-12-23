@@ -12,6 +12,7 @@
     "./geo": "./src/domain/geo.ts",
     "./measurement": "./src/domain/measurement.ts",
     "./sealing": "./src/domain/sealing.ts",
+    "./enclosedLoop": "./src/domain/enclosedLoop.ts",
     "./evidence": "./src/domain/evidence.ts",
     "./package.json": "./package.json"
   },
