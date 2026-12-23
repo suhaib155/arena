@@ -68,30 +68,36 @@ export interface IntroStepContent {
 }
 
 /**
- * The three concepts a new user must leave with: movement, capture/defend, and
- * an honest account of what progress is (local beta, no wallet, no raw routes
- * kept). Wording avoids move-to-earn, ownership, minting, and market language.
+ * Do the thing, size the first one, start: the player closes a drawn loop
+ * under their own thumb before the app explains anything. Wording avoids
+ * move-to-earn, ownership, minting, and market language.
  */
 export const INTRO_STEPS: readonly IntroStepContent[] = Object.freeze([
   {
-    title: "Move with purpose",
-    body: "Start a foreground movement session. MovenRun measures distance, pace, and activity while the session is open.",
-    ctaLabel: "See how territory works",
+    title: "Hold to walk the loop",
+    body: "Keep your thumb down and bring the line back to where it began.",
+    ctaLabel: "Next",
     icon: "walk-outline",
   },
   {
-    title: "Explore new ground",
-    body: "Your moves show up as a local preview of the places you have been.",
-    ctaLabel: "See your progress",
-    icon: "shield-half-outline",
+    title: "How do you like to move?",
+    body: "This sets the size of your first loop. Walking and running count the same.",
+    ctaLabel: "Next",
+    icon: "footsteps-outline",
   },
   {
-    title: "Build your local legacy",
-    body: "Grow XP, streaks, and territory in the local beta. Raw routes are not stored in your progress history. No wallet or minting is required.",
+    title: "This land is yours to grow",
+    body: "Moves earn XP, and your land grows as you level up. Raw routes are not stored in your progress history.",
     ctaLabel: "Start my first move",
     icon: "flag-outline",
   },
 ]);
+
+/** What the first step says once the demo loop has closed. */
+export const DEMO_CLOSED = Object.freeze({
+  title: "Loop closed",
+  body: "That is the whole game. Out there, the line is your own route on the real map.",
+});
 
 /* ── How the intro was opened, and what each exit therefore means ── */
 

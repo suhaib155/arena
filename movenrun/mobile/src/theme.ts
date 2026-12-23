@@ -1,26 +1,34 @@
 /**
- * MovenRun design tokens — “Routes”.
+ * MovenRun design tokens: “Your ground grows”.
  *
- * Warm ivory page, white cards, near-black text, forest-green actions, mint
- * washes and a bright green for progress. `baseBlue` and the other hues stay
- * for informational and deferred-feature surfaces; they are no longer the
- * brand. This is the native counterpart of the marketing site in
- * `movenrun/website/`.
+ * Three surfaces carry the app: a sandy ivory page, white slabs with a thick
+ * bottom edge, and a deep forest “night” for the hero of each screen. One
+ * bright green means “do this” and “you did this”; sun yellow is XP, coral is
+ * the streak and anything at risk. The other hues stay for deferred-feature
+ * surfaces and are not the brand.
  * Centralized so screens/components stay visually consistent.
  */
-import { Platform, type TextStyle, type ViewStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
 
 /** The raw Daylight Cartography palette. Prefer the semantic `colors` map in
  *  screens; reach for the palette when a token is brand-specific (hex zone
  *  states, Locked MOVE gold, Deed violet, …). */
 export const palette = {
-  /** Routes system: warm ivory page, forest action, mint wash, bright progress. */
-  ivory: "#F6F4F0",
-  charcoal: "#1C1C19",
+  /** Sandy ivory page, forest text accents, mint wash, bright action green. */
+  ivory: "#F8F4E9",
+  charcoal: "#14231C",
   forest: "#106C4D",
   mint: "#DCF7EC",
   progressGreen: "#1ED760",
-  morningWhite: "#F6F4F0",
+  /** Hero ground, its deeper shade (edges, wells) and its raised step. */
+  night: "#0B3B2C",
+  nightDeep: "#062A1E",
+  nightLift: "#14543F",
+  /** XP and rewards, drawn as a fill. Text in this hue uses `ink.gold`. */
+  sun: "#FFC83D",
+  /** The edge under a coral-ink control. */
+  emberDeep: "#7E2D1B",
+  morningWhite: "#F8F4E9",
   cloudCard: "#FFFFFF",
   mistPanel: "#F1F6F3",
   paleSky: "#EAF6FF",
@@ -42,16 +50,25 @@ export const palette = {
 export const colors = {
   bg: palette.ivory,
   surface: palette.cloudCard,
-  surfaceAlt: "#EFEDE7",
-  border: "#E6E2DA",
+  surfaceAlt: "#F0EADA",
+  border: "#EAE3D1",
+  /** The thick bottom edge of a slab: one step darker than its border. */
+  edge: "#E2D9C2",
   primary: palette.forest,
   primaryDim: palette.mint,
+  /** The one action colour: face, label and the edge it stands on. */
+  action: palette.progressGreen,
+  onAction: "#05301F",
+  actionEdge: "#12A347",
+  /** Text on a night surface: full, supporting. */
+  onNight: "#FFFFFF",
+  onNightDim: "#B7DCCB",
   accent: palette.progressGreen,
   danger: palette.rivalRed,
   warning: palette.moveGold,
   text: palette.charcoal,
-  textDim: palette.softGraphite,
-  textFaint: palette.silverTrail,
+  textDim: "#5A6B62",
+  textFaint: "#74837B",
 } as const;
 
 /** Hex-zone state colors, shared by the territory preview + the future map. */
@@ -81,7 +98,7 @@ export const difficultyColor: Record<string, string> = {
  * follow-up PR can switch to real gradients without retouching screens.
  */
 export const gradients = {
-  cta: [palette.forest, palette.forest],
+  cta: [palette.progressGreen, palette.progressGreen],
   xp: [palette.progressGreen, palette.voltMint],
   reward: [palette.moveGold, palette.heatCoral],
 } as const;
@@ -154,124 +171,126 @@ export const tones = buildTones({
   neutral: palette.silverTrail,
 });
 
-/** Selection outline in the brand colour. See `lib/shape.ts`. */
+/** Selection outline in the brand colour. See `lib/shape.ts`. Unselected, the
+ *  reserved ring shows the slab's own edge colour. */
 export function selectionRing(selected: boolean, color: string = colors.primary): ViewStyle {
-  return selectionRingRaw(selected, color);
+  return selected ? selectionRingRaw(true, color) : { ...selectionRingRaw(false, color), borderColor: colors.edge };
 }
 
-/** Soft layered shadows (iOS) with matched Android elevation. Spread onto a
- *  view style: `{ ...shadows.card }`. */
+/** How far a slab stands off the page, in points. */
+export const EDGE = { card: 4, float: 5, button: 5 } as const;
+
+/**
+ * Card surfaces.
+ *
+ * A slab has a hairline all round and a thick bottom edge in the same colour,
+ * so it reads as an object with a side. That replaces blurred shadows: Android
+ * draws elevation as a grey smudge under a warm page, and the edge looks the
+ * same on both platforms. Spread it onto a view style: `{ ...shadows.card }`.
+ */
 export const shadows = {
-  /** Resting glass card. */
+  /** Resting card. */
   card: {
-    shadowColor: "#101828",
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
+    borderWidth: 1.5,
+    borderBottomWidth: EDGE.card,
+    borderColor: colors.edge,
   } satisfies ViewStyle,
-  /** Floating elements: tab bar, hero card, footers. */
+  /** The one lifted element on a screen. */
   float: {
-    shadowColor: "#101828",
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 10,
+    borderWidth: 1.5,
+    borderBottomWidth: EDGE.float,
+    borderColor: colors.edge,
   } satisfies ViewStyle,
 } as const;
 
-/** Colored glow for primary CTAs and reward moments. */
-export function glow(color: string): ViewStyle {
-  return {
-    shadowColor: color,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 5,
-  };
-}
-
 /**
- * Typography scale.
+ * Typography.
  *
- * Lora (bundled, OFL) carries titles and hero lines, the Routes field-guide
- * voice; Sora stays for card headings and numerals; Plus Jakarta Sans handles
- * body and controls. Technical monospace remains the platform's existing face.
+ * Bricolage Grotesque (bundled, OFL) carries titles, card headings and every
+ * numeral: wide, heavy and a little hand-cut, so a score reads as a score.
+ * Plus Jakarta Sans handles body and controls. There is no serif and no
+ * monospace face; numbers line up through tabular figures instead.
+ *
  * Every bundled face is one file per weight, so these tokens never set
  * fontWeight: on Android a weight on a custom family makes React Native look
- * for a system font of that name and fall back to Roboto.
- */
-/**
- * Bundled font files by role. A style that needs weight names the bold file
- * here instead of setting fontWeight, which Android cannot apply to a custom
- * family without falling back to Roboto.
+ * for a system font of that name and fall back to Roboto. A style that needs
+ * weight names the bold file here instead.
  */
 export const fonts = {
-  regular: "PlusJakartaSans_400Regular",
+  regular: "PlusJakartaSans_500Medium",
   bold: "PlusJakartaSans_700Bold",
-  heading: "Sora_700Bold",
-  display: "Lora_700Bold",
+  heading: "Bricolage_700Bold",
+  display: "Bricolage_800ExtraBold",
 } as const;
 
 export const type = {
-  /** Hero lines and wordmark moments. (Lora) */
+  /** Hero lines. One per screen. */
   display: {
-    fontFamily: "Lora_700Bold",
-    fontSize: 30,
-    lineHeight: 37,
-    letterSpacing: -0.4,
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: -0.9,
     color: colors.text,
   } satisfies TextStyle,
-  /** Screen titles. (Lora) */
+  /** Screen titles and section openers. */
   title: {
-    fontFamily: "Lora_700Bold",
-    fontSize: 23,
-    lineHeight: 29,
-    letterSpacing: -0.2,
+    fontFamily: fonts.display,
+    fontSize: 25,
+    lineHeight: 30,
+    letterSpacing: -0.5,
     color: colors.text,
   } satisfies TextStyle,
   /** Card titles / section headings. */
   heading: {
-    fontFamily: "Sora_700Bold",
-    fontSize: 17,
+    fontFamily: fonts.heading,
+    fontSize: 18,
     lineHeight: 23,
     letterSpacing: -0.2,
     color: colors.text,
   } satisfies TextStyle,
-  /** Body copy. (Plus Jakarta Sans target) */
+  /** Body copy. */
   body: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: fonts.regular,
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 22,
     color: colors.textDim,
   } satisfies TextStyle,
   /** Supporting captions and labels. */
   caption: {
-    fontFamily: "PlusJakartaSans_400Regular",
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.textDim,
   } satisfies TextStyle,
   /** Captions that need weight: the bold Jakarta file, never a synthetic weight. */
   captionStrong: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.textDim,
   } satisfies TextStyle,
-  /** Tiny uppercase kickers. */
+  /** The short label above a title. Sentence case, no tracking. */
   kicker: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 11,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    color: colors.textFaint,
-  } satisfies TextStyle,
-  /** Route stats, coordinates, counts. (Space Grotesk target) */
-  mono: {
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: fonts.bold,
     fontSize: 13,
-    letterSpacing: 0.2,
+    lineHeight: 18,
+    color: colors.primary,
+  } satisfies TextStyle,
+  /** Scores, counts and stats. */
+  number: {
+    fontFamily: fonts.display,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.6,
+    fontVariant: ["tabular-nums"],
+    color: colors.text,
+  } satisfies TextStyle,
+  /** Small figures that sit in a line of text. */
+  mono: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    lineHeight: 18,
+    fontVariant: ["tabular-nums"],
     color: colors.textDim,
   } satisfies TextStyle,
 } as const;

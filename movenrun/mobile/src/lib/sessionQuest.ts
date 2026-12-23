@@ -31,3 +31,8 @@ export interface QuestCompletionLike {
 export function isMovementSession(record: QuestCompletionLike): boolean {
   return record.questId === SESSION_QUEST_ID;
 }
+
+/** How many real moves are in the log, warmups left out. */
+export function countMovementSessions(history: readonly QuestCompletionLike[]): number {
+  return history.filter(isMovementSession).length;
+}

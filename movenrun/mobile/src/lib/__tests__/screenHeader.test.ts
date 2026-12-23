@@ -150,6 +150,6 @@ test("one glyph size and one colour, for both actions", () => {
   const src = read(HEADER);
   const sizes = [...src.matchAll(/<Ionicons[^>]*size=\{(\d+)\}/gs)].map((m) => m[1]);
   assert.equal(sizes.length, 1, "the header renders exactly one icon");
-  const colours = [...src.matchAll(/<Ionicons[^>]*color=\{([\w.]+)\}/gs)].map((m) => m[1]);
-  assert.deepEqual(colours, ["colors.text"], "back and dismiss are equally legible");
+  const colours = [...src.matchAll(/<Ionicons[^>]*color=\{([^}]+)\}/gs)].map((m) => m[1]);
+  assert.deepEqual(colours, ["onNight ? colors.onNight : colors.text"], "back and dismiss are equally legible, on light and on night");
 });

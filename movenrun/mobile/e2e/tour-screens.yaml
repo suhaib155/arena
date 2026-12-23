@@ -44,6 +44,12 @@ appId: io.movenrun.app
 - openLink: movenrun:///quests
 - waitForAnimationToEnd
 - takeScreenshot: shots/30-quests
+- openLink: movenrun:///quest/desk-reset
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-warmup
+- openLink: movenrun:///active?id=desk-reset
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-warmup-running
 - openLink: movenrun:///account
 - waitForAnimationToEnd
 - takeScreenshot: shots/31-account

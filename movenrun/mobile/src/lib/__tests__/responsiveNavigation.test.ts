@@ -30,7 +30,8 @@ test("entrance reduced motion sets its final state and cancels outstanding motio
 
 test("movement actions retain intrinsic height and allow large labels to wrap", () => {
   const src = read("MovementControlBar.tsx");
-  assert.match(src, /minHeight: 58/);
+  assert.match(src, /minHeight: 70/);
   assert.match(src, /controlLabel: \{[^}]*flexShrink: 1/);
-  assert.match(src, /paused \? ink\.green/);
+  // Resume is the action green, so a paused session says what to press.
+  assert.match(src, /paused \? styles\.resume/);
 });

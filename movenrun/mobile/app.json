@@ -7,11 +7,11 @@
     "scheme": "movenrun",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
-    "backgroundColor": "#F6F4F0",
+    "backgroundColor": "#F8F4E9",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#106C4D"
+      "backgroundColor": "#0B3B2C"
     },
     "ios": {
       "supportsTablet": true,

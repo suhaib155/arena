@@ -1,19 +1,20 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
-import { ScreenHeader } from "@/components/ScreenHeader";
-import { ScalePress } from "@/components/ScalePress";
+import { Art } from "@/components/Art";
+import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
+import { PageHero } from "@/components/PageHero";
+import { Screen } from "@/components/Screen";
+import { XPBar } from "@/components/XPBar";
+import { avatar, colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import {
   buildQuestline,
   type QuestlineAction,
   type QuestlineStep,
-  type StepStatus,
 } from "@/lib/onboardingQuestline";
-import type { IoniconName } from "@/types";
+import { artForIcon } from "@/lib/art";
 import { tapFeedback } from "@/lib/haptics";
 
 /** Resolve a step action to a concrete navigation, using current local state. */
@@ -65,17 +66,7 @@ function useStepNav() {
   };
 }
 
-const STATUS_META: Record<
-  StepStatus,
-  { label: string; color: string; soft: string }
-> = {
-  complete: { label: "Complete", color: ink.green, soft: softTint(palette.pulseGreen) },
-  ready: { label: "Ready", color: palette.forest, soft: softTint(palette.forest) },
-  locked: { label: "Locked", color: colors.textFaint, soft: colors.surfaceAlt },
-};
-
 export default function QuestlineScreen() {
-  const router = useRouter();
   const nav = useStepNav();
 
   const hasHistory = useGameStore((s) => s.history.length > 0);
@@ -97,193 +88,139 @@ export default function QuestlineScreen() {
     viewedPassport,
     viewedProof,
   });
-  const pct = Math.round((q.completedCount / q.total) * 100);
 
   return (
-    <Screen>
-      <ScreenHeader title="Questline" />
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Quest path"
+          headline={q.allComplete ? "You walked the whole path." : "One step at a time."}
+          detail={q.allComplete ? "Run again to keep your places strong." : `${q.total} first steps. Each one opens the next.`}
+          art="flag"
+        >
+          <XPBar
+            onNight
+            progress={q.completedCount / q.total}
+            label={`${q.completedCount} of ${q.total} steps done`}
+          />
+        </PageHero>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <Text style={styles.heroKicker}>MovenRun Questline</Text>
-            <Text style={styles.heroTitle}>Learn the loop, step by step.</Text>
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
-                <Ionicons name="phone-portrait-outline" size={13} color={palette.forest} />
-                <Text style={[styles.badgeText, { color: palette.forest }]}>Local only</Text>
-              </View>
-              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
-                <Ionicons name="eye-outline" size={13} color={colors.textDim} />
-                <Text style={[styles.badgeText, { color: colors.textDim }]}>Preview</Text>
-              </View>
-            </View>
-          </View>
-        </FadeSlideIn>
-
-        {/* Progress card */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <View style={styles.card}>
-            <View style={styles.progressHead}>
-              <Text style={styles.progressTitle}>
-                {q.allComplete ? "Questline complete" : "Your progress"}
-              </Text>
-              <Text style={styles.progressCount}>
-                {q.completedCount}/{q.total}
-              </Text>
-            </View>
-            <View style={styles.barTrack}>
-              <View
-                style={[
-                  styles.barFill,
-                  { width: `${pct}%`, backgroundColor: q.allComplete ? palette.pulseGreen : palette.moveGold },
-                ]}
-              />
-            </View>
-            {q.currentStep ? (
-              <Text style={styles.progressNext}>Next · {q.currentStep.title}</Text>
-            ) : (
-              <Text style={styles.progressNext}>Run again to strengthen your territory.</Text>
-            )}
-          </View>
-        </FadeSlideIn>
-
-        {/* Step list */}
-        <View style={styles.list}>
+        <View style={styles.path}>
           {q.steps.map((step, i) => (
-            <FadeSlideIn key={step.id} delay={STAGGER_MS * (2 + Math.min(i, 6))}>
-              <StepCard step={step} onPress={() => nav(step.action)} />
+            <FadeSlideIn key={step.id} delay={STAGGER_MS * (1 + Math.min(i, 6))}>
+              <PathStep
+                step={step}
+                offset={SWAY[i % SWAY.length]}
+                last={i === q.steps.length - 1}
+                onPress={() => nav(step.action)}
+              />
             </FadeSlideIn>
           ))}
         </View>
 
-        {/* Safety card */}
-        <FadeSlideIn delay={STAGGER_MS * 9}>
-          <View style={styles.safety}>
-            <Ionicons name="lock-closed-outline" size={15} color={colors.textDim} />
-            <Text style={styles.safetyText}>
-              Questline progress is local. It does not affect rewards, ownership, or
-              on-chain status.
-            </Text>
-          </View>
-        </FadeSlideIn>
+        <Text style={styles.note}>
+          The quest path is kept on this phone. It shows you around and does not change your XP or places.
+        </Text>
       </ScrollView>
     </Screen>
   );
 }
 
-function StepCard({ step, onPress }: { step: QuestlineStep; onPress: () => void }) {
-  const meta = STATUS_META[step.status];
-  const accent = palette.forest;
-  const iconColor =
-    step.status === "complete" ? palette.pulseGreen : step.status === "locked" ? colors.textFaint : accent;
+/** How far each stone sits from the left edge, so the path winds. */
+const SWAY = [0, 26, 40, 26, 0, 14, 34, 14] as const;
+const STONE = 76;
+
+function PathStep({ step, offset, last, onPress }: {
+  step: QuestlineStep;
+  offset: number;
+  last: boolean;
+  onPress: () => void;
+}) {
+  const done = step.status === "complete";
+  const ready = step.status === "ready";
+  const art = artForIcon(step.icon) ?? "flag";
+  const copy = (
+    <>
+      <Text style={[styles.stepTitle, step.status === "locked" ? { color: colors.textDim } : null]}>{step.title}</Text>
+      <Text style={styles.stepText}>{done ? step.progressText : step.description}</Text>
+    </>
+  );
   return (
-    <View style={[styles.step, step.status === "ready" ? styles.stepReady : null]}>
-      <View style={[styles.stepIcon, { backgroundColor: softTint(iconColor) }]}>
-        <Ionicons name={step.icon as IoniconName} size={18} color={iconColor} />
-      </View>
-      <View style={styles.stepBody}>
-        <View style={styles.stepTitleRow}>
-          <Text style={styles.stepTitle} numberOfLines={1}>{step.title}</Text>
-          <View style={[styles.statusChip, { backgroundColor: meta.soft }]}>
-            <Text style={[styles.statusText, { color: meta.color }]}>{meta.label}</Text>
-          </View>
+    <View style={[styles.step, { paddingLeft: offset }]}>
+      <View style={styles.rail}>
+        <View style={[styles.stone, done ? styles.stoneDone : ready ? styles.stoneReady : styles.stoneLocked]}>
+          <Art name={step.status === "locked" ? "lock" : art} size={ready ? 58 : 50} style={step.status === "locked" ? styles.dim : undefined} />
+          {done ? (
+            <View style={styles.tick}>
+              <Ionicons name="checkmark" size={15} color={colors.onAction} />
+            </View>
+          ) : null}
         </View>
-        <Text style={styles.stepDesc}>{step.description}</Text>
-        {step.status !== "complete" ? (
-          <ScalePress
-            to={0.97}
-            hitSlop={5}
-            style={[
-              styles.cta,
-              { backgroundColor: step.status === "ready" ? accent : colors.surfaceAlt },
-            ]}
-            onPress={onPress}
-          >
-            <Text
-              style={[
-                styles.ctaText,
-                { color: step.status === "ready" ? colors.surface : colors.textDim },
-              ]}
-            >
-              {step.ctaLabel}
-            </Text>
-          </ScalePress>
-        ) : (
-          <Text style={styles.stepProgress}>{step.progressText}</Text>
+        {last ? null : (
+          <View style={styles.dots}>
+            {[0, 1, 2].map((dot) => (
+              <View key={dot} style={[styles.dot, done ? { backgroundColor: palette.progressGreen } : null]} />
+            ))}
+          </View>
         )}
       </View>
+      {ready ? (
+        <View style={styles.card}>
+          <Text style={styles.next}>Next step</Text>
+          {copy}
+          <Button label={step.ctaLabel} onPress={onPress} style={styles.cta} />
+        </View>
+      ) : (
+        <View
+          style={styles.copy}
+          accessible
+          accessibilityLabel={`${step.title}. ${done ? `Done. ${step.progressText}` : "Locked. Finish the step before it."}`}
+        >
+          {copy}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 23, lineHeight: 29 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.xl },
+  path: { paddingHorizontal: spacing.lg },
+  step: { flexDirection: "row", gap: spacing.md, minHeight: STONE + 40 },
+  rail: { width: STONE, alignItems: "center" },
+  stone: {
+    ...avatar(STONE),
+    borderBottomWidth: 6,
   },
-  badgeText: { fontSize: 12, fontFamily: fonts.bold },
-
+  stoneDone: { backgroundColor: palette.progressGreen, borderColor: colors.actionEdge },
+  stoneReady: { backgroundColor: palette.sun, borderColor: ink.gold },
+  stoneLocked: { backgroundColor: colors.surfaceAlt, borderColor: colors.edge },
+  dim: { opacity: 0.55 },
+  tick: {
+    position: "absolute",
+    right: -2,
+    bottom: -4,
+    ...avatar(26),
+    backgroundColor: palette.voltMint,
+    borderWidth: 2,
+    borderColor: colors.bg,
+  },
+  dots: { flex: 1, minHeight: 36, alignItems: "center", justifyContent: "space-evenly", paddingVertical: spacing.xs },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.edge },
   card: {
+    flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    gap: spacing.md,
-    ...shadows.card,
+    gap: 2,
+    marginBottom: spacing.lg,
+    ...shadows.float,
   },
-  progressHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  progressTitle: { ...type.heading, fontSize: 15 },
-  progressCount: { ...type.title, fontSize: 16, color: colors.textDim },
-  barTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
-  barFill: { height: 8, borderRadius: radius.pill },
-  progressNext: { ...type.caption, fontSize: 12.5, color: colors.textDim },
-
-  list: { gap: spacing.sm },
-  step: {
-    flexDirection: "row",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  stepReady: { backgroundColor: tints.greenWash },
-  stepIcon: { ...iconTile(38) },
-  stepBody: { flex: 1, gap: 5 },
-  stepTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  stepTitle: { ...type.heading, fontSize: 14.5, flex: 1 },
-  statusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  statusText: { fontSize: 10, fontFamily: fonts.bold },
-  stepDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
-  cta: {
-    alignSelf: "flex-start",
-    // A fixed height keeps the pill from stretching inside the scroll view.
-    height: 34,
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
-    marginTop: 2,
-  },
-  ctaText: { fontSize: 12.5, fontFamily: fonts.bold },
-  stepProgress: { ...type.mono, fontSize: 11, color: ink.green, fontWeight: "700" },
-
-  safety: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-  safetyText: { flex: 1, ...type.caption, fontSize: 11.5, lineHeight: 16, color: colors.textDim },
+  next: { ...type.kicker, color: ink.gold },
+  copy: { flex: 1, minHeight: STONE, justifyContent: "center", gap: 2 },
+  stepTitle: { ...type.heading },
+  stepText: { ...type.caption, fontSize: 14, lineHeight: 19 },
+  cta: { marginTop: spacing.md },
+  note: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.xl },
 });

@@ -1,28 +1,37 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Animated, BackHandler, Easing, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect } from "react";
+import { BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Screen } from "@/components/Screen";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
-import { LoopMark } from "@/components/LoopMark";
-import { canvas, colors, glow, ink, palette, radius, shadows, spacing, tints, type } from "@/theme";
+import { ConfettiBurst } from "@/components/ConfettiBurst";
+import { FadeSlideIn } from "@/components/FadeSlideIn";
+import { LoopFilm, useLoopFrames } from "@/components/LoopFilm";
+import { MovementMetric } from "@/components/MovementMetric";
+import { NightStatusBar } from "@/components/NightStatusBar";
+import { Screen } from "@/components/Screen";
+import { SkyScene } from "@/components/SkyScene";
+import { NavRow } from "@/components/NavRow";
+import { isBackendConfigured } from "@/services/identityApi";
+import { useAuthStore } from "@/store/useAuthStore";
+import { colors, palette, radius, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { clearLastSession } from "@/services/moveSession";
 import { successFeedback } from "@/lib/haptics";
 
-const MARK = 120;
-/** LoopMark height for MARK (it is 90 % as tall as it is wide). */
-const MARK_H = MARK * 0.9;
-/** Trail dots placed unevenly round the loop, lit clockwise from the top.
- *  Uneven on purpose: six dots at equal 60 degree steps drew a hexagon. */
-const VERTEX_ANGLES = [-100, -35, 40, 125, 205];
+const FRAME_MS = 42;
+/** Start a little before the line closes, so the fill is the first thing seen. */
+const FILM = { from: 12, frameMs: FRAME_MS } as const;
+const LANDED_MS = (26 - FILM.from) * FRAME_MS;
 
 /**
- * The capture moment: the zone loop fills Dust Gray → Pulse Green, the route
- * touches it, trail dots light clockwise round it, the stamp pops, and a small
- * gold/green particle burst celebrates. Core Animated only.
+ * The capture moment. A new place plays the park loop closing, filling and
+ * lifting; a defended one shows the shield. Neither is a map: nothing on this
+ * screen claims to be the streets that were walked.
  */
 export default function ZoneCapturedScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id, kind, defended } = useLocalSearchParams<{
     id: string;
     kind?: string;
@@ -31,54 +40,14 @@ export default function ZoneCapturedScreen() {
   const zone = useGameStore((s) => s.zones.find((z) => z.id === id));
   const isDefend = kind === "defended";
   const defendedCount = Number(defended ?? "0") || 0;
+  /* Asked once, after the first real place, and never in the way: there is now
+     something worth keeping. It promises only what signing in does. */
+  const guest = useAuthStore((s) => s.status === "signedOut");
+  const firstPlace = useGameStore((s) => s.zones.length === 1) && !isDefend;
+  const offerSignIn = guest && firstPlace && isBackendConfigured();
+  const frame = useLoopFrames(FILM);
 
-  const fill = useRef(new Animated.Value(0)).current;
-  const stamp = useRef(new Animated.Value(0)).current;
-  const vertices = useRef(VERTEX_ANGLES.map(() => new Animated.Value(0))).current;
-  const particles = useRef(
-    Array.from({ length: 8 }, () => new Animated.Value(0)),
-  ).current;
-  const particleSpecs = useMemo(
-    () =>
-      Array.from({ length: 8 }, (_, i) => ({
-        angle: (i / 8) * Math.PI * 2 + 0.4,
-        dist: 70 + (i % 3) * 22,
-        color: i % 2 === 0 ? palette.moveGold : palette.pulseGreen,
-      })),
-    [],
-  );
-
-  useEffect(() => {
-    successFeedback();
-    Animated.sequence([
-      Animated.timing(fill, {
-        toValue: 1,
-        duration: 700,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.stagger(
-        90,
-        vertices.map((v) =>
-          Animated.spring(v, { toValue: 1, friction: 6, tension: 90, useNativeDriver: true }),
-        ),
-      ),
-      Animated.parallel([
-        Animated.spring(stamp, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
-        Animated.stagger(
-          40,
-          particles.map((p) =>
-            Animated.timing(p, {
-              toValue: 1,
-              duration: 900,
-              easing: Easing.out(Easing.cubic),
-              useNativeDriver: true,
-            }),
-          ),
-        ),
-      ]),
-    ]).start();
-  }, [fill, stamp, vertices, particles]);
+  useEffect(() => { successFeedback(); }, []);
 
   const done = useCallback(() => {
     clearLastSession();
@@ -97,7 +66,8 @@ export default function ZoneCapturedScreen() {
 
   if (!zone) {
     return (
-      <Screen>
+      <Screen style={styles.screen}>
+        <NightStatusBar />
         <View style={styles.missing}>
           <Text style={styles.missingText}>Place not found.</Text>
           <Button label="Back to Today" variant="secondary" onPress={done} />
@@ -107,226 +77,84 @@ export default function ZoneCapturedScreen() {
   }
 
   return (
-    <Screen>
-      {/* Scrollable celebration, pinned actions.
-          The stage shrinks (Astra gave it a 160 floor) but the four text blocks
-          below it do not, so at the largest supported font on a 320x640 screen
-          the zone name, the meters line and the preview note could be clipped
-          with no way to reach them. Centred while it fits, scrollable when it
-          does not; the footer was already outside this column and stays there. */}
+    <Screen edgeTop={false} style={styles.screen}>
+      <NightStatusBar />
+      <SkyScene time="night" style={[StyleSheet.absoluteFill]} />
+      {/* Scrollable celebration, pinned actions: at the largest supported font
+          on a 320x640 screen the words are taller than the space left, so the
+          column scrolls instead of clipping. */}
       <ScrollView
         style={styles.centerScroll}
-        contentContainerStyle={styles.center}
+        contentContainerStyle={[styles.center, { paddingTop: insets.top + spacing.lg }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.kicker, isDefend ? styles.kickerDefend : null]}>
-          {isDefend ? "Defense refreshed" : "Personal preview"}
-        </Text>
-
-        <View style={styles.stage}>
-          {/* An abstract lattice, and deliberately not a map.
-              This stage used to draw two horizontal "roads", one vertical
-              cross-street and a nine-dot route line leading into the loop. None
-              of it came from the session: the roads were painted at fixed
-              percentages and the route was a fixed row of dots. On a capture
-              screen — the one moment the app tells you you have taken ground —
-              that reads as the streets you walked to take it, which is a
-              geographic claim the screen cannot support and never could.
-              What replaces it makes no claim: concentric rings around the cell,
-              which say "this area, and its surroundings" without asserting
-              anything about what is in them. */}
-          {[1, 0.72, 0.46].map((scale) => (
-            <View
-              key={scale}
-              style={[styles.ring, { width: 280 * scale, height: 280 * scale, borderRadius: (280 * scale) / 2 }]}
-            />
-          ))}
-
-          {/* the loop fills dust → pulse green */}
-          <View style={styles.markWrap}>
-            <LoopMark size={MARK} color={tints.neutral} />
-            <Animated.View style={[StyleSheet.absoluteFill, { opacity: fill }]}>
-              <LoopMark size={MARK} color={tints.green} coreColor={palette.pulseGreen} />
-            </Animated.View>
-            {/* trail dots light clockwise */}
-            {VERTEX_ANGLES.map((deg, i) => {
-              const rad = (deg * Math.PI) / 180;
-              return (
-                <Animated.View
-                  key={deg}
-                  style={[
-                    styles.vertex,
-                    {
-                      left: MARK / 2 + Math.cos(rad) * (MARK / 2) - 5,
-                      top: MARK_H / 2 + Math.sin(rad) * (MARK_H / 2) - 5,
-                      opacity: vertices[i],
-                      transform: [{ scale: vertices[i] }],
-                    },
-                  ]}
-                />
-              );
-            })}
+        <View>
+          {isDefend ? <Art name="shield" size={230} /> : <LoopFilm frame={frame} size={300} />}
+          <ConfettiBurst delay={isDefend ? 0 : LANDED_MS} spread={190} />
+        </View>
+        <FadeSlideIn delay={isDefend ? 0 : LANDED_MS - 100}>
+          <View style={styles.words}>
+            <Text style={styles.title} accessibilityRole="header">{isDefend ? "Place defended" : "Place added"}</Text>
+            <Text style={styles.name}>{zone.name}</Text>
+            {!isDefend && defendedCount > 0 ? (
+              <Text style={styles.also}>
+                Also defended {defendedCount} of your place{defendedCount > 1 ? "s" : ""} on the way.
+              </Text>
+            ) : null}
           </View>
-
-          {/* particles */}
-          {particleSpecs.map((spec, i) => (
-            <Animated.View
-              key={i}
-              style={[
-                styles.particle,
-                {
-                  backgroundColor: spec.color,
-                  opacity: particles[i].interpolate({
-                    inputRange: [0, 0.2, 1],
-                    outputRange: [0, 1, 0],
-                  }),
-                  transform: [
-                    {
-                      translateX: particles[i].interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, Math.cos(spec.angle) * spec.dist],
-                      }),
-                    },
-                    {
-                      translateY: particles[i].interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, Math.sin(spec.angle) * spec.dist - 24],
-                      }),
-                    },
-                  ],
-                },
-              ]}
+        </FadeSlideIn>
+        <View style={styles.meters}>
+          <MovementMetric value={isDefend ? "+10" : `${zone.controlPercent}%`} label="control" onNight />
+          <View style={styles.divider} />
+          <MovementMetric value={`${zone.defensePercent}%`} label="defense" onNight />
+        </View>
+        {offerSignIn ? (
+          <View style={styles.offer}>
+            <NavRow
+              icon="shield-checkmark-outline"
+              title="Keep your next moves safe"
+              subtitle="Sign in and each move you save is checked and kept in your account."
+              onPress={() => {
+                done();
+                router.push("/account");
+              }}
             />
-          ))}
-
-          {/* stamp */}
-          <Animated.View
-            style={[
-              styles.stamp,
-              isDefend ? styles.stampDefend : null,
-              {
-                opacity: stamp,
-                transform: [
-                  { scale: stamp.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
-                  { rotate: "-4deg" },
-                ],
-              },
-            ]}
-          >
-            <Text style={[styles.stampText, isDefend ? styles.stampTextDefend : null]}>
-              {isDefend ? "Place Defended" : "Place Explored"}
-            </Text>
-          </Animated.View>
-        </View>
-
-        <Text style={styles.title}>{zone.name}</Text>
-        <Text style={styles.sub}>
-          {isDefend
-            ? `Defense refreshed · Control +${10}`
-            : `Control ${zone.controlPercent}% · Defense ${zone.defensePercent}%`}
-        </Text>
-        {!isDefend && defendedCount > 0 ? (
-          <Text style={styles.alsoDefended}>
-            Also defended {defendedCount} of your place{defendedCount > 1 ? "s" : ""} on the way.
-          </Text>
+          </View>
         ) : null}
-
-        <View style={styles.noteCard}>
-          <Text style={styles.noteText}>
-            Your ground is a personal preview kept on this device. It is not
-            ownership of a place and never pays out.
-          </Text>
-        </View>
+        <Text style={styles.noteText}>
+          Your ground is a personal preview kept on this device. It is not
+          ownership of a place and never pays out.
+        </Text>
       </ScrollView>
 
       <View style={styles.footer}>
+        <Button label="Back to Today" icon="home" onPress={done} />
         <Button
           label="View place"
           icon="map-outline"
-          variant="secondary"
+          variant="dark"
           onPress={() => router.push({ pathname: "/zone/[id]", params: { id: zone.id } })}
         />
-        <Button label="Back to Today" icon="home" onPress={done} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { paddingHorizontal: 0, backgroundColor: palette.night },
   centerScroll: { flex: 1 },
   /* `flexGrow` keeps the celebration vertically centred while it fits, and lets
      it scroll once large text makes it taller than the screen. */
-  center: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: spacing.md },
-  kicker: { ...type.kicker, color: colors.text, letterSpacing: 2 },
-  stage: {
-    width: "100%",
-    height: 280,
-    flexShrink: 1,
-    minHeight: 160,
-    borderRadius: radius.xl,
-    /* The Routes finish hero: a deep forest panel behind the celebration. */
-    backgroundColor: palette.forest,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    marginVertical: spacing.sm,
-  },
-  /* Non-geographic by construction: a ring has no direction and cannot be
-     read as a street. Bordered rather than filled so the loop stays the
-     brightest thing on the stage. */
-  ring: {
-    position: "absolute",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  markWrap: { width: MARK, height: MARK_H },
-  vertex: {
-    position: "absolute",
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: palette.voltMint,
-    ...glow(palette.voltMint),
-  },
-  particle: {
-    position: "absolute",
-    width: 8,
-    height: 9,
-    borderRadius: 2,
-  },
-  stamp: {
-    position: "absolute",
-    top: spacing.lg,
-    right: spacing.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: palette.pulseGreen,
-    borderRadius: radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: spacing.md,
-    ...shadows.card,
-  },
-  stampText: {
-    ...type.kicker,
-    color: ink.green,
-    fontSize: 12,
-  },
-  stampDefend: { borderColor: palette.forest },
-  stampTextDefend: { color: palette.forest },
-  kickerDefend: { color: palette.forest },
-  alsoDefended: { ...type.captionStrong, fontSize: 12.5, color: ink.green },
-  title: { ...type.display, fontSize: 30 },
-  sub: { ...type.body, fontSize: 14.5 },
-  noteCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-    ...shadows.card,
-  },
-  noteText: { ...type.caption, fontSize: 12, textAlign: "center", color: colors.textFaint },
-  footer: { paddingVertical: spacing.md, gap: spacing.sm },
+  center: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  words: { alignItems: "center", gap: spacing.xs },
+  title: { ...type.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.4, color: colors.onNight, textAlign: "center" },
+  name: { ...type.title, color: palette.progressGreen, textAlign: "center" },
+  also: { ...type.body, color: colors.onNightDim, textAlign: "center" },
+  offer: { alignSelf: "stretch" },
+  meters: { flexDirection: "row", alignSelf: "stretch", alignItems: "center", backgroundColor: palette.nightLift, borderRadius: radius.lg, paddingVertical: spacing.md },
+  divider: { width: 2, alignSelf: "stretch", marginVertical: 8, backgroundColor: palette.night },
+  noteText: { ...type.caption, textAlign: "center", color: colors.onNightDim, paddingHorizontal: spacing.lg },
+  footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
   missing: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg },
-  missingText: { ...type.body },
+  missingText: { ...type.body, color: colors.onNight },
 });

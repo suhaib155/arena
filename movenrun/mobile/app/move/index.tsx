@@ -4,10 +4,13 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
+import { IconTile } from "@/components/IconTile";
+import { SkyScene } from "@/components/SkyScene";
 import { ReadinessChip } from "@/components/ReadinessChip";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, hairline, iconTile, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, iconTile, radius, shadows, spacing, tones, type, type Tone } from "@/theme";
 import {
   getForegroundPermissionStatus,
   hasLocationServices,
@@ -19,12 +22,12 @@ import type { ReadinessTone } from "@/components/ReadinessChip";
 import type { IoniconName } from "@/types";
 import { tapFeedback } from "@/lib/haptics";
 
-const TONE_COLOR: Record<ReadinessTone, string> = {
-  neutral: palette.silverTrail,
-  ok: palette.pulseGreen,
-  ready: palette.pulseGreen,
-  warning: palette.moveGold,
-  danger: palette.heatCoral,
+const TONE: Record<ReadinessTone, Tone> = {
+  neutral: tones.neutral,
+  ok: tones.positive,
+  ready: tones.positive,
+  warning: tones.caution,
+  danger: tones.urgent,
 };
 
 /**
@@ -84,8 +87,9 @@ export default function MoveStartScreen() {
     tapFeedback();
     setRequesting(true);
     const granted = await requestForegroundPermission();
+    const precise = granted && (await getForegroundPermissionStatus()) !== "approximate";
     setRequesting(false);
-    if (granted) {
+    if (precise) {
       router.replace({ pathname: "/move/session", params: { mode: "gps" } });
     } else {
       await refresh();
@@ -110,6 +114,7 @@ export default function MoveStartScreen() {
       case "permission-required":
         return requestPermission();
       case "permission-denied":
+      case "precise-required":
       case "location-unavailable":
         return openSettings();
       default:
@@ -117,12 +122,12 @@ export default function MoveStartScreen() {
     }
   };
 
-  const toneColor = TONE_COLOR[readiness.tone];
+  const tone = TONE[readiness.tone];
 
   return (
     <Screen>
       <ScreenHeader
-        title="Start an activity"
+        title="Start a move"
         action="dismiss"
         trailing={
           <ReadinessChip
@@ -135,37 +140,33 @@ export default function MoveStartScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Activity context — one supported movement session (foreground GPS) */}
-        <FadeSlideIn>
-          <View style={styles.intro}>
-            <Text style={styles.question} accessibilityRole="header">How will you move?</Text>
-            <Text style={styles.questionSub}>Walk or run at your own pace. Both count the same.</Text>
-          </View>
-        </FadeSlideIn>
+        <SkyScene style={styles.scene}>
+          <Art name="shoe" size={210} style={styles.sceneArt} />
+        </SkyScene>
+        <View style={styles.intro}>
+          <Text style={styles.question} accessibilityRole="header">How will you move?</Text>
+          <Text style={styles.questionSub}>Walk or run at your own pace. Both count the same.</Text>
+        </View>
 
         {/* Readiness — honest state, what it means, what to do */}
-        <FadeSlideIn delay={STAGGER_MS * 2}>
-          <View style={[styles.readyCard, { borderColor: hairline(toneColor) }]}>
-            <View style={styles.readyHead}>
-              <View style={[styles.readyIcon, { backgroundColor: softTint(toneColor) }]}>
-                <Ionicons name={readiness.icon as IoniconName} size={20} color={toneColor} />
-              </View>
-              <Text style={styles.readyTitle}>{readiness.title}</Text>
+        <FadeSlideIn delay={STAGGER_MS}>
+          <View style={styles.readyCard}>
+            <View style={[styles.readyIcon, { backgroundColor: tone.tint }]}>
+              <Ionicons name={readiness.icon as IoniconName} size={26} color={tone.ink} />
             </View>
-            <Text style={styles.readyMsg}>{readiness.message}</Text>
-            {readiness.offlineNote ? (
-              <View style={styles.offlineNote}>
-                <Ionicons name="cloud-offline-outline" size={14} color={colors.textFaint} />
-                <Text style={styles.offlineText}>{readiness.offlineNote}</Text>
-              </View>
-            ) : null}
+            <View style={styles.readyBody}>
+              <Text style={styles.readyTitle}>{readiness.title}</Text>
+              <Text style={styles.readyMsg}>{readiness.message}</Text>
+              {readiness.offlineNote ? <Text style={styles.readyMsg}>{readiness.offlineNote}</Text> : null}
+            </View>
           </View>
         </FadeSlideIn>
 
         {/* Privacy facts — kept honest, compact */}
-        <FadeSlideIn delay={STAGGER_MS * 3}>
+        <FadeSlideIn delay={STAGGER_MS * 2}>
           <View style={styles.facts}>
             <Fact icon="phone-portrait-outline" title="Keep your screen on" text={SCREEN_ON_FACT} />
-            <Fact icon="eye-off-outline" title="Only while the app is open" text="No background tracking" />
+            <Fact icon="lock-closed-outline" title="Only while the app is open" text="No background tracking" />
             <Fact
               icon="shield-checkmark-outline"
               title="Private until you save"
@@ -181,7 +182,7 @@ export default function MoveStartScreen() {
           label={readiness.primaryLabel}
           icon={
             readiness.canStartGps
-              ? "play"
+              ? "walk"
               : readiness.kind === "permission-required"
                 ? "navigate"
                 : undefined
@@ -208,6 +209,8 @@ function readinessChipLabel(kind: ReturnType<typeof resolveReadiness>["kind"]): 
       return "Allow needed";
     case "permission-denied":
       return "Location off";
+    case "precise-required":
+      return "Rough only";
     case "location-unavailable":
       return "Unavailable";
     default:
@@ -218,9 +221,7 @@ function readinessChipLabel(kind: ReturnType<typeof resolveReadiness>["kind"]): 
 function Fact({ icon, title, text }: { icon: IoniconName; title: string; text: string }) {
   return (
     <View style={styles.fact} accessible accessibilityLabel={`${title}. ${text}`}>
-      <View style={styles.factIcon}>
-        <Ionicons name={icon} size={20} color={palette.forest} />
-      </View>
+      <IconTile icon={icon} size={46} />
       <View style={styles.factBody}>
         <Text style={styles.factTitle}>{title}</Text>
         <Text style={styles.factText}>{text}</Text>
@@ -230,59 +231,29 @@ function Fact({ icon, title, text }: { icon: IoniconName; title: string; text: s
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.lg },
-  activityCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  activityIcon: { ...iconTile(44), backgroundColor: colors.primaryDim },
-  activityBody: { flex: 1, gap: 2 },
-  activityName: { ...type.heading, fontSize: 16 },
-  activitySub: { ...type.caption, fontSize: 12, color: colors.textDim },
-  readyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadows.card,
-  },
-  readyHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  readyIcon: { ...iconTile(40) },
-  readyTitle: { ...type.heading, fontSize: 16, flex: 1 },
-  readyMsg: { ...type.body, fontSize: 13.5, lineHeight: 19 },
-  offlineNote: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: spacing.sm,
-  },
-  offlineText: { ...type.caption, fontSize: 11.5, color: colors.textDim, flex: 1 },
+  content: { paddingTop: spacing.xs, paddingBottom: spacing.lg, gap: spacing.lg },
+  scene: { height: 196, borderRadius: radius.xl, alignItems: "center", justifyContent: "center" },
+  sceneArt: { marginTop: 6 },
   intro: { gap: spacing.xs },
-  question: { ...type.title, fontSize: 30, lineHeight: 38 },
-  questionSub: { ...type.body, fontSize: 14.5, color: colors.textDim },
-  facts: { gap: spacing.sm },
-  fact: {
+  question: { ...type.display },
+  questionSub: { ...type.body },
+  readyCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    minHeight: 64,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    padding: spacing.md,
     ...shadows.card,
   },
-  factIcon: { ...iconTile(40), backgroundColor: palette.mint },
-  factBody: { flex: 1, gap: 2 },
-  factTitle: { ...type.heading, fontSize: 15 },
-  factText: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
+  readyIcon: { ...iconTile(52) },
+  readyBody: { flex: 1, gap: 2 },
+  readyTitle: { ...type.heading, fontSize: 17 },
+  readyMsg: { ...type.caption },
+  facts: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, ...shadows.card },
+  fact: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, paddingVertical: spacing.sm },
+  factBody: { flex: 1, gap: 1 },
+  factTitle: { ...type.heading, fontSize: 16 },
+  factText: { ...type.caption },
   footer: { paddingVertical: spacing.md, gap: spacing.xs },
 });

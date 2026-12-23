@@ -85,7 +85,7 @@ test("the contrast implementation matches the values WCAG defines", () => {
 /* ── the ink floor ────────────────────────────────────────────────────────── */
 
 const WHITE = "#FFFFFF"; // colors.surface — the card
-const PAGE = "#F6F4F0"; // colors.bg — the page
+const PAGE = "#F8F4E9"; // colors.bg — the page
 const FLOOR = 4.5;
 
 /** Each ink and the brand hue whose chip it is written on. */

@@ -2,17 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
+import { SkyScene } from "@/components/SkyScene";
+import { NightStatusBar } from "@/components/NightStatusBar";
+import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { mapBasemapAvailable } from "@/components/map/MovenMap";
 import { RouteMapPanel } from "@/components/RouteMapPanel";
 import { CountUpText } from "@/components/CountUpText";
-import { LoopMark } from "@/components/LoopMark";
 import { MovementMetric } from "@/components/MovementMetric";
 import { LoopClosedCelebration } from "@/components/LoopClosedCelebration";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
+import { colors, EDGE, iconTile, ink, palette, pressFade, radius, shadows, spacing, tints, type } from "@/theme";
 import { formatDuration, formatPace } from "@/lib/geo";
 import {
   clearLastSession,
@@ -50,23 +53,6 @@ import { backIntent, returnToToday, type BackContext } from "@/lib/todayNavigati
  * existing once-per-day award logic — saving repeatedly can't farm XP.
  */
 
-/**
- * The accent for the one result statement at the top of the screen.
- *
- * Colour is never the message — the headline says what happened in words — so
- * this only tints the kicker above it. A separate callout component used to own
- * this mapping and rendered the same three strings the header already showed;
- * it had no other caller and went with the duplication.
- */
-function toneAccent(tone: ReturnType<typeof resolveCompletion>["tone"]): string {
-  switch (tone) {
-    case "green": return ink.green;
-    case "warning": return ink.gold;
-    case "neutral": return colors.textDim;
-    default: return palette.forest;
-  }
-}
-
 /** Map a trust tone to its Daylight Cartography bar/text colors. */
 function toneColor(tone: TrustTone): { bar: string; text: string } {
   switch (tone) {
@@ -83,6 +69,7 @@ function toneColor(tone: TrustTone): { bar: string; text: string } {
 
 export default function MoveSummaryScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const session = useMemo(() => getLastSession(), []);
   const trust = useMemo(() => (session ? scoreRoute(session) : null), [session]);
   const setRouteTrust = useGameStore((s) => s.setRouteTrust);
@@ -290,6 +277,9 @@ export default function MoveSummaryScreen() {
     outcome: saved ? "saved" : null,
     defendedCount: 0,
   });
+  /* Shown in one of two places, never both: under the loop film when a loop
+     closed, in the hero otherwise. */
+  const result = { eyebrow: completion.kicker, title: completion.headline, detail: completion.detail };
 
   const save = () => {
     if (!saveable || saved || alreadySavedToday || savingRef.current) return;
@@ -425,7 +415,8 @@ export default function MoveSummaryScreen() {
   };
 
   return (
-    <Screen>
+    <Screen edgeTop={false} style={styles.screen}>
+      <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The result, stated once.
             This block and the callout below it used to say the same thing twice:
@@ -433,9 +424,34 @@ export default function MoveSummaryScreen() {
             "Not enough movement" appeared as both a page subtitle and a callout
             headline. A reader does not learn a fact twice by reading it twice —
             they start wondering whether the two are different facts. */}
-        <View style={styles.header}>
-          <DisplayHeading eyebrow={completion.kicker} title={completion.headline} detail={completion.detail} />
-        </View>
+        <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
+          {/* The loop-closed moment, only for a loop rebuilt from the recorded
+              path (the same shape the map fills below). */}
+          {loopShape ? (
+            <FadeSlideIn>
+              <LoopClosedCelebration areaLabel={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} />
+            </FadeSlideIn>
+          ) : (
+            <View style={styles.heroPlain}>
+              <Art name={movedOverGround ? "shoe" : "route"} size={190} style={styles.heroArt} />
+              <DisplayHeading onNight centered {...result} />
+            </View>
+          )}
+          <View style={styles.kmRow}>
+            <CountUpText value={km} decimals={2} style={styles.km} />
+            <Text style={styles.kmUnit}>km</Text>
+          </View>
+          <View style={styles.heroStats}>
+            <MovementMetric value={formatDuration(session.durationMs)} label="time" onNight />
+            <View style={styles.statDivider} />
+            <MovementMetric value={pace ?? "—"} label="pace /km" onNight />
+          </View>
+        </SkyScene>
+
+        <View style={styles.body}>
+        {loopShape ? (
+          <DisplayHeading {...result} />
+        ) : null}
 
         {gaps ? (
           <View style={styles.gapNotice}>
@@ -454,11 +470,20 @@ export default function MoveSummaryScreen() {
           </View>
         ) : null}
 
-        {/* The loop-closed moment, only for a loop rebuilt from the recorded
-            path (the same shape the map fills below). */}
-        {loopShape ? (
-          <FadeSlideIn>
-            <LoopClosedCelebration areaLabel={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} />
+        {/* Rewards — only when there's a real reward to bank; always local preview */}
+        {completion.showRewards ? (
+          <FadeSlideIn delay={STAGGER_MS}>
+            <View style={styles.rewardCard}>
+              <View style={styles.rewardArt}><Art name="bolt" size={56} /></View>
+              <View style={styles.rewardWords}>
+                <CountUpText value={xp} prefix="+" suffix=" XP" style={styles.rewardValue} />
+                {/* Saving banks an estimate. Only the server check can verify it. */}
+                <Text style={styles.xpStatus} accessibilityLiveRegion="polite">
+                  {xpEntry ? movementXpLabel(movementXpStatus(xpEntry, verification)) : "Estimated on this phone"}
+                  {!completion.progressPersisted ? ". Counts when saved" : ""}
+                </Text>
+              </View>
+            </View>
           </FadeSlideIn>
         ) : null}
 
@@ -475,53 +500,10 @@ export default function MoveSummaryScreen() {
           />
         </FadeSlideIn>
 
-        {/* What the session measured, right under the route it describes. */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <View style={styles.statsRow}>
-            <View style={styles.stat}>
-              <CountUpText value={km} decimals={2} style={styles.statValue} />
-              <Text style={styles.statLabel}>km</Text>
-            </View>
-            {loopShape ? <>
-              <View style={styles.statDivider} />
-              <MovementMetric value={formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} label="area" />
-            </> : null}
-            <View style={styles.statDivider} />
-            <MovementMetric value={formatDuration(session.durationMs)} label="time" />
-            <View style={styles.statDivider} />
-            <MovementMetric value={pace ?? "—"} label="pace /km" />
-          </View>
-        </FadeSlideIn>
-
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
           <Text style={styles.zoneTitle}>{verificationLabel(verification)}</Text>
           <Text style={styles.sealLine}>{serverSealLabel(verification)}</Text>
         </View> : null}
-
-        {/* Rewards — only when there's a real reward to bank; always local preview */}
-        {completion.showRewards ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.rewardCard}>
-              {!completion.progressPersisted ? (
-                <View style={styles.pendingBadge}>
-                  <Ionicons name="time-outline" size={13} color={colors.textDim} />
-                  <Text style={styles.pendingText}>Estimate, counts when saved</Text>
-                </View>
-              ) : null}
-              <View style={styles.rewardRow}>
-                <View style={[styles.rewardIcon, { backgroundColor: softTint(palette.moveGold) }]}>
-                  <Ionicons name="flash" size={18} color={palette.moveGold} />
-                </View>
-                <Text style={styles.rewardLabel}>XP</Text>
-                <CountUpText value={xp} prefix="+" style={[styles.rewardValue, { color: ink.gold }]} />
-              </View>
-              {/* Saving banks an estimate. Only the server check can verify it. */}
-              <Text style={styles.xpStatus} accessibilityLiveRegion="polite">
-                {xpEntry ? movementXpLabel(movementXpStatus(xpEntry, verification)) : "Estimated on this phone"}
-              </Text>
-            </View>
-          </FadeSlideIn>
-        ) : null}
 
         {/* Territory touched — Free Map Beta simulation.
             Hidden entirely when the route touched nothing. It used to render
@@ -536,11 +518,7 @@ export default function MoveSummaryScreen() {
                 no cell counts, cell names or tile marks reach the player. */}
             <View style={styles.routeMarkRow}>
               <View style={styles.routeMarkTile}>
-                {loopShape ? (
-                  <LoopMark size={30} color={tints.green} coreColor={palette.pulseGreen} />
-                ) : (
-                  <Ionicons name="trending-up" size={22} color={palette.forest} />
-                )}
+                <Art name={loopShape ? "flag" : "route"} size={50} />
               </View>
               <View style={styles.routeMarkText}>
                 <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Your route"}</Text>
@@ -667,12 +645,13 @@ export default function MoveSummaryScreen() {
                 });
               }}
             >
-              <Ionicons name="share-social-outline" size={18} color={colors.primary} />
+              <View style={styles.proofIcon}><Ionicons name="share-social" size={22} color={colors.primary} /></View>
               <Text style={styles.proofText}>Share your route</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
             </Pressable>
           </FadeSlideIn>
         ) : null}
+        </View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -711,148 +690,93 @@ export default function MoveSummaryScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: spacing.lg },
+  hero: {
+    alignItems: "stretch",
+    borderBottomLeftRadius: radius.xl + 6,
+    borderBottomRightRadius: radius.xl + 6,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  heroPlain: { gap: spacing.xs },
+  heroArt: { alignSelf: "center" },
+  kmRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: 6, marginTop: spacing.md },
+  km: { ...type.number, fontSize: 60, lineHeight: 68, letterSpacing: -2.4, color: palette.progressGreen },
+  kmUnit: { ...type.title, color: palette.progressGreen },
+  heroStats: { flexDirection: "row", alignItems: "center", backgroundColor: palette.nightLift, borderRadius: radius.lg, paddingVertical: spacing.sm, marginTop: spacing.xs },
+  statDivider: { width: 2, alignSelf: "stretch", marginVertical: 8, backgroundColor: palette.night },
+  body: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.lg },
   gapNotice: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: spacing.sm,
-    backgroundColor: softTint(palette.moveGold),
+    backgroundColor: tints.gold,
     borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-  gapText: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.text, flex: 1 },
-  scroll: { paddingBottom: spacing.lg, gap: spacing.md },
-  header: { paddingTop: spacing.lg, gap: spacing.xs },
-  /* Tinted per result by `toneAccent`; the default here is only what shows if
-     the accent is ever absent. */
-  kicker: { ...type.kicker, color: colors.primary },
-  /* The result itself. 24 rather than 28: "Not enough movement" is three words
-     wider than "Your session" and wrapped a display line on a small screen. */
-  title: { ...type.display, fontSize: 24, lineHeight: 30 },
-  headerDetail: { ...type.caption, fontSize: 13, lineHeight: 18, color: colors.textDim },
-  /* Taller than the old canvas: a real basemap needs room to be read as a
-     place rather than a texture. */
-  routeMap: { height: 240 },
-  statsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.lg,
-    ...shadows.card,
-  },
-  stat: { flexGrow: 1, flexBasis: 84, alignItems: "center", gap: 2, paddingVertical: spacing.xs },
-  statValue: { ...type.title, fontFamily: fonts.heading, fontSize: 22, lineHeight: 34, includeFontPadding: true, fontVariant: ["tabular-nums"] },
-  statLabel: { ...type.caption, fontSize: 11 },
-  statDivider: { width: 1, alignSelf: "stretch", marginVertical: 6, backgroundColor: colors.surfaceAlt },
-  rewardCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
     padding: spacing.lg,
-    gap: spacing.md,
-    ...shadows.float,
   },
-  pendingBadge: {
+  gapText: { ...type.caption, color: colors.text, flex: 1 },
+  /* Tall enough for a real basemap to be read as a place rather than a texture. */
+  routeMap: { height: 260 },
+  rewardCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    alignSelf: "flex-start",
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm,
+    gap: spacing.md,
+    backgroundColor: palette.sun,
+    borderRadius: radius.xl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderBottomWidth: EDGE.float,
+    borderColor: palette.moveGold,
   },
-  pendingText: { ...type.captionStrong, fontSize: 11, color: colors.textDim },
-  rewardRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  rewardIcon: { ...iconTile(38) },
-  rewardLabel: { ...type.heading, fontSize: 15, flex: 1 },
-  rewardLabelWrap: { flex: 1, gap: 1 },
-  rewardLabelPlain: { ...type.heading, fontSize: 15 },
-  rewardSub: { ...type.caption, fontSize: 11, color: colors.textFaint },
-  xpStatus: { ...type.caption, fontSize: 12, color: colors.textDim, marginTop: spacing.xs },
-  rewardValue: { fontSize: 22, fontFamily: fonts.bold, letterSpacing: -0.4 },
-  rewardDivider: { height: 1, backgroundColor: colors.surfaceAlt },
+  rewardArt: { ...iconTile(68), backgroundColor: palette.night },
+  rewardWords: { flex: 1 },
+  rewardValue: { ...type.number, fontSize: 38, lineHeight: 44, letterSpacing: -1.2 },
+  xpStatus: { ...type.captionStrong, color: colors.text },
   zoneCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
     padding: spacing.lg,
-    gap: spacing.md,
+    gap: spacing.sm,
     ...shadows.card,
   },
-  zoneHead: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between", alignItems: "center" },
-  zoneTitle: { ...type.heading, fontSize: 15 },
-  zoneCount: { ...type.mono, fontSize: 12, color: colors.textDim },
+  zoneTitle: { ...type.heading },
   routeMarkRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  routeMarkTile: { ...iconTile(48), backgroundColor: palette.mint },
+  routeMarkTile: { ...iconTile(60), backgroundColor: palette.mint },
   routeMarkText: { flex: 1, gap: 2 },
-  routeMarkDetail: { ...type.caption, fontSize: 13.5, lineHeight: 19, color: colors.textDim },
-  zoneEmpty: { ...type.caption, fontSize: 12.5, color: colors.textFaint },
-  candidateRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  candidateBadge: {
-    backgroundColor: softTint(palette.pulseGreen),
-    paddingVertical: 3,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
-  },
-  candidateBadgeText: { fontSize: 11, fontFamily: fonts.bold, color: ink.green },
-  candidateName: { ...type.heading, fontSize: 14, flex: 1 },
-  candidateHint: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
+  routeMarkDetail: { ...type.body },
   /* Deliberately the same neutral weight whether the route sealed or not.
      Colour is not carrying the meaning here — the sentence is. */
-  sealLine: { ...type.caption, color: colors.textDim, marginTop: spacing.sm },
-  zoneBeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
-  defendHint: { ...type.captionStrong, fontSize: 12, color: ink.green },
+  sealLine: { ...type.caption },
+  zoneBeta: { ...type.captionStrong, color: colors.textFaint },
+  defendHint: { ...type.captionStrong, color: ink.green },
   trustCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
     gap: spacing.md,
     ...shadows.card,
   },
-  trustHead: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, minHeight: 48, justifyContent: "space-between", alignItems: "center" },
-  trustTitle: { ...type.heading, fontSize: 15 },
-  previewBadge: {
-    backgroundColor: softTint(palette.forest),
-    borderRadius: radius.pill,
-    paddingVertical: 3,
-    paddingHorizontal: spacing.sm,
-  },
-  previewBadgeText: { fontSize: 10.5, fontFamily: fonts.bold, color: palette.forest },
+  trustHead: { flexDirection: "row", gap: spacing.sm, minHeight: 52, justifyContent: "space-between", alignItems: "center" },
+  trustTitle: { ...type.heading, flex: 1 },
+  previewBadge: { backgroundColor: palette.mint, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: spacing.md },
+  previewBadgeText: { ...type.captionStrong, color: palette.forest },
   trustScoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   trustScoreWrap: { flexDirection: "row", alignItems: "baseline" },
-  trustScore: { ...type.title, fontSize: 34, fontVariant: ["tabular-nums"] },
-  trustScoreMax: { ...type.caption, fontSize: 13, color: colors.textFaint },
+  trustScore: { ...type.number, fontSize: 40, lineHeight: 46 },
+  trustScoreMax: { ...type.caption },
   trustLabelWrap: { flex: 1, gap: 2 },
-  trustLabel: { ...type.heading, fontSize: 15 },
-  trustExplain: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
-  trustBarTrack: {
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-  },
-  trustBarFill: { height: 8, borderRadius: radius.pill },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: radius.pill,
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm,
-  },
-  chipGood: { backgroundColor: softTint(palette.pulseGreen) },
-  chipRisk: { backgroundColor: softTint(palette.heatCoral) },
-  chipText: { fontSize: 11, fontFamily: fonts.bold },
-  uploadNote: {
-    ...type.body,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textDim,
-    textAlign: "center",
-    paddingHorizontal: spacing.sm,
-  },
+  trustLabel: { ...type.heading, fontSize: 16 },
+  trustExplain: { ...type.caption },
+  trustBarTrack: { height: 12, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+  trustBarFill: { height: 12, borderRadius: radius.pill },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.sm },
+  chip: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: spacing.md },
+  chipGood: { backgroundColor: tints.green },
+  chipRisk: { backgroundColor: tints.coral },
+  chipText: { ...type.captionStrong },
+  uploadNote: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.sm },
   proofRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -862,8 +786,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     ...shadows.card,
   },
-  proofText: { flex: 1, ...type.heading, fontSize: 14.5 },
-  footer: { paddingVertical: spacing.md, gap: spacing.sm },
+  proofIcon: { ...iconTile(48), backgroundColor: palette.mint },
+  proofText: { flex: 1, ...type.heading, fontSize: 17 },
+  footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
   missingWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg },
   missingText: { ...type.body },
 });

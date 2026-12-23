@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { colors, iconTile, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, radius, shadows, spacing, type } from "@/theme";
+import { IconTile } from "./IconTile";
 import type { IoniconName } from "@/types";
 
 interface StatCardProps {
@@ -13,9 +13,7 @@ interface StatCardProps {
 export function StatCard({ icon, value, label, tint = colors.primary }: StatCardProps) {
   return (
     <View style={styles.card}>
-      <View style={[styles.iconTile, { backgroundColor: softTint(tint) }]}>
-        <Ionicons name={icon} size={18} color={tint} />
-      </View>
+      <IconTile icon={icon} tint={tint} size={44} />
       <Text style={styles.value}>{value}</Text>
       <Text style={styles.label}>{label}</Text>
     </View>
@@ -27,14 +25,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.md,
     gap: spacing.xs,
     ...shadows.card,
   },
-  iconTile: { ...iconTile(34), marginBottom: 2 },
   value: {
-    ...type.title,
-    fontSize: 24,
+    ...type.number,
+    fontSize: 26,
   },
   label: { ...type.caption },
 });

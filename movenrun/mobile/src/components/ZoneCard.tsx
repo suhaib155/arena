@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, ink, palette, radius, shadows, softTint, spacing, tints, tones, type, fonts } from "@/theme";
+import { colors, palette, radius, shadows, softTint, spacing, tints, tones, type } from "@/theme";
 import type { ToneName } from "@/theme";
 import type { Zone, ZoneState } from "@/types";
 import { HEALTH_LABEL, zoneStatus, type ZoneHealth } from "@/lib/territory";
-import { LoopMark } from "./LoopMark";
+import { IconTile } from "./IconTile";
 import { ScalePress } from "./ScalePress";
+import { XPBar } from "./XPBar";
 
 /** Solid pastel fills per state (pre-blended; the loop mark draws no translucency). */
 const STATE_FILL: Record<ZoneState, string> = {
@@ -59,40 +60,32 @@ interface ZoneCardProps {
   onPress?: () => void;
 }
 
-/** Glass card for a captured zone: loop emblem, derived health badge, and the
- *  decayed control/defense meters from the local defend simulation. */
+/** A place you hold: its name, how it stands, and what is left of its defense. */
 export function ZoneCard({ zone, onPress }: ZoneCardProps) {
   const status = zoneStatus(zone);
   const visual = healthPaint(status.health);
   return (
-    <ScalePress onPress={onPress} to={0.98} style={styles.card}>
-      <View style={styles.emblem}>
-        <LoopMark size={40} color={visual.fill} coreColor={visual.core} />
-      </View>
+    <ScalePress
+      onPress={onPress}
+      to={0.98}
+      style={styles.card}
+      accessibilityRole="button"
+      accessibilityLabel={`${zone.name}. ${HEALTH_LABEL[status.health]}. Defense ${status.defense} percent`}
+    >
+      <IconTile icon="shield-outline" tint={visual.core} size={56} />
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text style={styles.name} numberOfLines={1}>{zone.name}</Text>
-          <View style={[styles.stateChip, { backgroundColor: softTint(visual.core) }]}>
-            <Text style={[styles.stateText, { color: visual.text }]}>
-              {HEALTH_LABEL[status.health]}
-            </Text>
+          <Text style={styles.name}>{zone.name}</Text>
+          <View style={[styles.chip, { backgroundColor: softTint(visual.core) }]}>
+            <Text style={[styles.chipText, { color: visual.text }]}>{HEALTH_LABEL[status.health]}</Text>
           </View>
         </View>
-        <Text style={styles.kind}>Personal preview</Text>
-        <View style={styles.meterTrack}>
-          <View
-            style={[
-              styles.meterFill,
-              {
-                width: `${status.defense}%`,
-                backgroundColor: status.health === "yours" ? palette.pulseGreen : palette.heatCoral,
-              },
-            ]}
-          />
-        </View>
-        <Text style={styles.meterLabel}>
-          Defense {status.defense}% · Control {status.control}%
-        </Text>
+        <XPBar
+          progress={status.defense / 100}
+          height={12}
+          fill={status.health === "yours" ? palette.progressGreen : palette.heatCoral}
+          label={`Defense ${status.defense}%`}
+        />
       </View>
     </ScalePress>
   );
@@ -105,27 +98,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.md,
     ...shadows.card,
   },
-  emblem: { width: 44, alignItems: "center" },
-  body: { flex: 1, gap: 4 },
+  body: { flex: 1, gap: spacing.sm },
   titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  name: { ...type.heading, fontSize: 15.5, flex: 1 },
-  stateChip: {
-    paddingVertical: 3,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
-  },
-  stateText: { fontSize: 11, fontFamily: fonts.bold },
-  kind: { ...type.mono, fontSize: 11, color: colors.textFaint },
-  meterTrack: {
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-    marginTop: 2,
-  },
-  meterFill: { height: "100%", borderRadius: radius.pill },
-  meterLabel: { ...type.caption, fontSize: 11, color: colors.textFaint },
+  name: { ...type.heading, fontSize: 17, flex: 1 },
+  chip: { paddingVertical: 3, paddingHorizontal: spacing.sm, borderRadius: radius.pill },
+  chipText: { ...type.captionStrong },
 });

@@ -427,8 +427,6 @@ const styles = StyleSheet.create({
   featuredCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: hairline(palette.deedViolet),
     padding: spacing.lg,
     gap: spacing.md,
     ...shadows.card,

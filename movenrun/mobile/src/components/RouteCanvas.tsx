@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { canvas, colors, glow, palette, radius, type } from "@/theme";
+import { canvas, colors, palette, radius, type } from "@/theme";
 import { downsample, projectToBox, type TrackPoint } from "@/lib/geo";
 import { LoopMark } from "./LoopMark";
 
@@ -128,7 +128,6 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
-    ...glow(palette.pulseGreen),
   },
   runnerCore: {
     width: 5,

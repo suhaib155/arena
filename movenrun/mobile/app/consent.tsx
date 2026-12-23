@@ -32,7 +32,7 @@ import {
   type ConsentChoices,
 } from "@/lib/legalConsent";
 import { LEGAL_VERSION } from "@/lib/education";
-import { colors, pressFade, spacing, type } from "@/theme";
+import { colors, palette, pressFade, spacing, type } from "@/theme";
 
 function ConsentBox({ checked, label, onToggle, disabled }: {
   checked: boolean; label: string; onToggle: () => void; disabled?: boolean;
@@ -46,7 +46,7 @@ function ConsentBox({ checked, label, onToggle, disabled }: {
       onPress={onToggle}
       style={pressFade(styles.checkbox)}
     >
-      <Ionicons name={checked ? "checkbox" : "square-outline"} size={24} color={colors.primary} />
+      <Ionicons name={checked ? "checkbox" : "square-outline"} size={28} color={colors.primary} />
       <Text style={styles.label}>{label}</Text>
     </Pressable>
   );
@@ -111,7 +111,10 @@ export default function ConsentScreen() {
         <Card>
           <View style={styles.list}>
             {CONSENT_SUMMARY.map((line) => (
-              <Text key={line} style={styles.body}>• {line}</Text>
+              <View key={line} style={styles.point}>
+                <Ionicons name="checkmark-circle" size={20} color={palette.progressGreen} />
+                <Text style={styles.pointText}>{line}</Text>
+              </View>
             ))}
           </View>
         </Card>
@@ -145,10 +148,11 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
   intro: { ...type.body },
   list: { gap: spacing.sm },
-  body: { ...type.body },
+  point: { flexDirection: "row", gap: spacing.sm },
+  pointText: { ...type.body, color: colors.text, flex: 1 },
   group: { gap: spacing.xs },
   checkbox: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  label: { ...type.body, flex: 1 },
+  label: { ...type.body, color: colors.text, flex: 1 },
   detail: { ...type.caption, color: colors.textDim },
   error: { ...type.caption, color: colors.danger },
 });

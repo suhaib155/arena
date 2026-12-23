@@ -84,17 +84,17 @@ export function buildZoneCommand(zone: Zone, now: number = Date.now()): ZoneComm
   let action: ZoneCommand["action"];
   let strategy: string;
   if (status.health === "dormant") {
-    action = { kind: "reclaim", label: "Dormant zone", cta: "Reclaim soon" };
-    strategy = "This zone went dormant. Move through it soon to bring it back.";
+    action = { kind: "reclaim", label: "Dormant place", cta: "Reclaim soon" };
+    strategy = "This place went dormant. Move through it soon to bring it back.";
   } else if (status.health !== "yours" || status.defense < AT_RISK_DEFENSE) {
     action = { kind: "move", label: "Defend next", cta: "Start Move to defend" };
-    strategy = "Defense is low — defend soon by moving through this zone.";
+    strategy = "Defense is low. Defend it soon by moving through this place.";
   } else if (defenseReadiness !== "Strong") {
-    action = { kind: "fortify", label: "Fortify zone", cta: "Fortify zone" };
+    action = { kind: "fortify", label: "Fortify place", cta: "Fortify place" };
     strategy = "Healthy for now. Fortify to build a buffer, or move to defend.";
   } else {
     action = { kind: "healthy", label: "Keep healthy", cta: "Start Move to hold" };
-    strategy = "Strong and healthy. Keep moving to hold your territory.";
+    strategy = "Strong and healthy. Keep moving to hold your ground.";
   }
 
   const ageDays = daysSince(zone.capturedAt, now);

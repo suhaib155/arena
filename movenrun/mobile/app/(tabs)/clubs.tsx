@@ -352,8 +352,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: hairline(palette.baseBlue),
     padding: spacing.lg,
     ...shadows.card,
   },

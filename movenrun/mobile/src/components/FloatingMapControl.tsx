@@ -26,12 +26,12 @@ export function FloatingMapControl({ icon, accessibilityLabel, onPress, active =
       accessibilityLabel={accessibilityLabel}
       selected={active}
     >
-      <Ionicons name={icon} size={20} color={active ? colors.surface : colors.text} />
+      <Ionicons name={icon} size={22} color={active ? colors.onAction : colors.text} />
     </ScalePress>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { ...iconTile(44), backgroundColor: colors.surface, ...shadows.float },
-  active: { backgroundColor: palette.forest },
+  button: { ...iconTile(48), backgroundColor: colors.surface, ...shadows.float },
+  active: { backgroundColor: palette.progressGreen },
 });

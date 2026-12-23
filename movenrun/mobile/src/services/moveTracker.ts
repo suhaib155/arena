@@ -53,12 +53,14 @@ export async function hasForegroundPermission(): Promise<boolean> {
 
 /** Coarse foreground-permission status for the readiness screen. Read-only —
  *  does not request permission or change tracking behaviour. */
-export type ForegroundPermission = "granted" | "denied" | "undetermined";
+export type ForegroundPermission = "granted" | "approximate" | "denied" | "undetermined";
 
 export async function getForegroundPermissionStatus(): Promise<ForegroundPermission> {
   try {
     const res = await Location.getForegroundPermissionsAsync();
-    if (res.status === "granted") return "granted";
+    /* Android 12 lets a player allow only a rough area. A route drawn from
+       fixes a kilometre wide would be fiction, so that grant is its own state. */
+    if (res.status === "granted") return res.android?.accuracy === "coarse" ? "approximate" : "granted";
     if (res.status === "denied") return "denied";
     return "undetermined";
   } catch {

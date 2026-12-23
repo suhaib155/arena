@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Alert, AppState, BackHandler, Linking, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Art } from "@/components/Art";
+import { NightStatusBar } from "@/components/NightStatusBar";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { MovenMap } from "@/components/map/MovenMap";
@@ -14,7 +16,7 @@ import { gpsPresence, presenceLabel, type GpsPresence } from "@/lib/mapPresence"
 import { createSessionClock, type SessionClock } from "@/lib/sessionClock";
 import { createFixHealth, type FixHealth } from "@/lib/fixHealth";
 import { Button } from "@/components/Button";
-import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, palette, radius, spacing, type } from "@/theme";
 import {
   formatDistance,
   formatDuration,
@@ -744,34 +746,35 @@ export default function MoveSessionScreen() {
             ? "A stable location could not be found. Try again with a clearer view of the sky."
             : "Location tracking could not start. You can retry when ready.";
     return (
-      <Screen>
-        <ScreenHeader title={title} action="dismiss" onAction={quit} actionLabel="Back" />
-        <View style={styles.zoneCard} accessibilityLiveRegion="polite">
-          <Text style={styles.zoneTitle}>{title}</Text>
-          <Text style={styles.zoneNote}>{detail}</Text>
+      <Screen style={styles.live}>
+        <NightStatusBar />
+        <ScreenHeader title={starting ? "Getting ready" : "Not started"} action="dismiss" onAction={quit} actionLabel="Back" onNight />
+        <View style={styles.warmup} accessibilityLiveRegion="polite">
+          <Art name={starting ? "compass" : "pin"} size={210} />
+          <Text style={styles.warmupTitle}>{title}</Text>
+          <Text style={styles.warmupText}>{detail}</Text>
+        </View>
+        <View style={styles.warmupActions}>
           {!starting ? <Button label="Retry" onPress={() => setStartAttempt(value => value + 1)} /> : null}
           {!starting && startError?.settingsRelevant ? (
-            <Button label="Open Settings" variant="secondary" onPress={() => {
+            <Button label="Open Settings" variant="dark" onPress={() => {
               void Linking.openSettings().catch(() => Alert.alert("Settings unavailable", "Open your phone settings to enable location."));
             }} />
           ) : null}
-          <Button label="Back" variant="secondary" onPress={quit} />
+          <Button label="Back" variant="dark" onPress={quit} />
         </View>
       </Screen>
     );
   }
 
-  /* One colour and one icon for the route's state, never colour alone. Sealed
-     is Pulse Green; an open route is forest, which is information rather
-     than warning — Rival Red would say an open route was a problem, and it is
-     not. There is no animation to reduce: the chip changes, the route does
-     not move, and nothing pulses. */
+  /* The route's state is said in words, with the glyph and its colour as
+     support. An open route is ordinary, so it stays quiet; only a closed loop
+     turns the panel bright. There is no animation to reduce. */
   const sealed = preview.sealedLoops > 0;
-  const sealCore = sealed ? palette.pulseGreen : palette.forest;
-  const sealInk = sealed ? ink.green : colors.text;
 
   return (
-    <Screen>
+    <Screen style={styles.live}>
+      <NightStatusBar />
       {/* "Moving" is not shown until the tracker has actually started. Saying
           it while `starting` would be the screen claiming a session that does
           not exist yet — the precise thing the lifecycle boundary prevents. */}
@@ -780,14 +783,15 @@ export default function MoveSessionScreen() {
         action="dismiss"
         onAction={quit}
         actionLabel="End this movement session"
-        dotColor={starting ? palette.silverTrail : paused ? palette.moveGold : palette.pulseGreen}
-        trailing={<GpsChip mode={mode} presence={presence} />}
+        onNight
+        dotColor={starting ? palette.silverTrail : paused ? palette.sun : palette.progressGreen}
       />
 
       {/* The real map is the hero, and the first thing to give up height when
           there is not enough of it — `flex: 1` above a floor. Everything below
           keeps its natural height, so the controls cannot be pushed off a small
           screen or a large-text one. */}
+      <View style={styles.stage}>
       <MovenMap
         points={routePreview}
         currentLocation={head}
@@ -797,6 +801,8 @@ export default function MoveSessionScreen() {
         style={styles.map}
         accessibilityLabel="Map of the route recorded so far"
       />
+      <View style={styles.chip} pointerEvents="none"><GpsChip mode={mode} presence={presence} /></View>
+      </View>
 
       {/* Critical metrics and actions remain in the viewport. On constrained
           screens the map shrinks and tertiary route explanation is omitted. */}
@@ -819,7 +825,7 @@ export default function MoveSessionScreen() {
 
       {/* Dominant distance metric + supporting time/pace */}
       <View style={[styles.metrics, compact && styles.compactMetrics]}>
-        <MovementMetric value={formatDistance(distanceM)} label="distance" size={compact ? "tile" : "hero"} />
+        <MovementMetric value={formatDistance(distanceM)} label="distance" size={compact ? "tile" : "hero"} onNight />
         <View style={styles.metricRow}>
           <SessionClock readElapsed={readElapsed} distanceM={distanceM} paused={paused} />
         </View>
@@ -833,25 +839,16 @@ export default function MoveSessionScreen() {
           Calm on purpose. An unsealed route is an ordinary route, so there is
           no countdown, no warning colour and no urgency here; nobody should be
           crossing a road to close a loop. */}
-      {!compact ? <View style={styles.zoneCard}>
-        <View style={styles.zoneHead}>
-          <Text style={styles.zoneTitle}>Loop preview</Text>
-          <View style={[styles.sealChip, { backgroundColor: colors.surface }]}>
-            <Ionicons
-              name={sealed ? "checkmark-circle" : "git-branch-outline"}
-              size={13}
-              color={sealCore}
-            />
-            <Text style={[styles.sealChipText, { color: sealInk }]}>
-              {sealPreviewLabel(preview)}
-            </Text>
-          </View>
+      {!compact ? <View style={[styles.loop, sealed ? styles.loopClosed : preview.nearStart ? styles.loopNear : null]}>
+        <Ionicons name={sealed ? "checkmark-circle" : "git-branch-outline"} size={26} color={sealed ? colors.onAction : palette.progressGreen} />
+        <View style={styles.loopWords}>
+          <Text style={[styles.loopTitle, sealed ? { color: colors.onAction } : null]}>{sealPreviewLabel(preview)}</Text>
+          <Text style={[styles.loopNote, sealed ? { color: colors.onAction } : null]}>
+            {sealed
+              ? "Loop closed on this phone. The trail ahead is open again. This is a preview and nothing is claimed."
+              : "Cross your own trail, or finish near where you started, to close a loop. This is a preview."}
+          </Text>
         </View>
-        <Text style={styles.zoneNote}>
-          {sealed
-            ? "Loop closed on this phone. The trail ahead is open again. This is a preview and nothing is claimed."
-            : "Cross your own trail, or finish near where you started, to close a loop. This is a preview."}
-        </Text>
       </View> : null}
       </View>
 
@@ -895,9 +892,9 @@ function SessionClock({
   }, [readElapsed, paused]);
   return (
     <>
-      <MovementMetric value={formatDuration(elapsedMs)} label="time" />
+      <MovementMetric value={formatDuration(elapsedMs)} label="time" onNight />
       <View style={styles.metricDivider} />
-      <MovementMetric value={formatPace(distanceM, elapsedMs) ?? "—"} label="pace /km" />
+      <MovementMetric value={formatPace(distanceM, elapsedMs) ?? "—"} label="pace /km" onNight />
     </>
   );
 }
@@ -930,49 +927,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingVertical: 7,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     marginTop: spacing.sm,
   },
-  demoText: { ...type.captionStrong, fontSize: 11.5 },
+  demoText: { ...type.captionStrong, flexShrink: 1, color: colors.text },
+  live: { backgroundColor: palette.night },
   /* The hero, and the flexible one. A floor rather than a fixed height: on a
      320x640 screen at the largest font scale the map gives up its space to the
      metrics and the controls, and still shows the route. */
-  map: { flex: 1, minHeight: 0, marginTop: spacing.sm },
-  middle: { flexGrow: 0, flexShrink: 0, paddingBottom: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  stage: { flex: 1, minHeight: 0, marginTop: spacing.sm },
+  map: { flex: 1, minHeight: 0, borderRadius: radius.xl },
+  chip: { position: "absolute", top: spacing.md, left: spacing.md },
+  middle: { flexGrow: 0, flexShrink: 0, paddingBottom: spacing.md },
   compactMetrics: { marginTop: spacing.xs, gap: spacing.xs },
-  metrics: { marginTop: spacing.lg, gap: spacing.md },
+  metrics: { marginTop: spacing.md, gap: spacing.sm },
   metricRow: { flexDirection: "row", alignItems: "center" },
-  metricDivider: {
-    width: 1,
-    alignSelf: "stretch",
-    marginVertical: 6,
-    backgroundColor: colors.surfaceAlt,
-  },
-  zoneCard: {
-    backgroundColor: colors.primaryDim,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  zoneHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  zoneTitle: { ...type.heading, fontSize: 14.5, color: colors.text },
-  /* Icon + label, never colour alone: the chip says what state the route is in
-     for a reader who cannot tell green from blue. */
-  sealChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  sealChipText: { ...type.kicker, fontSize: 12, letterSpacing: 0 },
-  zoneNote: { ...type.caption, fontSize: 12, color: colors.textDim },
+  metricDivider: { width: 2, alignSelf: "stretch", marginVertical: 8, backgroundColor: palette.nightLift },
+  warmup: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.sm },
+  warmupTitle: { ...type.display, color: colors.onNight, textAlign: "center" },
+  warmupText: { ...type.body, fontSize: 16, color: colors.onNightDim, textAlign: "center" },
+  warmupActions: { gap: spacing.sm, paddingBottom: spacing.md },
+  /* Icon + label, never colour alone: the panel says what state the route is
+     in for a reader who cannot tell the two greens apart. */
+  loop: { borderWidth: 2, borderColor: palette.nightLift, flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: palette.nightLift, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginTop: spacing.md },
+  loopClosed: { backgroundColor: colors.action, borderColor: colors.action },
+  /* Back at the start: the outline says "this is the spot", without urgency. */
+  loopNear: { borderColor: palette.progressGreen },
+  loopWords: { flex: 1, gap: 1 },
+  loopTitle: { ...type.heading, fontSize: 17, color: colors.onNight },
+  loopNote: { ...type.caption, color: colors.onNightDim },
   /* No `marginTop: "auto"` any more — the map above flexes, so the controls
      sit directly under the scrollable middle and are always on screen. */
-  controls: { flexShrink: 0, paddingTop: spacing.sm, paddingBottom: spacing.sm },
+  controls: { flexShrink: 0, paddingBottom: spacing.md },
 });

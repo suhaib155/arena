@@ -27,6 +27,14 @@ test("granted + services on + not blocked → ready, canStartGps", () => {
   assert.equal(r.tone, "ready");
 });
 
+test("a rough-area grant cannot start a route and says where to change it", () => {
+  const r = resolveReadiness({ ...base(), permission: "approximate" });
+  assert.equal(r.kind, "precise-required");
+  assert.equal(r.canStartGps, false);
+  assert.equal(r.primaryLabel, "Open Settings");
+  assert.match(r.message, /precise location/);
+});
+
 test("only the ready state may enable a real GPS start", () => {
   const inputs: ReadinessInput[] = [
     { ...base(), permission: "checking" },

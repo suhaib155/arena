@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, ink, palette, radius, shadows, spacing, type, fonts } from "@/theme";
+import { colors, palette, radius, spacing, type } from "@/theme";
+import { Land } from "./Land";
 import { LoopMark } from "./LoopMark";
 
 interface ShareCardProps {
@@ -18,57 +19,45 @@ export function ShareCard({ questTitle, xpGained, level, streak }: ShareCardProp
   return (
     <View style={styles.card}>
       <View style={styles.brandRow}>
-        <LoopMark size={14} color={palette.pulseGreen} />
+        <LoopMark size={20} color={palette.progressGreen} />
         <Text style={styles.brand}>MovenRun</Text>
-        <View style={styles.spacer} />
-        <Text style={styles.loop}>Move → Explore → Progress</Text>
       </View>
-
-      <Text style={styles.label}>Quest complete</Text>
-      <Text style={styles.quest} numberOfLines={1}>{questTitle}</Text>
-
+      <View style={styles.main}>
+        <View style={styles.words}>
+          <Text style={styles.label}>Quest complete</Text>
+          <Text style={styles.quest} numberOfLines={2}>{questTitle}</Text>
+        </View>
+        <Land level={level} size={118} still style={styles.land} />
+      </View>
       <View style={styles.statsRow}>
-        <View style={styles.stat}>
-          <Text style={[styles.statValue, { color: ink.gold }]}>+{xpGained}</Text>
-          <Text style={styles.statLabel}>XP</Text>
-        </View>
-        <View style={styles.stat}>
-          <Text style={[styles.statValue, { color: colors.primary }]}>{level}</Text>
-          <Text style={styles.statLabel}>Level</Text>
-        </View>
-        <View style={styles.stat}>
-          <Text style={[styles.statValue, { color: palette.heatCoral }]}>{streak}</Text>
-          <Text style={styles.statLabel}>Streak</Text>
-        </View>
+        <Stat value={`+${xpGained}`} label="XP" tint={palette.sun} />
+        <Stat value={`${level}`} label="Level" tint={palette.progressGreen} />
+        <Stat value={`${streak}`} label="Streak" tint={palette.heatCoral} />
       </View>
     </View>
   );
 }
 
+function Stat({ value, label, tint }: { value: string; label: string; tint: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={[styles.statValue, { color: tint }]}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  card: {
-    alignSelf: "stretch",
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadows.float,
-  },
+  card: { alignSelf: "stretch", backgroundColor: palette.night, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  brand: { ...type.heading, fontSize: 14, letterSpacing: 0.2 },
-  spacer: { flex: 1 },
-  loop: { ...type.mono, fontSize: 10, color: colors.textFaint },
-  label: { ...type.kicker, marginTop: spacing.xs },
-  quest: { ...type.title, fontSize: 20 },
-  statsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-  },
+  brand: { ...type.heading, fontSize: 16, color: colors.onNight },
+  main: { flexDirection: "row", alignItems: "center" },
+  words: { flex: 1, gap: 2 },
+  land: { marginVertical: -spacing.sm },
+  label: { ...type.captionStrong, color: colors.onNightDim },
+  quest: { ...type.title, color: colors.onNight },
+  statsRow: { flexDirection: "row", backgroundColor: palette.nightLift, borderRadius: radius.lg, paddingVertical: spacing.md },
   stat: { alignItems: "center", flex: 1 },
-  statValue: { fontSize: 22, fontFamily: fonts.bold, letterSpacing: -0.4 },
-  statLabel: { ...type.caption, fontSize: 11, marginTop: 2 },
+  statValue: { ...type.number },
+  statLabel: { ...type.caption, color: colors.onNightDim },
 });

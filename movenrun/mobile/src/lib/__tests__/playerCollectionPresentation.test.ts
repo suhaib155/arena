@@ -9,8 +9,8 @@ const screen = (path: string) => readFileSync(resolve(app, path), "utf8");
 test("Profile player identity uses persisted XP and collection counts without a financial-looking balance", () => {
   const source = screen("(tabs)/profile.tsx");
   assert.ok(source.includes('totalXp = useGameStore((s) => s.totalXp)'));
-  assert.ok(source.includes("Level {level.level} · {totalXp} XP"));
-  assert.ok(source.includes('<ProfileStat value={collections.unlocked} label="Stamps" />'));
+  assert.ok(source.includes("<LevelRing level={level.level} progress={level.progress}"));
+  assert.ok(source.includes('value={collections.unlocked} label="Medals"'));
   for (const forbidden of ["Locked MOVE", "lockedMovePreview", "City rank #", 'title="City War Board"', 'title="Rival Ghosts"']) assert.ok(!source.includes(forbidden), forbidden);
   assert.ok(source.includes('title="Account"'));
   assert.ok(source.includes('title="Legal"'));
@@ -28,10 +28,10 @@ test("Deed collectible art stays locked until its real preview is ready and has 
 test("Collections and passport derive earned versus locked art from their existing real progress", () => {
   const collections = screen("collections.tsx");
   const passport = screen("route/passport.tsx");
-  assert.ok(collections.includes("locked={!view.hasProgress}"));
-  assert.ok(collections.includes("${view.unlocked} / ${view.total} unlocked"));
-  assert.ok(collections.includes("view.unlockedBadges.map"));
-  assert.ok(passport.includes("locked={!hasRoutes}"));
+  assert.ok(collections.includes("<BadgeStamp id={badge.id} status={badge.status}"));
+  assert.ok(collections.includes("{view.unlocked} of {view.total} earned"));
+  assert.ok(collections.includes("view.collections.map"));
+  assert.ok(passport.includes("{hasRoutes ? ("));
   assert.ok(passport.includes("stamps.map"));
   assert.ok(passport.includes('pathname: "/legal"'));
 });

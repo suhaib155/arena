@@ -45,8 +45,8 @@ const ISOLATED_FIX_RADIUS_M = 4;
 function RoutePolylineView({
   points,
   pauses = [],
-  color = palette.forest,
-  width = 5,
+  color = palette.progressGreen,
+  width = 7,
 }: RoutePolylineProps) {
   /* Recomputed only when the route array identity changes. The session screen
      hands over a fresh slice on a stride, not on every fix, so this runs a few
@@ -60,8 +60,8 @@ function RoutePolylineView({
         <Polyline
           key={`halo-${index}`}
           coordinates={coordinates}
-          strokeColor="#FFFFFFE6"
-          strokeWidth={width + 4}
+          strokeColor={palette.night}
+          strokeWidth={width + 5}
           lineCap="round"
           lineJoin="round"
           zIndex={1}

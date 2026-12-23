@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { avatar, colors, palette, radius, shadows, spacing, type } from "@/theme";
+import { avatar, colors, radius, shadows, spacing, type } from "@/theme";
 import { Button } from "./Button";
 import { ScalePress } from "./ScalePress";
+import { XPBar } from "./XPBar";
 
 export interface ZoneSheetMeter {
   label: string;
@@ -63,7 +64,7 @@ export function ZoneSheet({
         onPress={onToggle}
         style={styles.grabberHit}
         accessibilityRole="button"
-        accessibilityLabel={expanded ? "Collapse zone details" : "Expand zone details"}
+        accessibilityLabel={expanded ? "Collapse place details" : "Expand place details"}
       >
         <View style={styles.grabber} />
       </ScalePress>
@@ -87,7 +88,7 @@ export function ZoneSheet({
           hitSlop={8}
           style={styles.closeBtn}
           accessibilityRole="button"
-          accessibilityLabel="Close zone details"
+          accessibilityLabel="Close place details"
         >
           <Ionicons name="close" size={18} color={colors.textDim} />
         </ScalePress>
@@ -100,17 +101,7 @@ export function ZoneSheet({
       ) : (
         <View style={styles.expanded}>
           {meters.map((m) => (
-            <View key={m.label} style={styles.meter}>
-              <View style={styles.meterHead}>
-                <Text style={styles.meterLabel}>{m.label}</Text>
-                <Text style={styles.meterValue}>{Math.round(m.value)}%</Text>
-              </View>
-              <View style={styles.meterTrack}>
-                <View
-                  style={[styles.meterFill, { width: `${Math.max(0, Math.min(100, m.value))}%`, backgroundColor: m.color }]}
-                />
-              </View>
-            </View>
+            <XPBar key={m.label} progress={m.value / 100} fill={m.color} height={12} label={`${m.label} ${Math.round(m.value)}%`} />
           ))}
           {rows.map((r) => (
             <View key={r.label} style={styles.detailRow}>
@@ -138,24 +129,18 @@ const styles = StyleSheet.create({
     ...shadows.float,
   },
   grabberHit: { alignItems: "center", paddingVertical: spacing.xs },
-  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: palette.dustGray },
+  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.edge },
   headRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
   headText: { flex: 1, gap: 3 },
-  name: { ...type.heading, fontSize: 17 },
+  name: { ...type.title, fontSize: 21, lineHeight: 26 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  status: { ...type.captionStrong, fontSize: 12.5 },
+  status: { ...type.captionStrong, fontSize: 14 },
   closeBtn: { ...avatar(32), backgroundColor: colors.surfaceAlt },
-  activity: { ...type.caption, fontSize: 12.5, color: colors.textDim },
+  activity: { ...type.caption, fontSize: 14, color: colors.textDim },
   expanded: { gap: spacing.md },
-  meter: { gap: 5 },
-  meterHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  meterLabel: { ...type.caption, fontSize: 12, color: colors.textDim },
-  meterValue: { ...type.mono, fontSize: 12, color: colors.text },
-  meterTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
-  meterFill: { height: 8, borderRadius: radius.pill },
   detailRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  detailLabel: { ...type.caption, fontSize: 12.5, color: colors.textDim },
-  detailValue: { ...type.captionStrong, fontSize: 12.5, color: colors.text },
+  detailLabel: { ...type.caption, fontSize: 14, color: colors.textDim },
+  detailValue: { ...type.captionStrong, fontSize: 14, color: colors.text },
   action: { marginTop: spacing.xs },
 });

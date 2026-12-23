@@ -46,7 +46,7 @@ test("missing optional metadata degrades to null", () => {
 });
 
 test("territory result maps captured/defended and omits plain saves", () => {
-  assert.equal(buildPassportStamps([rec({ routeOutcome: "captured" })])[0].territoryLabel, "Captured a zone");
+  assert.equal(buildPassportStamps([rec({ routeOutcome: "captured" })])[0].territoryLabel, "New place");
   assert.match(buildPassportStamps([rec({ routeOutcome: "defended", defendedCount: 2 })])[0].territoryLabel!, /Defended 2 zones/);
   assert.equal(buildPassportStamps([rec({ routeOutcome: "saved" })])[0].territoryLabel, null);
 });

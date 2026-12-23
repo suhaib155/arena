@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { avatar, colors, radius, shadows, spacing, type } from "@/theme";
+import { colors, radius, shadows, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
 import { Button } from "./Button";
+import { GameBadge } from "./GameBadge";
 
 interface EmptyStateProps {
   icon: IoniconName;
@@ -16,13 +16,11 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, message, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View style={styles.wrap}>
-      <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={28} color={colors.primary} />
-      </View>
+      <GameBadge icon={icon} size={104} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
-        <Button label={actionLabel} variant="secondary" onPress={onAction} style={styles.action} />
+        <Button label={actionLabel} onPress={onAction} style={styles.action} />
       ) : null}
     </View>
   );
@@ -32,19 +30,18 @@ const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    paddingVertical: spacing.xxl,
+    paddingVertical: spacing.xl,
     paddingHorizontal: spacing.xl,
     alignItems: "center",
     gap: spacing.sm,
     ...shadows.card,
   },
-  iconCircle: { ...avatar(56), backgroundColor: colors.primaryDim, marginBottom: spacing.xs },
-  title: { ...type.heading },
+  title: { ...type.title, fontSize: 21, lineHeight: 26, textAlign: "center" },
   message: {
     ...type.body,
     fontSize: 14,
     lineHeight: 20,
     textAlign: "center",
   },
-  action: { marginTop: spacing.md },
+  action: { marginTop: spacing.md, alignSelf: "stretch" },
 });

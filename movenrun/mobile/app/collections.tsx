@@ -1,41 +1,44 @@
 import { useMemo, useState } from "react";
-import { GameBadge } from "@/components/GameBadge";
-import { BadgeStamp } from "@/components/BadgeStamp";
-import { DisplayHeading } from "@/components/DisplayHeading";
-import { GroundPanel } from "@/components/GroundPanel";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BadgeStamp } from "@/components/BadgeStamp";
+import { NightStatusBar } from "@/components/NightStatusBar";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { SectionHeader } from "@/components/SectionHeader";
+import { SkyScene } from "@/components/SkyScene";
+import { BottomSheet } from "@/components/BottomSheet";
 import { Button } from "@/components/Button";
-import { ProgressHero } from "@/components/ProgressHero";
-import { CompletedSummary } from "@/components/CompletedSummary";
+import { ScalePress } from "@/components/ScalePress";
+import { XPBar } from "@/components/XPBar";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { avatar, colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
+import { colors, fonts, palette, radius, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { zoneStatus } from "@/lib/territory";
 import { buildCollections, type Badge } from "@/lib/zoneCollections";
 import { buildCollectionsView, lockedRequirement } from "@/lib/collectionsView";
-import type { IoniconName } from "@/types";
 import { tapFeedback } from "@/lib/haptics";
 
 /**
- * Collections — a focused local-badge archive. One dominant completion summary,
- * the nearest unlock, in-progress badges, and collapsed unlocked/locked
- * archives. Badges are local previews (no rewards, rarity, value, or ownership).
- * Logic is unchanged (buildCollections).
+ * Medals — the whole collection on open shelves.
+ *
+ * The one to chase next stands in the scene at the top; every other medal is on
+ * its shelf, painted once earned and bare clay until then, so what is left to
+ * do is visible without opening anything. Medals are local progress (no
+ * rewards, rarity, value, or ownership). Logic is unchanged (buildCollections).
  */
 export default function CollectionsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const zones = useGameStore((s) => s.zones);
   const timesDefended = useGameStore((s) => s.timesDefended);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const routeTrustHistory = useGameStore((s) => s.routeTrustHistory);
   const viewedRoutePassport = useGameStore((s) => s.viewedRoutePassport);
   const viewedRouteProof = useGameStore((s) => s.viewedRouteProof);
-  const [unlockedExpanded, setUnlockedExpanded] = useState(false);
-  const [lockedExpanded, setLockedExpanded] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const view = useMemo(() => {
     const atRiskOrWorse = zones.filter((z) => zoneStatus(z).health !== "yours").length;
@@ -54,359 +57,127 @@ export default function CollectionsScreen() {
     return buildCollectionsView(overview);
   }, [zones, timesDefended, selectedClubId, routeTrustHistory, viewedRoutePassport, viewedRouteProof]);
 
-  const heroAccent = view.completionPct === 100 ? palette.pulseGreen : palette.forest;
-  const inProgressRest = view.nextBadge
-    ? view.inProgress.filter((b) => b.id !== view.nextBadge!.id)
-    : view.inProgress;
+  const badges = view.collections.flatMap((c) => c.badges);
+  const open = badges.find((b) => b.id === openId) ?? null;
+  const next = view.nextBadge;
+  const medal = Math.min(116, Math.floor((width - spacing.lg * 2 - spacing.sm * 2) / 3));
+  const show = (id: string | null) => {
+    tapFeedback();
+    setOpenId(id);
+  };
 
   return (
-    <Screen>
-      <ScreenHeader title="Collections" />
-
+    <Screen edgeTop={false} style={styles.screen}>
+      <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <DisplayHeading eyebrow="Collections" title="Small moves. Lasting marks."
-              trailing={<GameBadge icon="ribbon-outline" tone="gold" size={68} locked={!view.hasProgress} />} />
-            <View style={styles.chipRow}>
-              <View style={[styles.chip, { backgroundColor: softTint(palette.forest) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.forest} />
-                <Text style={[styles.chipText, { color: palette.forest }]}>Progress badges</Text>
+        <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top }]}>
+          <ScreenHeader title="Medals" onNight />
+          {next ? (
+            <ScalePress to={0.98} onPress={() => show(next.id)} style={styles.next} accessibilityRole="button" accessibilityLabel={`Next medal: ${next.title}, ${next.current} of ${next.target}. ${next.description}`}>
+              <BadgeStamp id={next.id} status="unlocked" size={148} />
+              <View style={styles.nextWords}>
+                <Text style={styles.nextKicker}>Next medal</Text>
+                <Text style={styles.nextTitle}>{next.title}</Text>
+                <Text style={styles.nextDetail}>{next.description}</Text>
               </View>
+            </ScalePress>
+          ) : (
+            <View style={styles.next}>
+              <BadgeStamp id="all-healthy" status="unlocked" size={148} />
+              <Text style={[styles.nextTitle, styles.nextWords]}>Every medal earned</Text>
             </View>
+          )}
+          <View style={styles.total}>
+            <XPBar progress={view.completionPct / 100} fill={palette.sun} onNight />
+            <Text style={styles.totalText}>{view.unlocked} of {view.total} earned</Text>
           </View>
-        </FadeSlideIn>
-
-        <FadeSlideIn delay={STAGGER_MS}>
-          <GroundPanel kicker="Badge album" title={`${view.unlocked} / ${view.total} unlocked`}
-            detail={view.statement} icon="albums-outline" tone={view.completionPct === 100 ? "green" : "gold"} />
-        </FadeSlideIn>
+        </SkyScene>
 
         {!view.hasProgress ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIcon}>
-                <GameBadge icon="ribbon-outline" tone="gold" size={72} locked />
-              </View>
-              <Text style={styles.emptyTitle}>Earn your first badge by moving</Text>
-              <Text style={styles.emptyText}>
-                Save a route or close a loop to start your collection.
-              </Text>
-              <Button
-                label="Start Move"
-                icon="play"
-                onPress={() => {
-                  tapFeedback();
-                  router.push("/move");
-                }}
-                style={styles.emptyBtn}
-              />
-            </View>
-          </FadeSlideIn>
-        ) : null}
-
-        {/* Nearest unlock */}
-        {view.nextBadge ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.nearestCard}>
-              <BadgeStamp id={view.nextBadge.id} icon={view.nextBadge.icon} status={view.nextBadge.status} size={52} />
-              <View style={styles.nearestBody}>
-                <Text style={styles.nearestKicker}>Nearest unlock</Text>
-                <Text style={styles.nearestTitle}>{view.nextBadge.title}</Text>
-                <Text style={styles.nearestDesc}>{view.nextBadge.description}</Text>
-                <View style={styles.nearestBarTrack}>
-                  <View
-                    style={[
-                      styles.nearestBarFill,
-                      { width: `${Math.round((view.nextBadge.current / view.nextBadge.target) * 100)}%` },
-                    ]}
-                  />
-                </View>
-              </View>
-              <Text style={styles.nearestProgress}>
-                {view.nextBadge.current}/{view.nextBadge.target}
-              </Text>
-            </View>
-          </FadeSlideIn>
-        ) : null}
-
-        {/* Other in-progress badges */}
-        {inProgressRest.length > 0 ? (
-          <FadeSlideIn delay={STAGGER_MS * 3}>
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>In progress</Text>
-              <View style={styles.rowList}>
-                {inProgressRest.map((b) => (
-                  <BadgeRow key={b.id} badge={b} />
-                ))}
-              </View>
-            </View>
-          </FadeSlideIn>
-        ) : null}
-
-        {/* Collection group summaries */}
-        <FadeSlideIn delay={STAGGER_MS * 4}>
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Collections</Text>
-            <View style={styles.rowList}>
-              {view.collections.map((c) => {
-                const done = c.unlocked === c.total;
-                const tint = done ? palette.pulseGreen : palette.forest;
-                return (
-                  <View
-                    key={c.name}
-                    style={styles.groupRow}
-                    accessibilityLabel={`${c.name}, ${c.unlocked} of ${c.total} unlocked`}
-                  >
-                    <View style={[styles.groupIcon, { backgroundColor: softTint(tint) }]}>
-                      <Ionicons name={c.icon as IoniconName} size={16} color={tint} />
-                    </View>
-                    <Text style={styles.groupName}>{c.name}</Text>
-                    <Text style={styles.groupCount}>
-                      {c.unlocked}/{c.total}
-                    </Text>
-                    {done ? <Ionicons name="checkmark-circle" size={16} color={palette.pulseGreen} /> : null}
-                  </View>
-                );
-              })}
-            </View>
+          <View style={styles.start}>
+            <Text style={styles.startText}>Save a route or close a loop to earn your first medal.</Text>
+            <Button label="Start Move" icon="walk" onPress={() => { tapFeedback(); router.push("/move"); }} />
           </View>
-        </FadeSlideIn>
-
-        {/* Unlocked archive (collapsed) */}
-        {view.unlockedBadges.length > 0 ? (
-          <FadeSlideIn delay={STAGGER_MS * 5}>
-            <CompletedSummary
-              count={view.unlockedBadges.length}
-              noun="unlocked"
-              expanded={unlockedExpanded}
-              onToggle={() => {
-                tapFeedback();
-                setUnlockedExpanded((v) => !v);
-              }}
-            >
-              {view.unlockedBadges.map((b) => (
-                <View key={b.id} style={styles.archiveItem}>
-                  <BadgeStamp id={b.id} icon={b.icon} status={b.status} size={32} />
-                  <Text style={styles.archiveText} numberOfLines={1}>
-                    {b.title}
-                  </Text>
-                </View>
-              ))}
-            </CompletedSummary>
-          </FadeSlideIn>
         ) : null}
 
-        {/* Locked archive (collapsed) — real requirements */}
-        {view.lockedBadges.length > 0 ? (
-          <FadeSlideIn delay={STAGGER_MS * 6}>
-            <View style={styles.lockedWrap}>
-              <Pressable
-                onPress={() => {
-                  tapFeedback();
-                  setLockedExpanded((v) => !v);
-                }}
-                style={pressFade(styles.lockedHeader)}
-                accessibilityRole="button"
-                accessibilityLabel={`${view.lockedBadges.length} locked`}
-                accessibilityHint={lockedExpanded ? "Collapse locked" : "Expand locked"}
-              >
-                <View style={styles.lockedIcon}>
-                  <Ionicons name="lock-closed" size={14} color={colors.textDim} />
-                </View>
-                <Text style={styles.lockedTitle}>{view.lockedBadges.length} locked</Text>
-                <Ionicons
-                  name={lockedExpanded ? "chevron-up" : "chevron-down"}
-                  size={16}
-                  color={colors.textFaint}
-                />
-              </Pressable>
-              {lockedExpanded ? (
-                <View style={styles.rowList}>
-                  {view.lockedBadges.map((b) => (
-                    <View key={b.id} style={styles.lockedRow}>
-                      <BadgeStamp id={b.id} icon={b.icon} status={b.status} size={28} />
-                      <View style={styles.lockedRowBody}>
-                        <Text style={styles.lockedRowTitle} numberOfLines={1}>
-                          {b.title}
-                        </Text>
-                        <Text style={styles.lockedRowReq} numberOfLines={1}>
-                          {lockedRequirement(b)}
-                        </Text>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
+        {view.collections.map((c, i) => (
+          <FadeSlideIn key={c.name} delay={STAGGER_MS * (i + 1)}>
+            <View style={styles.shelf}>
+              <SectionHeader title={c.name} trailing={`${c.unlocked}/${c.total}`} />
+              <View style={styles.row}>
+                {c.badges.map((b) => <Medal key={b.id} badge={b} size={medal} onPress={() => show(b.id)} />)}
+              </View>
             </View>
           </FadeSlideIn>
-        ) : null}
+        ))}
 
         <Text style={styles.footerNote}>
-          Badges are in-app progress. They have no cash value and grant no
+          Medals are in-app progress. They have no cash value and grant no
           ownership.
         </Text>
       </ScrollView>
+
+      <BottomSheet visible={open !== null} onClose={() => setOpenId(null)}>
+        {open ? (
+          <View style={styles.sheet}>
+            <BadgeStamp id={open.id} status={open.status} size={196} />
+            <Text style={styles.sheetTitle} accessibilityRole="header">{open.title}</Text>
+            <Text style={styles.sheetText}>{open.status === "unlocked" ? open.description : lockedRequirement(open)}</Text>
+            <View style={styles.sheetBar}>
+              <XPBar progress={open.current / open.target} />
+              <Text style={styles.sheetState}>{open.status === "unlocked" ? "Earned" : `${open.current} of ${open.target}`}</Text>
+            </View>
+            <Button label="Done" variant="secondary" onPress={() => setOpenId(null)} style={styles.sheetButton} />
+          </View>
+        ) : null}
+      </BottomSheet>
     </Screen>
   );
 }
 
-function BadgeRow({ badge }: { badge: Badge }) {
-  const pct = Math.round((badge.current / badge.target) * 100);
+function Medal({ badge, size, onPress }: { badge: Badge; size: number; onPress: () => void }) {
+  const earned = badge.status === "unlocked";
   return (
-    <View
-      style={styles.badgeRow}
-      accessibilityLabel={`${badge.title}, ${badge.current} of ${badge.target}. ${badge.description}`}
+    <ScalePress
+      to={0.94}
+      onPress={onPress}
+      style={[styles.medal, { width: size }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${badge.title}, ${earned ? "earned" : `${badge.current} of ${badge.target}`}. ${badge.description}`}
     >
-      <BadgeStamp id={badge.id} icon={badge.icon} status={badge.status} size={40} />
-      <View style={styles.badgeBody}>
-        <View style={styles.badgeTitleRow}>
-          <Text style={styles.badgeTitle} numberOfLines={1}>
-            {badge.title}
-          </Text>
-          <Text style={styles.badgeProgress}>
-            {badge.current}/{badge.target}
-          </Text>
-        </View>
-        <View style={styles.badgeBarTrack}>
-          <View style={[styles.badgeBarFill, { width: `${pct}%` }]} />
-        </View>
-      </View>
-    </View>
+      <BadgeStamp id={badge.id} status={badge.status} size={size - 6} />
+      <Text style={[styles.medalName, earned ? null : styles.medalNameOff]} numberOfLines={2}>{badge.title}</Text>
+      {badge.status === "in-progress" ? (
+        <View style={styles.medalBar}><XPBar progress={badge.current / badge.target} height={8} /></View>
+      ) : null}
+    </ScalePress>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
-  chipRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  chipText: { fontSize: 12, fontFamily: fonts.bold },
-
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: "center",
-    gap: spacing.sm,
-    ...shadows.card,
-  },
-  emptyIcon: { alignItems: "center", justifyContent: "center", paddingVertical: spacing.sm, marginBottom: spacing.xs },
-  emptyTitle: { ...type.heading, fontSize: 16.5, textAlign: "center" },
-  emptyText: { ...type.body, fontSize: 13.5, lineHeight: 19, textAlign: "center" },
-  emptyBtn: { alignSelf: "stretch", marginTop: spacing.sm },
-
-  nearestCard: {
-    flexDirection: "row",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: hairline(palette.forest),
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  nearestBody: { flex: 1, gap: 3 },
-  nearestKicker: { ...type.kicker, fontSize: 10.5, color: palette.forest },
-  nearestTitle: { ...type.heading, fontSize: 15.5 },
-  nearestDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
-  nearestBarTrack: {
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-    marginTop: 4,
-  },
-  nearestBarFill: { height: 6, borderRadius: radius.pill, backgroundColor: palette.forest },
-  nearestProgress: { ...type.mono, fontSize: 12.5, color: colors.textDim },
-
-  section: { gap: spacing.sm },
-  sectionLabel: { ...type.kicker, color: colors.textFaint },
-  rowList: { gap: spacing.sm },
-
-  badgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  badgeBody: { flex: 1, gap: 5 },
-  badgeTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  badgeTitle: { ...type.heading, fontSize: 14, flexShrink: 1 },
-  badgeProgress: { ...type.mono, fontSize: 11.5, color: colors.textFaint },
-  badgeBarTrack: { height: 5, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
-  badgeBarFill: { height: 5, borderRadius: radius.pill, backgroundColor: palette.forest },
-
-  groupRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    minHeight: 52,
-    ...shadows.card,
-  },
-  groupIcon: { ...iconTile(32) },
-  groupName: { ...type.heading, fontSize: 14, flex: 1 },
-  groupCount: { ...type.mono, fontSize: 12.5, color: colors.textDim },
-
-  archiveItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    ...shadows.card,
-  },
-  archiveText: { ...type.caption, fontSize: 12.5, color: colors.text, flex: 1 },
-
-  lockedWrap: { gap: spacing.sm },
-  lockedHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    minHeight: 48,
-  },
-  lockedIcon: { ...iconTile(24), backgroundColor: colors.border },
-  lockedTitle: { ...type.heading, fontSize: 14.5, flex: 1, color: colors.textDim },
-  lockedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  lockedRowBody: { flex: 1, gap: 1 },
-  lockedRowTitle: { ...type.heading, fontSize: 13.5, color: colors.textDim },
-  lockedRowReq: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
-
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
+  screen: { paddingHorizontal: 0 },
+  content: { paddingBottom: 48, gap: spacing.xl },
+  hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, borderBottomLeftRadius: radius.xl + 6, borderBottomRightRadius: radius.xl + 6 },
+  next: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
+  nextWords: { flex: 1, gap: 3 },
+  nextKicker: { ...type.kicker, color: palette.progressGreen },
+  nextTitle: { ...type.title, fontSize: 27, lineHeight: 31, color: colors.onNight },
+  nextDetail: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.onNightDim },
+  total: { gap: spacing.sm, marginTop: spacing.sm },
+  totalText: { ...type.captionStrong, fontSize: 14, color: colors.onNight },
+  start: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  startText: { ...type.body, textAlign: "center" },
+  shelf: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  row: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.sm, rowGap: spacing.lg },
+  medal: { alignItems: "center", gap: 6 },
+  medalName: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 17, textAlign: "center", color: colors.text },
+  medalNameOff: { color: colors.textDim },
+  medalBar: { alignSelf: "stretch", paddingHorizontal: spacing.md },
+  footerNote: { ...type.caption, color: colors.textFaint, textAlign: "center", paddingHorizontal: spacing.xl },
+  sheet: { alignItems: "center", gap: spacing.sm },
+  sheetTitle: { ...type.display, fontSize: 30, lineHeight: 34, textAlign: "center" },
+  sheetText: { ...type.body, textAlign: "center" },
+  sheetBar: { alignSelf: "stretch", gap: spacing.sm, marginTop: spacing.sm },
+  sheetState: { ...type.captionStrong, textAlign: "center" },
+  sheetButton: { alignSelf: "stretch", marginTop: spacing.sm },
 });

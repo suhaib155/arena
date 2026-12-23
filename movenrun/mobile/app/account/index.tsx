@@ -14,9 +14,10 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
+import { NavRow } from "@/components/NavRow";
+import { PageHero } from "@/components/PageHero";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { SignInOptions } from "@/components/SignInOptions";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -75,14 +76,13 @@ export default function AccountScreen() {
 
   if (status === "signedIn" && user) {
     return (
-      <Screen>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Text style={styles.h1} accessibilityRole="header">
-            Your MovenRun account
-          </Text>
+      <Screen edgeTop={false} style={styles.page}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <PageHero title="Account" headline="You're signed in." detail="Your verified moves are safe in your account." art="person" />
+          <View style={styles.content}>
 
           <View style={styles.card}>
-            <SectionHeader title="MovenRun identity" />
+            <Text style={styles.cardTitle}>MovenRun identity</Text>
             <Text style={styles.body}>
               {walletsInRelease
                 ? "You\u2019re signed in. This is your permanent MovenRun identity \u2014 your wallets and sign-in methods link to it, so switching wallets never moves your progress."
@@ -109,31 +109,32 @@ export default function AccountScreen() {
           </View> : null}
 
           {walletsInRelease ? <Button label="Manage wallets" icon="wallet-outline" onPress={() => router.push("/account/wallets")} /> : null}
-          <Button
-            label="Account security"
+          <NavRow
             icon="shield-checkmark-outline"
-            variant="secondary"
+            title="Account security"
+            subtitle="Devices, sign out and delete account"
             onPress={() => router.push("/account/security")}
-            style={styles.spaced}
           />
+          </View>
         </ScrollView>
       </Screen>
     );
   }
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.h1} accessibilityRole="header">
-          Sign in to MovenRun
-        </Text>
-        <Text style={styles.caption}>
-          {backendConfigured ? "Sign in with Google or your wallet to keep your verified sessions. Or keep playing as a guest." : "Progress sync is unavailable. Keep exploring."}
-        </Text>
-
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <PageHero
+          title="Account"
+          headline="Keep what you earn."
+          detail={backendConfigured
+            ? "Sign in to keep your verified moves. Or keep playing as a guest."
+            : "Sign-in is not available in this version. You can keep playing as a guest."}
+          art="person"
+        />
+        <View style={styles.content}>
         {backendConfigured ? (
           <View style={styles.card}>
-            <SectionHeader title="Sign in" />
             <SignInOptions />
             {/* Restore Retry is scoped to a failed session RESTORE. Sign-in
                 errors stay in the form above, where the user can fix them. */}
@@ -154,23 +155,24 @@ export default function AccountScreen() {
           </View>
         ) : (
           <View style={styles.card} accessibilityLiveRegion="polite">
-            <View style={styles.statusRow}>
-              <Ionicons name="cloud-offline-outline" size={18} color={colors.textDim} />
-              <Text style={styles.statusTitle}>Explore without an account</Text>
-            </View>
+            <Text style={styles.cardTitle}>Play without an account</Text>
+            <Text style={styles.body}>Your moves, places and medals stay on this phone.</Text>
             <Button label="Start Move" icon="walk-outline" onPress={() => router.replace("/move")} />
           </View>
         )}
         <LegalLinks />
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
-  h1: { ...type.title, fontSize: 26 },
-  body: { ...type.body, fontSize: 14, lineHeight: 20 },
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  cardTitle: { ...type.title, fontSize: 21, lineHeight: 26 },
+  body: { ...type.body },
   caption: { ...type.caption, color: colors.textDim },
   card: {
     backgroundColor: colors.surface,
@@ -179,8 +181,5 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadows.card,
   },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  statusTitle: { ...type.heading, fontSize: 15, flex: 1 },
-  spaced: { marginTop: spacing.sm },
   restoreBox: { gap: spacing.md, paddingTop: spacing.xs },
 });

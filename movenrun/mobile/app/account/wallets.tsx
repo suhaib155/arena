@@ -14,6 +14,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Badge } from "@/components/Badge";
+import { PageHero } from "@/components/PageHero";
 import { SectionHeader } from "@/components/SectionHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { colors, radius, shadows, spacing, type } from "@/theme";
@@ -114,11 +115,10 @@ export default function WalletsScreen() {
   };
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.h1} accessibilityRole="header">
-          Wallets
-        </Text>
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <PageHero title="Wallets" headline="Your wallets, your keys." art="lock" />
+        <View style={styles.content}>
         <Text style={styles.caption}>
           Your wallets link to your MovenRun identity. Switching the active wallet never moves rewards or
           ownership — those stay with your account.
@@ -147,14 +147,16 @@ export default function WalletsScreen() {
           Export happens in your provider&apos;s secure surface. MovenRun never stores or displays your recovery
           secret.
         </Text>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
-  h1: { ...type.title, fontSize: 26 },
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   caption: { ...type.caption, color: colors.textDim },
   card: {
     backgroundColor: colors.surface,

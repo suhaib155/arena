@@ -1,15 +1,15 @@
 import { useMemo } from "react";
 import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
-import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { LoopMark } from "@/components/LoopMark";
-import { MovementMetric } from "@/components/MovementMetric";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { ScalePress } from "@/components/ScalePress";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
+import { IconTile } from "@/components/IconTile";
+import { NavRow } from "@/components/NavRow";
+import { PageHero } from "@/components/PageHero";
+import { Screen } from "@/components/Screen";
+import { StatStrip } from "@/components/StatStrip";
+import { XPBar } from "@/components/XPBar";
+import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { buildWeeklyRecap, type MomentumTone } from "@/lib/weeklyRecap";
@@ -17,11 +17,11 @@ import { buildRecapView } from "@/lib/recapView";
 import { tapFeedback, successFeedback } from "@/lib/haptics";
 
 const MOMENTUM_TINT: Record<MomentumTone, string> = {
-  surging: palette.pulseGreen,
-  climbing: palette.forest,
-  building: palette.moveGold,
-  warming: palette.moveGold,
-  resting: colors.textFaint,
+  surging: palette.progressGreen,
+  climbing: palette.progressGreen,
+  building: palette.sun,
+  warming: palette.sun,
+  resting: palette.silverTrail,
 };
 
 /**
@@ -62,329 +62,138 @@ export default function WeeklyRecapScreen() {
     }
   };
 
-  const momentumTint = MOMENTUM_TINT[recap.momentumTone];
-
   return (
-    <Screen>
-      <ScreenHeader title="Weekly Recap" />
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <Text style={styles.heroKicker}>
-              {recap.weekLabel} · {recap.rangeLabel}
-            </Text>
-            <Text style={styles.heroTitle}>Your week in motion.</Text>
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.forest} />
-                <Text style={[styles.badgeText, { color: palette.forest }]}>Local preview</Text>
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Your week"
+          headline={view.hasActivity ? "Your week in motion." : "A fresh week."}
+          detail={recap.rangeLabel}
+          art="calendar"
+        >
+          {view.hasActivity && view.dominant ? (
+            <View style={styles.figures}>
+              <View accessible accessibilityLabel={`${view.dominant.value} ${view.dominant.label}`}>
+                <Text style={styles.big} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
+                  {view.dominant.value}
+                </Text>
+                <Text style={styles.bigLabel}>{view.dominant.label}</Text>
               </View>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.pulseGreen) }]}>
-                <Ionicons name="lock-closed-outline" size={13} color={ink.green} />
-                <Text style={[styles.badgeText, { color: ink.green }]}>No raw GPS</Text>
-              </View>
+              {view.supporting.length > 0 ? <StatStrip onNight stats={view.supporting} /> : null}
             </View>
-          </View>
-        </FadeSlideIn>
+          ) : null}
+        </PageHero>
 
-        {view.hasActivity && view.dominant ? (
-          <>
-            {/* One dominant metric */}
-            <FadeSlideIn delay={STAGGER_MS}>
-              <View style={styles.dominantCard}>
-                <MovementMetric value={view.dominant.value} label={view.dominant.label} size="hero" tint={palette.forest} />
-                {view.supporting.length > 0 ? (
-                  <View style={styles.supportingRow}>
-                    {view.supporting.map((s, i) => (
-                      <View key={s.label} style={styles.supportingWrap}>
-                        {i > 0 ? <View style={styles.supportingDivider} /> : null}
-                        <MovementMetric value={s.value} label={s.label} />
-                      </View>
-                    ))}
+        <View style={styles.body}>
+          {view.hasActivity && view.dominant ? (
+            <>
+              <FadeSlideIn delay={STAGGER_MS}>
+                <View style={styles.story}>
+                  <IconTile icon="trophy" tint={palette.moveGold} size={64} />
+                  <View style={styles.storyText}>
+                    <Text style={styles.kicker}>Best of the week</Text>
+                    <Text style={styles.storyTitle}>{view.topAchievement}</Text>
                   </View>
-                ) : null}
-              </View>
-            </FadeSlideIn>
-
-            {/* The week's story */}
-            <FadeSlideIn delay={STAGGER_MS * 2}>
-              <View style={styles.storyCard}>
-                <View style={styles.storyIcon}>
-                  <Ionicons name="sparkles-outline" size={18} color={palette.moveGold} />
                 </View>
-                <View style={styles.storyBody}>
-                  <Text style={styles.storyKicker}>This week</Text>
-                  <Text style={styles.storyTitle}>{view.topAchievement}</Text>
-                </View>
-              </View>
-            </FadeSlideIn>
+              </FadeSlideIn>
 
-            {/* Territory change (only real values) */}
-            <FadeSlideIn delay={STAGGER_MS * 3}>
-              <View style={styles.territoryRow}>
-                <TerritoryStat value={recap.zonesCaptured} label="captured" tint={palette.pulseGreen} />
-                <View style={styles.tStatDivider} />
-                <TerritoryStat value={recap.totalZones} label="held" tint={colors.text} />
-                <View style={styles.tStatDivider} />
-                <TerritoryStat
-                  value={recap.atRiskZones}
-                  label="need defence"
-                  tint={recap.atRiskZones > 0 ? palette.heatCoral : colors.textFaint}
+              <FadeSlideIn delay={STAGGER_MS * 2}>
+                <View style={styles.card}>
+                  <View style={styles.cardHead}>
+                    <Text style={styles.cardTitle}>Momentum</Text>
+                    <Text style={styles.cardValue}>{recap.momentumLabel}</Text>
+                  </View>
+                  <XPBar progress={recap.momentum / 100} fill={MOMENTUM_TINT[recap.momentumTone]} />
+                  <Text style={styles.cardText}>
+                    {recap.streak > 0 ? `${recap.streak}-day streak. ` : ""}Next: {view.nextFocus}
+                  </Text>
+                </View>
+              </FadeSlideIn>
+
+              <FadeSlideIn delay={STAGGER_MS * 3}>
+                <View style={styles.group}>
+                  <Text style={styles.section}>Your places</Text>
+                  <StatStrip
+                    stats={[
+                      { value: `${recap.zonesCaptured}`, label: "added" },
+                      { value: `${recap.totalZones}`, label: "held" },
+                      { value: `${recap.atRiskZones}`, label: "need a visit", tint: recap.atRiskZones > 0 ? ink.coral : undefined },
+                    ]}
+                  />
+                </View>
+              </FadeSlideIn>
+
+              <FadeSlideIn delay={STAGGER_MS * 4}>
+                <Button label="Share recap" icon="share-outline" onPress={onShare} />
+              </FadeSlideIn>
+            </>
+          ) : (
+            <FadeSlideIn delay={STAGGER_MS}>
+              <View style={styles.card}>
+                <Text style={styles.storyTitle}>Your week hasn't started moving</Text>
+                <Text style={styles.cardText}>
+                  Save a move and your recap builds itself: distance, places and momentum, all from real movement.
+                </Text>
+                <Button
+                  label="Start Move"
+                  icon="play"
+                  onPress={() => {
+                    tapFeedback();
+                    router.push("/move");
+                  }}
+                  style={styles.cta}
                 />
               </View>
             </FadeSlideIn>
+          )}
 
-            {/* Momentum + best trust (only when real) */}
-            <FadeSlideIn delay={STAGGER_MS * 4}>
-              <View style={styles.momentumCard}>
-                <View style={styles.momentumText}>
-                  <Text style={styles.momentumKicker}>Momentum</Text>
-                  <Text style={[styles.momentumLabel, { color: momentumTint }]}>{recap.momentumLabel}</Text>
-                  {recap.bestTrustScore != null ? (
-                    <Text style={styles.momentumNote}>
-                      Best route trust · {recap.bestTrustLabel ?? "—"} {recap.bestTrustScore}
-                    </Text>
-                  ) : null}
-                </View>
-                <View style={styles.momentumScoreWrap}>
-                  <Text style={[styles.momentumScore, { color: momentumTint }]}>{recap.momentum}</Text>
-                  <Text style={styles.momentumOutOf}>/ 100</Text>
-                </View>
-              </View>
-            </FadeSlideIn>
-
-            {/* Streak + club + single next action */}
-            <FadeSlideIn delay={STAGGER_MS * 5}>
-              <View style={styles.focusCard}>
-                <View style={styles.focusTopRow}>
-                  <View style={styles.streakPill}>
-                    <Ionicons name="flame" size={14} color={palette.heatCoral} />
-                    <Text style={styles.streakPillText}>{recap.streak}-day streak</Text>
-                  </View>
-                  {recap.clubName ? (
-                    <View style={styles.clubPill}>
-                      <LoopMark size={16} color={tints.green} coreColor={palette.pulseGreen} />
-                      <Text style={styles.clubPillText} numberOfLines={1}>
-                        {recap.clubName}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-                <View style={styles.focusRow}>
-                  <Ionicons name="trail-sign-outline" size={16} color={colors.primary} />
-                  <Text style={styles.focusText}>Next · {view.nextFocus}</Text>
-                </View>
-              </View>
-            </FadeSlideIn>
-
-            <FadeSlideIn delay={STAGGER_MS * 6}>
-              <Button label="Share recap" icon="share-outline" onPress={onShare} />
-            </FadeSlideIn>
-          </>
-        ) : (
-          /* Confident editorial empty state */
-          <FadeSlideIn delay={STAGGER_MS}>
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="pulse-outline" size={28} color={colors.primary} />
-              </View>
-              <Text style={styles.emptyTitle}>Your week hasn't started moving</Text>
-              <Text style={styles.emptyText}>
-                Save a route and your recap builds itself — distance, territory,
-                and momentum, all from real movement.
-              </Text>
-              <Button
-                label="Start Move"
-                icon="play"
-                onPress={() => {
-                  tapFeedback();
-                  router.push("/move");
-                }}
-                style={styles.emptyBtn}
-              />
-            </View>
+          <FadeSlideIn delay={STAGGER_MS * 5}>
+            <NavRow
+              icon="disc-outline"
+              title="Season goals"
+              subtitle="What to aim for this week"
+              onPress={() => {
+                tapFeedback();
+                router.push("/season-objectives");
+              }}
+            />
           </FadeSlideIn>
-        )}
 
-        {/* Season objectives link (kept for both states) */}
-        <FadeSlideIn delay={STAGGER_MS * 7}>
-          <ScalePress
-            to={0.98}
-            style={styles.objectivesCta}
-            onPress={() => {
-              tapFeedback();
-              router.push("/season-objectives");
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Season Objectives. Local goals for your territory week"
-          >
-            <View style={styles.objectivesCtaIcon}>
-              <Ionicons name="ribbon-outline" size={18} color={colors.primary} />
-            </View>
-            <View style={styles.objectivesCtaBody}>
-              <Text style={styles.objectivesCtaName}>Season Objectives</Text>
-              <Text style={styles.objectivesCtaNote}>Local goals for your territory week</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
-          </ScalePress>
-        </FadeSlideIn>
-
-        <Text style={styles.footerNote}>
-          A local reflection of your recent movement. It does not affect XP,
-          rewards, ownership, or on-chain status.
-        </Text>
+          <Text style={styles.note}>
+            A look back at the last seven days, kept on this phone. It does not change your XP or your places.
+          </Text>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
-function TerritoryStat({ value, label, tint }: { value: number; label: string; tint: string }) {
-  return (
-    <View style={styles.tStat} accessibilityLabel={`${value} ${label}`}>
-      <Text style={[styles.tStatValue, { color: tint }]}>{value}</Text>
-      <Text style={styles.tStatLabel}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  figures: { gap: spacing.lg },
+  big: { ...type.number, fontSize: 64, lineHeight: 72, letterSpacing: -2, color: palette.sun },
+  bigLabel: { ...type.body, color: colors.onNightDim },
+  story: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontFamily: fonts.bold },
-
-  dominantCard: {
+    gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.lg,
+    padding: spacing.lg,
     ...shadows.float,
   },
-  supportingRow: { flexDirection: "row", alignItems: "center" },
-  supportingWrap: { flex: 1, flexDirection: "row", alignItems: "center" },
-  supportingDivider: { width: 1, height: 30, backgroundColor: colors.surfaceAlt },
-
-  storyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  storyIcon: { ...iconTile(40), backgroundColor: softTint(palette.moveGold) },
-  storyBody: { flex: 1, gap: 2 },
-  storyKicker: { ...type.kicker, fontSize: 10.5, color: colors.textFaint },
-  storyTitle: { ...type.heading, fontSize: 15.5 },
-
-  territoryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.lg,
-    ...shadows.card,
-  },
-  tStat: { flex: 1, alignItems: "center", gap: 2 },
-  tStatValue: { ...type.title, fontSize: 22, fontVariant: ["tabular-nums"] },
-  tStatLabel: { ...type.caption, fontSize: 10.5, textAlign: "center" },
-  tStatDivider: { width: 1, alignSelf: "stretch", marginVertical: 6, backgroundColor: colors.surfaceAlt },
-
-  momentumCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  momentumText: { flex: 1, gap: 2 },
-  momentumKicker: { ...type.kicker, color: colors.textFaint },
-  momentumLabel: { ...type.title, fontSize: 22 },
-  momentumNote: { ...type.caption, fontSize: 12, color: colors.textDim },
-  momentumScoreWrap: { alignItems: "flex-end" },
-  momentumScore: { ...type.display, fontSize: 34, fontVariant: ["tabular-nums"] },
-  momentumOutOf: { ...type.caption, fontSize: 11, color: colors.textFaint },
-
-  focusCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.md,
-    ...shadows.card,
-  },
-  focusTopRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
-  streakPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: softTint(palette.heatCoral),
-    borderRadius: radius.pill,
-    paddingVertical: 5,
-    paddingHorizontal: spacing.md,
-  },
-  streakPillText: { ...type.captionStrong, fontSize: 12, color: ink.coral },
-  clubPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingVertical: 5,
-    paddingHorizontal: spacing.md,
-    flexShrink: 1,
-  },
-  clubPillText: { ...type.captionStrong, fontSize: 12, color: colors.text, flexShrink: 1 },
-  focusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  focusText: { ...type.caption, fontSize: 13, color: colors.text, flex: 1 },
-
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: "center",
-    gap: spacing.sm,
-    ...shadows.card,
-  },
-  emptyIcon: { ...avatar(56), backgroundColor: colors.primaryDim, marginBottom: spacing.xs },
-  emptyTitle: { ...type.heading, fontSize: 16.5, textAlign: "center" },
-  emptyText: { ...type.body, fontSize: 13.5, lineHeight: 19, textAlign: "center" },
-  emptyBtn: { alignSelf: "stretch", marginTop: spacing.sm },
-
-  objectivesCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  objectivesCtaIcon: { ...iconTile(34), backgroundColor: colors.primaryDim },
-  objectivesCtaBody: { flex: 1, gap: 2 },
-  objectivesCtaName: { ...type.heading, fontSize: 15 },
-  objectivesCtaNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
-
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
+  storyText: { flex: 1, gap: 2 },
+  kicker: { ...type.kicker, color: ink.gold },
+  storyTitle: { ...type.title, fontSize: 21, lineHeight: 26 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, ...shadows.card },
+  cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
+  cardTitle: { ...type.heading },
+  cardValue: { ...type.captionStrong, fontSize: 14 },
+  cardText: { ...type.caption, fontSize: 14, lineHeight: 20 },
+  cta: { marginTop: spacing.sm },
+  group: { gap: spacing.md },
+  section: { ...type.title, fontSize: 21, lineHeight: 26 },
+  note: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.md },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, glow, ink, radius, shadows, spacing, type } from "@/theme";
+import { colors, palette, radius, spacing, type } from "@/theme";
 import { ScalePress } from "./ScalePress";
 
 interface MovementControlBarProps {
@@ -41,16 +41,17 @@ export function MovementControlBar({
         to={0.96}
         onPress={onPauseResume}
         disabled={disabled}
+        edge={paused ? { color: colors.actionEdge, depth: 6 } : { color: palette.nightDeep, depth: 6 }}
         style={[styles.control, paused ? styles.resume : styles.pause, disabled && styles.inert]}
         accessibilityRole="button"
         accessibilityLabel={paused ? "Resume session" : "Pause session"}
       >
         <Ionicons
           name={paused ? "play" : "pause"}
-          size={22}
-          color={paused ? ink.green : colors.surface}
+          size={26}
+          color={paused ? colors.onAction : colors.onNight}
         />
-        <Text style={[styles.controlLabel, { color: paused ? ink.green : colors.surface }]}>
+        <Text style={[styles.controlLabel, { color: paused ? colors.onAction : colors.onNight }]}>
           {paused ? "Resume" : "Pause"}
         </Text>
       </ScalePress>
@@ -59,12 +60,13 @@ export function MovementControlBar({
         to={0.96}
         onPress={onFinish}
         disabled={disabled}
+        edge={{ color: colors.edge, depth: 6 }}
         style={[styles.control, styles.finish, disabled && styles.inert]}
         accessibilityRole="button"
         accessibilityLabel="Finish session"
         accessibilityHint="Ends and reviews this movement session"
       >
-        <Ionicons name="stop" size={20} color={colors.surface} />
+        <Ionicons name="flag" size={22} color={colors.text} />
         <Text style={[styles.controlLabel, styles.finishLabel]}>Finish</Text>
       </ScalePress>
     </View>
@@ -72,27 +74,28 @@ export function MovementControlBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", gap: spacing.sm, flexShrink: 0 },
+  bar: { flexDirection: "row", gap: spacing.md, flexShrink: 0 },
   control: {
     flex: 1,
-    minHeight: 58,
+    minHeight: 70,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.lg,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     minWidth: 44,
   },
-  /* Pause is the forest action; Resume sits on mint so the paused state reads
-     at a glance; Finish is the dark, separate one. */
-  pause: { backgroundColor: colors.primary, ...glow(colors.primary) },
-  resume: { backgroundColor: colors.primaryDim, borderWidth: 1.5, borderColor: colors.primary },
+  /* On the dark live screen Pause is a raised step of the ground, Resume is
+     the action green so a paused session says what to press, and Finish is
+     the pale, separate one. */
+  pause: { backgroundColor: palette.nightLift },
+  resume: { backgroundColor: colors.action },
   /* Dimmed, not removed. The control keeps its box so the layout cannot shift
      between "starting" and "moving" while a thumb is on the way to it. */
   inert: { opacity: 0.5 },
-  finish: { backgroundColor: colors.text, ...shadows.card },
-  controlLabel: { ...type.heading, fontSize: 16, color: colors.text, flexShrink: 1, textAlign: "center" },
-  finishLabel: { color: colors.surface },
+  finish: { backgroundColor: colors.surface },
+  controlLabel: { ...type.heading, fontSize: 20, lineHeight: 26, flexShrink: 1, textAlign: "center" },
+  finishLabel: { color: colors.text },
 });

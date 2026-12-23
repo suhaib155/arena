@@ -8,10 +8,10 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { ZoneSheet } from "@/components/ZoneSheet";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
-import { DisplayHeading } from "@/components/DisplayHeading";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
-import { colors, ink, palette, pressFade, selectionRing, spacing, type } from "@/theme";
+import { SectionHeader } from "@/components/SectionHeader";
+import { colors, ink, palette, pressFade, radius, selectionRing, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { HEALTH_LABEL } from "@/lib/territory";
 import { buildTerritoryOverview } from "@/lib/territoryMap";
@@ -32,7 +32,7 @@ export default function TerritoryMapScreen() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {/* The real map leads, as in the Routes design; the words sit under it. */}
       <AreaMap style={styles.map} />
-      <DisplayHeading eyebrow="YOUR MAP" title="Your routes and loops." trailing={<GameBadge icon="map-outline" tone="green" size={40} />} />
+      <SectionHeader title={overview.total > 0 ? "Your places" : "Your routes and loops"} trailing={overview.total > 0 ? `${overview.total}` : undefined} />
       {overview.cells.length > 0 ? <View style={styles.zoneList} accessibilityRole="list">
         {overview.cells.map(cell => <Pressable
           key={cell.zone.id}
@@ -42,8 +42,11 @@ export default function TerritoryMapScreen() {
           onPress={() => { tapFeedback(); setExpanded(false); setSelectedId(cell.zone.id === selectedId ? null : cell.zone.id); }}
           style={pressFade([styles.zoneRow, selectionRing(cell.zone.id === selectedId, palette.pulseGreen)])}
         >
-          <Text style={styles.zoneName}>{cell.zone.name}</Text>
-          <Text style={styles.zoneHealth}>{HEALTH_LABEL[cell.status.health]}</Text>
+          <GameBadge icon="flag-outline" size={44} />
+          <View style={styles.zoneWords}>
+            <Text style={styles.zoneName}>{cell.zone.name}</Text>
+            <Text style={styles.zoneHealth}>{HEALTH_LABEL[cell.status.health]}</Text>
+          </View>
         </Pressable>)}
       </View> : null}
       {selected ? <ZoneSheet
@@ -63,7 +66,7 @@ export default function TerritoryMapScreen() {
       /> : <View style={styles.context}>
         <MeterRow items={[{ value: overview.total, label: "Places", tone: "green" }, { value: atRisk, label: "Need a visit", tone: "gold" }]} />
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a place to see its progress." : "Your first mark starts with a move."}</Text>
-        <Button label="Start Move" icon="walk-outline" onPress={() => router.push("/move")} />
+        <Button label="Start Move" icon="walk" onPress={() => router.push("/move")} />
       </View>}
       <Button label="How my map works" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />
     </ScrollView>
@@ -73,20 +76,13 @@ export default function TerritoryMapScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { gap: spacing.md, paddingBottom: spacing.lg },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
-  kicker: { ...type.kicker, color: ink.green },
-  title: { ...type.title, marginTop: spacing.xs },
-  preview: { ...type.caption, color: ink.green },
-  map: { minHeight: 410 },
-  context: { gap: spacing.sm },
+  content: { gap: spacing.lg, paddingBottom: spacing.xl },
+  map: { minHeight: 440 },
+  context: { gap: spacing.md },
   zoneList: { gap: spacing.sm },
-  zoneRow: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, paddingHorizontal: spacing.md, borderRadius: 16, backgroundColor: colors.surface },
-  zoneName: { ...type.body, flexShrink: 1 },
-  zoneHealth: { ...type.caption, color: ink.green },
-  stats: { flexDirection: "row", gap: spacing.lg },
-  stat: { flex: 1, gap: spacing.xs },
-  number: { ...type.display, lineHeight: 42, includeFontPadding: true },
-  label: { ...type.caption },
-  body: { ...type.body, color: colors.textDim },
+  zoneRow: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
+  zoneWords: { flex: 1, gap: 1 },
+  zoneName: { ...type.heading, fontSize: 17 },
+  zoneHealth: { ...type.captionStrong, color: ink.green },
+  body: { ...type.body },
 });

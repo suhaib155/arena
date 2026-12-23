@@ -132,10 +132,10 @@ test("Profile keeps Deeds and Settings technical information reachable without o
   assert.match(read(join(APP, "network", "status.tsx")), /<Redirect href="\/settings\/technical"/);
 });
 
-test("no sixth tab — exactly three tab screens and two push destinations", () => {
+test("no sixth tab — exactly three tab screens, and Medals, Move and Map are pushed", () => {
   const layout = read(TABS_LAYOUT);
   assert.equal((layout.match(/<Tabs\.Screen\b/g) ?? []).length, 3);
   const bar = read(join(process.cwd(), "src", "components", "MovenTabBar.tsx"));
   const pushTargets = new Set([...bar.matchAll(/push\("([^"]+)"\)/g)].map((m) => m[1]));
-  assert.deepEqual([...pushTargets].sort(), ["/move", "/territory/map"]);
+  assert.deepEqual([...pushTargets].sort(), ["/collections", "/move", "/territory/map"]);
 });

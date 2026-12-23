@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { useFonts } from "expo-font";
-import { Sora_700Bold } from "@expo-google-fonts/sora/700Bold";
-import { Sora_800ExtraBold } from "@expo-google-fonts/sora/800ExtraBold";
-import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
+import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 import { Stack, usePathname, useRootNavigationState, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors, palette, radius, spacing, type } from "@/theme";
+import { Art } from "@/components/Art";
 import { LoopMark } from "@/components/LoopMark";
 import { Button } from "@/components/Button";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -48,11 +47,12 @@ function SplashView() {
   }, []);
   return (
     <View style={styles.splash}>
-      <LoopMark size={44} color={palette.pulseGreen} coreColor={colors.surface} />
+      <StatusBar style="light" />
+      <LoopMark size={92} color={palette.progressGreen} coreColor={palette.night} />
       <Text style={styles.splashText}>MovenRun</Text>
       <Text style={styles.splashLoop}>Walk · Run · Make your mark</Text>
       <View style={styles.splashSpinner}>
-        {slow ? <ActivityIndicator color={palette.pulseGreen} accessibilityLabel="Loading MovenRun" /> : null}
+        {slow ? <ActivityIndicator color={palette.progressGreen} accessibilityLabel="Loading MovenRun" /> : null}
       </View>
     </View>
   );
@@ -61,7 +61,7 @@ function SplashView() {
 /**
  * Recoverable startup failure: a session is stored but the service could not be
  * reached. The user is NOT signed out and nothing is cleared — they retry, or
- * continue in the local beta. No raw error text, no token, no host name.
+ * continue as a guest. No raw error text, no token, no host name.
  */
 function StartupErrorView({
   errorCode,
@@ -74,7 +74,8 @@ function StartupErrorView({
 }) {
   return (
     <View style={styles.splash}>
-      <LoopMark size={40} color={palette.forest} coreColor={colors.surface} />
+      <StatusBar style="light" />
+      <Art name="cloud" size={150} />
       <Text style={styles.errorTitle} accessibilityRole="header">
         Can&apos;t reach MovenRun
       </Text>
@@ -83,7 +84,7 @@ function StartupErrorView({
       </Text>
       <View style={styles.errorActions}>
         <Button label="Retry" icon="refresh-outline" onPress={onRetry} />
-        <Button label="Explore local beta" variant="secondary" onPress={onLocalBeta} />
+        <Button label="Play without signing in" variant="dark" onPress={onLocalBeta} />
       </View>
     </View>
   );
@@ -255,15 +256,12 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({
-    Sora_700Bold,
-    Sora_800ExtraBold,
-    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
     PlusJakartaSans_700Bold,
-    // Lora (SIL Open Font License, assets/fonts/lora/OFL.txt): the Routes
-    // display face for titles and hero lines.
-    Lora_400Regular: require("../assets/fonts/lora/Lora_400Regular.ttf"),
-    Lora_400Regular_Italic: require("../assets/fonts/lora/Lora_400Regular_Italic.ttf"),
-    Lora_700Bold: require("../assets/fonts/lora/Lora_700Bold.ttf"),
+    // Bricolage Grotesque (SIL Open Font License, assets/fonts/bricolage/OFL.txt):
+    // titles, card headings and every numeral.
+    Bricolage_700Bold: require("../assets/fonts/bricolage/BricolageGrotesque_700Bold.ttf"),
+    Bricolage_800ExtraBold: require("../assets/fonts/bricolage/BricolageGrotesque_800ExtraBold.ttf"),
   });
   return (
     <SafeAreaProvider>
@@ -278,20 +276,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.bg,
+    backgroundColor: palette.night,
     gap: spacing.md,
   },
-  splashText: { ...type.title, fontSize: 24 },
-  splashLoop: { ...type.mono, fontSize: 12, color: colors.textFaint },
+  splashText: { ...type.display, fontSize: 40, lineHeight: 46, color: colors.onNight },
+  splashLoop: { ...type.body, color: colors.onNightDim },
   /* Fixed height, so the wordmark does not jump when the indicator appears. */
   splashSpinner: { height: 28, justifyContent: "center", marginTop: spacing.sm },
-  errorTitle: { ...type.title, fontSize: 22, textAlign: "center" },
+  errorTitle: { ...type.display, color: colors.onNight, textAlign: "center" },
   errorBody: {
     ...type.body,
-    fontSize: 14,
-    lineHeight: 20,
     textAlign: "center",
-    color: colors.textDim,
+    color: colors.onNightDim,
     paddingHorizontal: spacing.xl,
   },
   errorActions: {

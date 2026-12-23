@@ -222,7 +222,7 @@ const OBJECTIVE_DEFS: ObjectiveDef[] = [
     description: "Have every captured place in good shape at once.",
     group: "territory",
     action: "map",
-    icon: "checkmark-done-outline",
+    icon: "shield-checkmark-outline",
     target: 1,
     priority: 55,
     current: (i) => (i.zonesOwned > 0 && i.atRiskOrWorse === 0 ? 1 : 0),

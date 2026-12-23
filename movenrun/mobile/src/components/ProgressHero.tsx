@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, EDGE, palette, radius, spacing, type } from "@/theme";
+import { XPBar } from "./XPBar";
 
 interface ProgressHeroProps {
   /** Dominant value, e.g. "2". */
@@ -12,7 +13,7 @@ interface ProgressHeroProps {
   percent: number;
   /** Editorial one-liner under the bar. */
   statement: string;
-  /** Bar/accent colour. Defaults to forest green; pass Pulse Green at 100%. */
+  /** Bar colour. Defaults to the progress green. */
   accent?: string;
 }
 
@@ -22,7 +23,7 @@ interface ProgressHeroProps {
  * surfaces) — replaces a wall of equal cards with one clear answer to "how far
  * am I?". Progress is conveyed by the value/percent text, not colour alone.
  */
-export function ProgressHero({ value, outOf, label, percent, statement, accent = palette.forest }: ProgressHeroProps) {
+export function ProgressHero({ value, outOf, label, percent, statement, accent = palette.progressGreen }: ProgressHeroProps) {
   const pct = Math.max(0, Math.min(100, percent));
   return (
     <View
@@ -35,14 +36,12 @@ export function ProgressHero({ value, outOf, label, percent, statement, accent =
           <Text style={styles.value}>{value}</Text>
           {outOf ? <Text style={styles.outOf}> {outOf}</Text> : null}
         </View>
-        <View style={[styles.pctChip, { backgroundColor: softTint(accent) }]}>
-          <Text style={[styles.pctText, { color: accent }]}>{pct}%</Text>
+        <View style={styles.pctChip}>
+          <Text style={styles.pctText}>{pct}%</Text>
         </View>
       </View>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct}%`, backgroundColor: accent }]} />
-      </View>
+      <XPBar progress={pct / 100} fill={accent} onNight />
       <Text style={styles.statement}>{statement}</Text>
     </View>
   );
@@ -50,26 +49,19 @@ export function ProgressHero({ value, outOf, label, percent, statement, accent =
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: palette.night,
     borderRadius: radius.xl,
+    borderBottomWidth: EDGE.float,
+    borderColor: palette.nightDeep,
     padding: spacing.lg,
     gap: spacing.sm,
-    ...shadows.card,
   },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  valueWrap: { flexDirection: "row", alignItems: "baseline" },
-  value: { ...type.display, fontSize: 40, letterSpacing: -1, fontVariant: ["tabular-nums"] },
-  outOf: { ...type.title, fontSize: 20, color: colors.textFaint },
-  pctChip: { borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: spacing.md },
-  pctText: { ...type.heading, fontSize: 15, fontVariant: ["tabular-nums"] },
-  label: { ...type.caption, fontSize: 12.5, color: colors.textDim },
-  track: {
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-    marginTop: spacing.xs,
-  },
-  fill: { height: 8, borderRadius: radius.pill },
-  statement: { ...type.caption, fontSize: 12.5, color: colors.textDim },
+  valueWrap: { flexDirection: "row", alignItems: "baseline", flexShrink: 1 },
+  value: { ...type.number, fontSize: 54, lineHeight: 60, letterSpacing: -2, color: colors.onNight },
+  outOf: { ...type.number, fontSize: 24, color: colors.onNightDim },
+  pctChip: { backgroundColor: palette.progressGreen, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: spacing.md },
+  pctText: { ...type.heading, fontSize: 16, color: colors.onAction, fontVariant: ["tabular-nums"] },
+  label: { ...type.heading, fontSize: 16, color: colors.onNight, marginTop: -4 },
+  statement: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.onNightDim },
 });

@@ -52,15 +52,11 @@ const styles = StyleSheet.create({
     left: 0,
     top: spacing.xs,
     bottom: spacing.xs,
-    width: StyleSheet.hairlineWidth,
+    width: 1.5,
     backgroundColor: colors.border,
   },
   value: {
-    ...type.display,
-    fontSize: 26,
-    lineHeight: 31,
-    color: colors.text,
-    fontVariant: ["tabular-nums"],
+    ...type.number,
   },
-  label: { ...type.kicker, fontSize: 9.5, letterSpacing: 0.8, textAlign: "center" },
+  label: { ...type.caption, fontSize: 12.5, textAlign: "center" },
 });

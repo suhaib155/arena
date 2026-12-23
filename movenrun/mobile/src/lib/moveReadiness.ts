@@ -14,14 +14,16 @@
  * `lib/signalQuality.ts`.
  */
 
-/** Foreground-permission status, mirroring expo-location's states. */
-export type PermissionStatus = "checking" | "undetermined" | "granted" | "denied";
+/** Foreground-permission status: expo-location's states, plus `approximate` for
+ *  an Android grant that only covers a rough area. */
+export type PermissionStatus = "checking" | "undetermined" | "granted" | "approximate" | "denied";
 
 export type ReadinessKind =
   | "checking"
   | "ready"
   | "permission-required"
   | "permission-denied"
+  | "precise-required"
   | "location-unavailable"
   | "blocked";
 
@@ -152,7 +154,23 @@ export function resolveReadiness(input: ReadinessInput): Readiness {
     };
   }
 
-  // 6. Granted — genuinely ready.
+  // 6. Allowed, but only roughly — a route needs the precise position.
+  if (input.permission === "approximate") {
+    return {
+      kind: "precise-required",
+      title: "Turn on precise location",
+      message:
+        "Your phone shares only a rough area with MovenRun, so a route can't be drawn. In Settings, open Permissions, then Location, and switch on precise location.",
+      primaryLabel: "Open Settings",
+      canStartGps: false,
+      offerDemo: true,
+      tone: "warning",
+      icon: "location-outline",
+      offlineNote,
+    };
+  }
+
+  // 7. Granted — genuinely ready.
   return {
     kind: "ready",
     title: "Ready to move",

@@ -91,7 +91,7 @@ const STEP_DEFS: StepDef[] = [
   },
   {
     id: "capture",
-    title: "Capture your first territory",
+    title: "Capture your first place",
     description: "Move through a new place to capture it locally.",
     icon: "flag-outline",
     action: "move",
@@ -112,7 +112,7 @@ const STEP_DEFS: StepDef[] = [
   {
     id: "club",
     title: "Join a club",
-    description: "Pick a local club — your movement strengthens it.",
+    description: "Pick a local club. Your movement strengthens it.",
     icon: "people-outline",
     action: "clubs",
     ctaLabel: "Choose Club",

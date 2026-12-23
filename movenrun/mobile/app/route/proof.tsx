@@ -7,12 +7,14 @@ import { shareVisualSummary } from "@/lib/visualShare";
 import { ensureShareCacheClean } from "@/services/shareCache";
 import { onVerificationPrivacyReset, verificationGeneration } from "@/services/verificationPrivacy";
 import { useLocalSearchParams } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
+import { IconTile } from "@/components/IconTile";
 import { LoopMark } from "@/components/LoopMark";
-import { colors, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { SkyScene } from "@/components/SkyScene";
+import { StatStrip } from "@/components/StatStrip";
+import { colors, ink, palette, pressFade, radius, shadows, spacing, type } from "@/theme";
 import { formatPace } from "@/lib/geo";
 import { MovenMap, type MovenMapHandle } from "@/components/map/MovenMap";
 import { RouteMotif } from "@/components/RouteMotif";
@@ -187,36 +189,25 @@ export default function RouteProofScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body} removeClippedSubviews={false}>
           <View ref={cardRef} collapsable={false} style={styles.card}>
-            <View style={styles.brandRow}>
-              <LoopMark size={15} color={tints.green} coreColor={palette.pulseGreen} />
-              <Text style={styles.brand}>MovenRun</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={styles.previewTag}>Your move</Text>
-            </View>
+            <SkyScene time="night" style={styles.cardInner}>
+              <View style={styles.brandRow}>
+                <LoopMark size={26} color={palette.progressGreen} />
+                <Text style={styles.brand}>MovenRun</Text>
+                <View style={styles.statusChip}>
+                  <Text style={styles.statusChipText}>
+                    {hasRoute ? "Route complete" : distanceMeters > 0 ? "Past move" : "Not enough movement"}
+                  </Text>
+                </View>
+              </View>
 
-            {/* One restrained status chip. This was a bare caption line, which
-                on a card with no map read as a stray sentence rather than as the
-                session's result. */}
-            <View style={[styles.statusChip, hasRoute ? styles.statusChipRoute : styles.statusChipShort]}>
-              <Ionicons
-                name={hasRoute ? "checkmark-circle" : "footsteps-outline"}
-                size={13}
-                color={hasRoute ? ink.green : colors.textDim}
-              />
-              <Text style={[styles.statusChipText, hasRoute ? { color: ink.green } : null]}>
-                {hasRoute ? "Route complete" : "Not enough movement"}
-              </Text>
-            </View>
-
-            {/* The walk itself, on real ground. Shown only when the session is
-                still in memory — there is no stand-in map for a route this
-                screen does not have. */}
-            {hasRoute ? (
-              <>
-                {snapshot !== undefined ? (
+              {/* The walk itself, on real ground. Shown only when the session is
+                  still in memory: there is no stand-in map for a route this
+                  screen does not have. */}
+              {hasRoute ? (
+                snapshot !== undefined ? (
                   snapshot ? <Image source={{ uri: snapshot }} style={styles.shareMap} resizeMode="contain"
                     onLoad={() => requestAnimationFrame(() => imageReady.current?.resolve())} onError={() => imageReady.current?.reject(new Error("image_load"))} /> :
-                  <View style={styles.shareMap} onLayout={() => imageReady.current?.resolve()}><Text style={styles.stripLabel}>Map unavailable</Text></View>
+                  <View style={[styles.shareMap, styles.noMap]} onLayout={() => imageReady.current?.resolve()}><Text style={styles.cardNote}>Map unavailable</Text></View>
                 ) : <MovenMap
                   key={String(hideEnds)}
                   ref={mapRef}
@@ -229,80 +220,69 @@ export default function RouteProofScreen() {
                       ? "Map of your route, with the areas around the start and finish hidden"
                       : "Map of your full route, including the start and finish"
                   }
-                />}
-                <Pressable
-                  disabled={busy}
-                  style={pressFade(styles.privacyRow)}
-                  onPress={() => {
-                    tapFeedback();
-                    cancel();
-                    setHideEnds((on) => !on);
-                  }}
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: hideEnds }}
-                  accessibilityLabel="Hide the start and finish of the route"
-                  accessibilityHint={`Hides everything within ${DEFAULT_PRIVACY_RADIUS_M} metres of where you started and stopped`}
+                />
+              ) : (
+                /* No route, so no map, and no drawn stand-in for one. */
+                <View
+                  style={styles.noRoute}
+                  onLayout={() => { if (snapshot === null) imageReady.current?.resolve(); }}
+                  key={String(snapshot)}
                 >
-                  <Ionicons
-                    name={hideEnds ? "eye-off-outline" : "eye-outline"}
-                    size={15}
-                    color={hideEnds ? ink.green : colors.textDim}
-                  />
-                  <Text style={styles.privacyText}>
-                    {hideEnds
-                      ? `Start and finish hidden (${DEFAULT_PRIVACY_RADIUS_M} m)`
-                      : "Showing the full route, ends included"}
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              /* No route, so no map — and deliberately no drawn stand-in for
-                 one. The emblem fills the slot with something that cannot be
-                 misread as the walk; see `components/RouteMotif.tsx`. */
-              <View
-                style={styles.noRoute}
-                onLayout={() => { if (snapshot === null) imageReady.current?.resolve(); }}
-                key={String(snapshot)}
-              >
-                <RouteMotif size={38} />
-                <Text style={styles.noRouteText}>The next move is yours.</Text>
-              </View>
-            )}
+                  <RouteMotif size={38} />
+                  <Text style={styles.cardNote}>{distanceMeters > 0 ? "The path is not kept after a move." : "The next move is yours."}</Text>
+                </View>
+              )}
 
-            {/* main run block */}
-            <Text style={styles.runTitle}>{str(params.title) || runTitle(outcome)}</Text>
-            <View style={styles.statRow}>
-              <View style={styles.stat}>
-                <Text style={styles.statValue}>{fmtKm(distanceMeters)}</Text>
-                <Text style={styles.statLabel}>distance</Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.stat}>
-                <Text style={styles.statValue}>{fmtDuration(durationSeconds)}</Text>
-                <Text style={styles.statLabel}>duration</Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.stat}>
-                <Text style={styles.statValue}>{pace ?? "—"}</Text>
-                <Text style={styles.statLabel}>pace /km</Text>
-              </View>
-            </View>
-
-            {/* Endpoint visibility is explicit before sharing — and only shown
-                when there are endpoints to hide. It used to render an empty
-                caption under a divider, which is a rule drawn across nothing. */}
-            {hasRoute ? (
-              <View style={styles.footerCard}>
-                <Text style={styles.safety}>
-                  {hideEnds ? "Start and finish hidden" : "Full route visible"}
+              <View>
+                <Text style={styles.runTitle}>{str(params.title) || runTitle(outcome)}</Text>
+                <Text style={styles.distance} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
+                  {fmtKm(distanceMeters)}
                 </Text>
               </View>
-            ) : null}
+              <StatStrip
+                onNight
+                stats={[
+                  { value: fmtDuration(durationSeconds), label: "time" },
+                  { value: pace ?? "—", label: "pace per km" },
+                ]}
+              />
+              {/* What the picture shows of the start and finish is written on
+                  the picture, and only when there is a route to hide. */}
+              {hasRoute ? (
+                <Text style={styles.cardNote}>{hideEnds ? "Start and finish hidden" : "Full route visible"}</Text>
+              ) : null}
+            </SkyScene>
           </View>
+
+          {hasRoute ? (
+            <Pressable
+              disabled={busy}
+              style={pressFade(styles.privacyRow)}
+              onPress={() => {
+                tapFeedback();
+                cancel();
+                setHideEnds((on) => !on);
+              }}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: hideEnds }}
+              accessibilityLabel="Hide the start and finish of the route"
+              accessibilityHint={`Hides everything within ${DEFAULT_PRIVACY_RADIUS_M} metres of where you started and stopped`}
+            >
+              <IconTile icon={hideEnds ? "lock-closed-outline" : "eye-outline"} />
+              <View style={styles.privacyBody}>
+                <Text style={styles.privacyTitle}>{hideEnds ? "Start and finish hidden" : "Full route shown"}</Text>
+                <Text style={styles.privacyText}>
+                  {hideEnds
+                    ? `The first and last ${DEFAULT_PRIVACY_RADIUS_M} m stay off the picture. Tap to show them.`
+                    : "Anyone you send this to can see where you started. Tap to hide it."}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
       </ScrollView>
 
       <View style={styles.footer}>
-        {!!error && <Text accessibilityRole="alert" style={styles.stripLabel}>{error}</Text>}
+        {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         <Button label="Share summary" icon="share-outline" loading={busy} onPress={onShare} />
         <Button label="Share text details" variant="ghost" disabled={busy} onPress={() => {
           void Share.share({ message: proof.shareText }).catch(() => setError("Couldn’t open sharing. Please try again."));
@@ -313,74 +293,42 @@ export default function RouteProofScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { flexGrow: 1, paddingTop: spacing.sm, paddingBottom: spacing.md },
+  body: { flexGrow: 1, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.md },
 
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    /* A single rhythm rather than the large uniform one this card used to have.
-       With a map in the slot the big gap read as breathing room; without one it
-       read as three elements adrift in a tall empty box. */
-    gap: spacing.md,
-    ...shadows.float,
-  },
-  statusChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-  },
-  statusChipRoute: { backgroundColor: softTint(palette.pulseGreen) },
-  statusChipShort: { backgroundColor: colors.surfaceAlt },
-  statusChipText: { ...type.kicker, fontSize: 10.5, letterSpacing: 0, color: colors.textDim },
+  card: { borderRadius: radius.xl, overflow: "hidden", backgroundColor: palette.night },
+  cardInner: { padding: spacing.lg, gap: spacing.lg },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  brand: { ...type.heading, color: colors.onNight, flex: 1 },
+  statusChip: { backgroundColor: palette.nightDeep, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 5 },
+  statusChipText: { ...type.captionStrong, color: colors.onNight },
+  shareMap: { height: 260, width: "100%", borderRadius: radius.lg, overflow: "hidden" },
+  noMap: { alignItems: "center", justifyContent: "center", backgroundColor: palette.nightDeep },
   noRoute: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: palette.nightDeep,
     borderRadius: radius.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    padding: spacing.lg,
   },
-  noRouteText: { ...type.caption, fontSize: 12, flex: 1 },
-  shareMap: { height: 240, width: "100%", marginTop: spacing.sm },
+  runTitle: { ...type.heading, color: colors.onNightDim },
+  distance: { ...type.number, fontSize: 60, lineHeight: 68, letterSpacing: -2, color: palette.sun },
+  cardNote: { ...type.caption, color: colors.onNightDim },
+
   privacyRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    minHeight: 44,
+    gap: spacing.md,
+    minHeight: 72,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    ...shadows.card,
   },
-  privacyText: { ...type.captionStrong, fontSize: 11.5 },
-  brandRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, backgroundColor: colors.text, padding: spacing.md, borderRadius: radius.lg },
-  brand: { ...type.heading, fontSize: 16, letterSpacing: -0.4, color: colors.surface },
-  previewTag: { ...type.kicker, color: palette.voltMint },
+  privacyBody: { flex: 1, gap: 1 },
+  privacyTitle: { ...type.heading, fontSize: 17 },
+  privacyText: { ...type.caption },
 
-
-  /* The one caption left from the old stat strip: the share error line. */
-  stripLabel: { ...type.caption, fontSize: 11 },
-
-  /* main run */
-  runTitle: { ...type.display, fontSize: 26, lineHeight: 34, textAlign: "center", marginTop: spacing.xs },
-  statRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  stat: { flexGrow: 1, flexBasis: 80, alignItems: "center", gap: 2 },
-  statValue: { ...type.title, fontSize: 22, lineHeight: 34, includeFontPadding: true, fontVariant: ["tabular-nums"] },
-  statLabel: { ...type.caption, fontSize: 10.5 },
-  statDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.surfaceAlt },
-
-  /* footer card */
-  footerCard: {
-    alignItems: "center",
-    gap: 3,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.md,
-  },
-  safety: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
-
-  footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  footer: { paddingVertical: spacing.md, gap: spacing.sm },
+  error: { ...type.caption, color: ink.coral, textAlign: "center" },
 });

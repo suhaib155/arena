@@ -23,7 +23,7 @@ test("quest result earns only actual XP and incomplete results retain a neutral 
 test("visual share keeps real route conditions and endpoint privacy intact", () => {
   const source = read("app/route/proof.tsx");
   assert.match(source, /hideEnds \? redactEndpoints\(session\.points\) : session\.points/);
-  assert.match(source, /\{hasRoute \? "Route complete" : "Not enough movement"\}/);
+  assert.match(source, /hasRoute \? "Route complete" : distanceMeters > 0 \? "Past move" : "Not enough movement"/);
   assert.match(source, /<RouteMotif size=\{38\}/);
   assert.doesNotMatch(source, /styles\.road|styles\.mapHex/);
 });

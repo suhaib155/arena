@@ -39,7 +39,7 @@ function dateLabelOf(iso: string): string {
 }
 
 function territoryLabelOf(r: RouteTrustRecord): string | null {
-  if (r.routeOutcome === "captured") return "Captured a zone";
+  if (r.routeOutcome === "captured") return "New place";
   if (r.routeOutcome === "defended") {
     return r.defendedCount > 0
       ? `Defended ${r.defendedCount} zone${r.defendedCount === 1 ? "" : "s"}`

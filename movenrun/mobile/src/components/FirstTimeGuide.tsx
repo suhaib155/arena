@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, findNodeHandle, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import { useEducation } from "@/hooks/useEducation";
@@ -10,6 +9,7 @@ import type { EducationTopic } from "@/lib/education";
 import type { IoniconName } from "@/types";
 import { colors, ink, palette, radius, spacing, type } from "@/theme";
 import { Button } from "./Button";
+import { GameBadge } from "./GameBadge";
 
 interface Step { title: string; detail: string; icon: IoniconName }
 const GUIDES: Record<EducationTopic, { title: string; color: string; steps: Step[] }> = {
@@ -68,7 +68,7 @@ export function FirstTimeGuide({ topic, replay = false, onClose }: {
       <ScrollView style={styles.sheet} contentContainerStyle={styles.content} bounces={false}
         accessibilityViewIsModal importantForAccessibility="yes">
         <Text style={styles.kicker}>{guide.title} · {step + 1}/{guide.steps.length}</Text>
-        <View style={styles.art}><Ionicons name={currentStep.icon} size={52} color={guide.color} /></View>
+        <View style={styles.art}><GameBadge icon={currentStep.icon} size={132} /></View>
         <Text ref={heading} accessible accessibilityRole="header" style={styles.title}>{currentStep.title}</Text>
         <Text style={styles.detail}>{currentStep.detail}</Text>
         <Button label={step === guide.steps.length - 1 ? "Let’s move" : "Next"}
@@ -79,9 +79,9 @@ export function FirstTimeGuide({ topic, replay = false, onClose }: {
   </Modal>;
 }
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "flex-end", paddingHorizontal: spacing.lg, backgroundColor: "rgba(12,20,32,0.35)" },
+  overlay: { flex: 1, justifyContent: "flex-end", paddingHorizontal: spacing.lg, backgroundColor: "rgba(6,42,30,0.72)" },
   sheet: { flexGrow: 0, backgroundColor: colors.surface, borderRadius: radius.xl },
   content: { padding: spacing.lg, gap: spacing.md }, kicker: { ...type.kicker, textAlign: "center" },
-  art: { alignSelf: "center", padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surfaceAlt },
-  title: { ...type.title, textAlign: "center" }, detail: { ...type.body, textAlign: "center", marginBottom: spacing.md },
+  art: { alignSelf: "center" },
+  title: { ...type.display, fontSize: 30, lineHeight: 34, textAlign: "center" }, detail: { ...type.body, textAlign: "center", marginBottom: spacing.md },
 });

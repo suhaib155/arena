@@ -1,65 +1,51 @@
 import { memo } from "react";
-import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { colors, palette } from "@/theme";
+import { Image, type ImageSourcePropType } from "react-native";
 import type { BadgeStatus } from "@/lib/zoneCollections";
-import type { IoniconName } from "@/types";
 
 /**
- * Stamp artwork for the local collection badges. Metro needs every require to
- * be static, so the table is spelled out; density variants (@2x, @3x) sit next
- * to each file and are picked by the platform. Badges without artwork fall back
- * to their icon on a mint disc.
+ * Medal artwork for the local collection badges, in two versions: the painted
+ * medal, and the same shape in bare clay for one that is not earned yet. Metro
+ * needs every require to be static, so the table is spelled out.
  *
- * A stamp is decoration for progress the app already counts. It carries no
+ * A medal is decoration for progress the app already counts. It carries no
  * reward, rarity or value.
  */
-const STAMPS: Readonly<Record<string, ImageSourcePropType>> = {
-  "first-route": require("../../assets/stamps/stamp-first-route.png"),
-  "first-capture": require("../../assets/stamps/stamp-first-capture.png"),
-  "first-defend": require("../../assets/stamps/stamp-first-defend.png"),
-  "keep-3": require("../../assets/stamps/stamp-keep-3.png"),
-  "keep-5": require("../../assets/stamps/stamp-keep-5.png"),
-  "keep-10": require("../../assets/stamps/stamp-keep-10.png"),
-  "first-fortify": require("../../assets/stamps/stamp-first-fortify.png"),
-  "defend-3": require("../../assets/stamps/stamp-defend-3.png"),
-  "all-healthy": require("../../assets/stamps/stamp-all-healthy.png"),
-  "strong-trust": require("../../assets/stamps/stamp-strong-trust.png"),
-  "clean-3": require("../../assets/stamps/stamp-clean-3.png"),
-  "passport-building": require("../../assets/stamps/stamp-passport.png"),
-  "territory-mapped": require("../../assets/stamps/stamp-territory-mapped.png"),
+const MEDALS: Readonly<Record<string, readonly [earned: ImageSourcePropType, clay: ImageSourcePropType]>> = {
+  "first-route": [require("../../assets/art/medals/first-route.webp"), require("../../assets/art/medals/first-route-clay.webp")],
+  "first-capture": [require("../../assets/art/medals/first-capture.webp"), require("../../assets/art/medals/first-capture-clay.webp")],
+  "first-defend": [require("../../assets/art/medals/first-defend.webp"), require("../../assets/art/medals/first-defend-clay.webp")],
+  "keep-3": [require("../../assets/art/medals/keep-3.webp"), require("../../assets/art/medals/keep-3-clay.webp")],
+  "keep-5": [require("../../assets/art/medals/keep-5.webp"), require("../../assets/art/medals/keep-5-clay.webp")],
+  "keep-10": [require("../../assets/art/medals/keep-10.webp"), require("../../assets/art/medals/keep-10-clay.webp")],
+  "first-fortify": [require("../../assets/art/medals/first-fortify.webp"), require("../../assets/art/medals/first-fortify-clay.webp")],
+  "defend-3": [require("../../assets/art/medals/defend-3.webp"), require("../../assets/art/medals/defend-3-clay.webp")],
+  "all-healthy": [require("../../assets/art/medals/all-healthy.webp"), require("../../assets/art/medals/all-healthy-clay.webp")],
+  "strong-trust": [require("../../assets/art/medals/strong-trust.webp"), require("../../assets/art/medals/strong-trust-clay.webp")],
+  "clean-3": [require("../../assets/art/medals/clean-3.webp"), require("../../assets/art/medals/clean-3-clay.webp")],
+  "passport-building": [require("../../assets/art/medals/passport-building.webp"), require("../../assets/art/medals/passport-building-clay.webp")],
+  "territory-mapped": [require("../../assets/art/medals/territory-mapped.webp"), require("../../assets/art/medals/territory-mapped-clay.webp")],
+  "routes-reviewed": [require("../../assets/art/medals/routes-reviewed.webp"), require("../../assets/art/medals/routes-reviewed-clay.webp")],
+  "proof-shared": [require("../../assets/art/medals/proof-shared.webp"), require("../../assets/art/medals/proof-shared-clay.webp")],
+  "join-club": [require("../../assets/art/medals/join-club.webp"), require("../../assets/art/medals/join-club-clay.webp")],
+  "club-contribution": [require("../../assets/art/medals/club-contribution.webp"), require("../../assets/art/medals/club-contribution-clay.webp")],
 };
-const LOCKED_STAMP: ImageSourcePropType = require("../../assets/stamps/stamp-locked.png");
 
-/** Opacity of a stamp the player is working towards. */
-const IN_PROGRESS_OPACITY = 0.55;
-
-export const BadgeStamp = memo(function BadgeStamp({ id, icon, status, size = 40 }: {
+export const BadgeStamp = memo(function BadgeStamp({ id, status, size = 40 }: {
   id: string;
-  icon: string;
+  /** Kept for callers that list badges with their glyph. */
+  icon?: string;
   status: BadgeStatus;
   size?: number;
 }) {
-  const art = status === "locked" ? LOCKED_STAMP : STAMPS[id];
-  const box = { width: size, height: size };
-  if (!art) {
-    return (
-      <View style={[styles.fallback, box, { borderRadius: size / 2 }]} importantForAccessibility="no-hide-descendants">
-        <Ionicons name={icon as IoniconName} size={size * 0.45} color={palette.forest} />
-      </View>
-    );
-  }
+  const art = MEDALS[id] ?? MEDALS["first-route"];
   return (
     <Image
-      source={art}
-      style={[box, status === "in-progress" && { opacity: IN_PROGRESS_OPACITY }]}
+      source={status === "unlocked" ? art[0] : art[1]}
+      style={{ width: size, height: size }}
       resizeMode="contain"
+      fadeDuration={0}
       accessibilityIgnoresInvertColors
       importantForAccessibility="no"
     />
   );
-});
-
-const styles = StyleSheet.create({
-  fallback: { alignItems: "center", justifyContent: "center", backgroundColor: palette.mint, borderWidth: 1, borderColor: colors.border },
 });

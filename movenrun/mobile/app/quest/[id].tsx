@@ -1,21 +1,17 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Button } from "@/components/Button";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { Badge } from "@/components/Badge";
-import { Button } from "@/components/Button";
-import { avatar, categoryColor, colors, difficultyColor, ink, palette, radius, shadows, spacing, strongTint, type, fonts } from "@/theme";
+import { StatStrip } from "@/components/StatStrip";
+import { avatar, colors, palette, radius, shadows, spacing, type } from "@/theme";
+import { artForIcon } from "@/lib/art";
+import { formatQuestDuration } from "@/lib/questText";
 import { questService } from "@/services/questService";
 import { useIsCompletedToday } from "@/store/useGameStore";
 import { tapFeedback } from "@/lib/haptics";
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m === 0) return `${s} sec`;
-  return s === 0 ? `${m} min` : `${m}m ${s}s`;
-}
 
 export default function QuestDetailScreen() {
   const router = useRouter();
@@ -26,76 +22,58 @@ export default function QuestDetailScreen() {
   if (!quest) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: "Quest" }} />
-        <View style={styles.notFound}>
-          <Ionicons name="alert-circle-outline" size={40} color={colors.textFaint} />
-          <Text style={styles.notFoundText}>That quest doesn&apos;t exist.</Text>
-          <Button label="Back to quests" variant="secondary" onPress={() => router.back()} />
+        <ScreenHeader title="Warmup" />
+        <View style={styles.missing}>
+          <EmptyState
+            icon="search-outline"
+            title="That warmup isn't here"
+            message="It may have moved. Pick another one from the list."
+            actionLabel="Back to warmups"
+            onAction={() => router.back()}
+          />
         </View>
       </Screen>
     );
   }
 
-  const tint = categoryColor[quest.category] ?? colors.primary;
-
   return (
-    <Screen>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        <ScreenHeader title="Quest" />
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero title="Warmup" headline={quest.title} detail={quest.description} art={artForIcon(quest.icon) ?? "stretch"}>
+          <StatStrip
+            onNight
+            stats={[
+              { value: formatQuestDuration(quest.durationSeconds), label: "time" },
+              { value: quest.difficulty, label: "effort" },
+              { value: `+${quest.xpReward}`, label: "XP", tint: palette.sun },
+            ]}
+          />
+        </PageHero>
 
-        <View style={[styles.iconWrap, { backgroundColor: strongTint(tint) }]}>
-          <Ionicons name={quest.icon} size={40} color={tint} />
-        </View>
-
-        <Text style={styles.title}>{quest.title}</Text>
-        <Text style={styles.summary}>{quest.description}</Text>
-
-        <View style={styles.badges}>
-          <Badge label={quest.category} color={tint} />
-          <Badge label={quest.difficulty} color={difficultyColor[quest.difficulty] ?? colors.textDim} />
-        </View>
-
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Ionicons name="time-outline" size={18} color={colors.textDim} />
-            <Text style={styles.statValue}>{formatDuration(quest.durationSeconds)}</Text>
-            <Text style={styles.statLabel}>Duration</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.stat}>
-            <Ionicons name="flash" size={18} color={palette.moveGold} />
-            <Text style={[styles.statValue, { color: ink.gold }]}>+{quest.xpReward}</Text>
-            <Text style={styles.statLabel}>XP Reward</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>How it works</Text>
-        <View style={styles.steps}>
-          {quest.instructions.map((step, i) => (
-            <View key={i} style={styles.step}>
-              <View style={styles.stepNum}>
-                <Text style={styles.stepNumText}>{i + 1}</Text>
+        <View style={styles.body}>
+          <Text style={styles.section}>How it works</Text>
+          <View style={styles.steps}>
+            {quest.instructions.map((step, i) => (
+              <View key={i} style={[styles.step, i > 0 ? styles.stepLine : null]}>
+                <View style={styles.stepNum}>
+                  <Text style={styles.stepNumText} maxFontSizeMultiplier={1.2}>{i + 1}</Text>
+                </View>
+                <Text style={styles.stepText}>{step}</Text>
               </View>
-              <Text style={styles.stepText}>{step}</Text>
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
         {completedToday ? (
           <>
-            <Button label="Completed today" icon="checkmark-done" disabled onPress={() => {}} />
-            <Text style={styles.doneHint}>
-              You&apos;ve earned XP for this quest today. Come back tomorrow!
-            </Text>
+            <Button label="Done for today" icon="checkmark-done" disabled onPress={() => {}} />
+            <Text style={styles.doneHint}>You have this warmup's XP for today. It opens again tomorrow.</Text>
           </>
         ) : (
           <Button
-            label="Start Quest"
+            label="Start warmup"
             icon="play"
             onPress={() => {
               tapFeedback();
@@ -109,40 +87,17 @@ export default function QuestDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: spacing.xl, gap: spacing.md },
-  iconWrap: { ...avatar(72) },
-  title: { ...type.display, fontSize: 28 },
-  summary: { ...type.body, lineHeight: 22 },
-  badges: { flexDirection: "row", gap: spacing.sm },
-  statsRow: {
-    flexDirection: "row",
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginTop: spacing.sm,
-    ...shadows.card,
-  },
-  stat: { flex: 1, alignItems: "center", gap: spacing.xs },
-  statValue: { ...type.title, fontSize: 20 },
-  statLabel: { ...type.caption, fontSize: 12 },
-  divider: { width: 1, backgroundColor: colors.surfaceAlt },
-  sectionTitle: {
-    ...type.heading,
-    fontSize: 18,
-    marginTop: spacing.md,
-  },
-  steps: { gap: spacing.md },
-  step: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
-  stepNum: { ...avatar(26), backgroundColor: colors.primaryDim },
-  stepNumText: { color: colors.primary, fontSize: 13, fontFamily: fonts.bold },
-  stepText: { flex: 1, color: colors.textDim, fontSize: 15, lineHeight: 22 },
-  footer: { paddingVertical: spacing.md, gap: spacing.sm },
-  doneHint: {
-    color: colors.textDim,
-    fontSize: 13,
-    textAlign: "center",
-    paddingHorizontal: spacing.lg,
-  },
-  notFound: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg },
-  notFoundText: { color: colors.textDim, fontSize: 16 },
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: spacing.xl, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  section: { ...type.title, fontSize: 21, lineHeight: 26 },
+  steps: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.lg, ...shadows.card },
+  step: { flexDirection: "row", gap: spacing.md, alignItems: "center", paddingVertical: spacing.md },
+  stepLine: { borderTopWidth: 1.5, borderTopColor: colors.border },
+  stepNum: { ...avatar(36), backgroundColor: palette.mint },
+  stepNumText: { ...type.heading, color: colors.primary },
+  stepText: { ...type.body, flex: 1, color: colors.text },
+  footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  doneHint: { ...type.caption, textAlign: "center" },
+  missing: { flex: 1, justifyContent: "center" },
 });

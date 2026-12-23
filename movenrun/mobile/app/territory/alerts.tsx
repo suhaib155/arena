@@ -1,11 +1,14 @@
 import { useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
-import { ScreenHeader } from "@/components/ScreenHeader";
+import { EmptyState } from "@/components/EmptyState";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tones, type, fonts } from "@/theme";
+import { IconTile } from "@/components/IconTile";
+import { PageHero } from "@/components/PageHero";
+import { ScalePress } from "@/components/ScalePress";
+import { Screen } from "@/components/Screen";
+import { StatStrip } from "@/components/StatStrip";
+import { colors, palette, radius, shadows, softTint, spacing, tones, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { getLocalDateKey } from "@/lib/date";
 import {
@@ -34,11 +37,11 @@ const SEVERITY: Record<AlertSeverity, { label: string; tone: ToneName }> = {
 };
 
 const CATEGORY_ICON: Record<TerritoryAlert["category"], IoniconName> = {
-  defend: "navigate-outline",
+  defend: "walk-outline",
   fortify: "shield-outline",
-  dormant: "moon-outline",
-  healthy: "checkmark-circle-outline",
-  progress: "trail-sign-outline",
+  dormant: "time-outline",
+  healthy: "shield-checkmark-outline",
+  progress: "flag-outline",
 };
 
 /**
@@ -79,185 +82,102 @@ export default function TerritoryAlertsScreen() {
   const calm = summary.urgent === 0 && summary.caution === 0;
 
   return (
-    <Screen>
-      <ScreenHeader title="Alerts" />
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Alerts"
+          headline={calm ? "All calm out there." : "Your places need you."}
+          detail={summary.topAction ? `Next: ${summary.topAction.title}` : "You are up to date."}
+          art="bell"
+        >
+          <StatStrip
+            onNight
+            stats={[
+              { value: `${summary.urgent}`, label: "urgent", tint: summary.urgent > 0 ? palette.heatCoral : undefined },
+              { value: `${summary.caution}`, label: "soon", tint: summary.caution > 0 ? palette.sun : undefined },
+              { value: `${summary.positive}`, label: "healthy", tint: summary.positive > 0 ? palette.progressGreen : undefined },
+            ]}
+          />
+        </PageHero>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <Text style={styles.heroKicker}>Loop activity</Text>
-            <Text style={styles.heroTitle}>Local reminders for what needs attention next.</Text>
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
-                <Ionicons name="phone-portrait-outline" size={13} color={palette.forest} />
-                <Text style={[styles.badgeText, { color: palette.forest }]}>In-app only</Text>
-              </View>
-              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
-                <Ionicons name="eye-outline" size={13} color={colors.textDim} />
-                <Text style={[styles.badgeText, { color: colors.textDim }]}>Local preview</Text>
-              </View>
-            </View>
-          </View>
-        </FadeSlideIn>
-
-        {/* Summary */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryRow}>
-              <Stat value={summary.urgent} label="urgent" tint={summary.urgent > 0 ? ink.coral : undefined} />
-              <View style={styles.sumDivider} />
-              <Stat value={summary.caution} label="caution" tint={summary.caution > 0 ? ink.gold : undefined} />
-              <View style={styles.sumDivider} />
-              <Stat value={summary.positive} label="healthy" tint={ink.green} />
-            </View>
-            {summary.topAction ? (
-              <Text style={styles.summaryNext}>Next · {summary.topAction.title}</Text>
-            ) : null}
-          </View>
-        </FadeSlideIn>
-
-        {/* Alert list / calm state */}
-        {calm && summary.alerts.every((a) => a.severity === "success") ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.calmCard}>
-              <Ionicons name="leaf-outline" size={28} color={palette.pulseGreen} />
-              <Text style={styles.calmText}>Your territory is calm.</Text>
-              <Pressable
-                style={pressFade(styles.calmBtn)}
-                onPress={() => {
+        <View style={styles.body}>
+          {calm && summary.alerts.every((a) => a.severity === "success") ? (
+            <FadeSlideIn delay={STAGGER_MS}>
+              <EmptyState
+                icon="shield-checkmark-outline"
+                title="Your ground is calm"
+                message="Nothing needs you right now. A walk still adds XP and new places."
+                actionLabel="Open my map"
+                onAction={() => {
                   tapFeedback();
                   router.push("/territory/map");
                 }}
-              >
-                <Text style={styles.calmBtnText}>Open my map</Text>
-              </Pressable>
-            </View>
-          </FadeSlideIn>
-        ) : (
-          <View style={styles.list}>
-            {summary.alerts.map((a, i) => (
-              <FadeSlideIn key={a.id} delay={STAGGER_MS * (2 + Math.min(i, 6))}>
+              />
+            </FadeSlideIn>
+          ) : (
+            summary.alerts.map((a, i) => (
+              <FadeSlideIn key={a.id} delay={STAGGER_MS * (1 + Math.min(i, 6))}>
                 <AlertRow alert={a} onPress={() => go(a)} />
               </FadeSlideIn>
-            ))}
-          </View>
-        )}
-
-        <Text style={styles.footerNote}>
-          Alerts are local suggestions. They do not affect rewards, ownership, or
-          on-chain status.
-        </Text>
+            ))
+          )}
+          <Text style={styles.note}>
+            Alerts live inside the app. MovenRun does not send notifications.
+          </Text>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
-function Stat({ value, label, tint }: { value: number; label: string; tint?: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={[styles.statValue, tint ? { color: tint } : null]}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
+/** Reminders share a category; what they open tells them apart. */
+function alertIcon(alert: TerritoryAlert): IoniconName {
+  if (alert.id === "streak") return "flame-outline";
+  return alert.action === "map" ? "map-outline" : CATEGORY_ICON[alert.category];
 }
 
 function AlertRow({ alert, onPress }: { alert: TerritoryAlert; onPress: () => void }) {
   const sev = SEVERITY[alert.severity];
   const tone = tones[sev.tone];
   return (
-    <View style={styles.alert}>
-      <View style={[styles.alertIcon, { backgroundColor: softTint(tone.core) }]}>
-        <Ionicons name={CATEGORY_ICON[alert.category]} size={18} color={tone.core} />
-      </View>
+    <ScalePress
+      to={0.98}
+      onPress={onPress}
+      style={styles.alert}
+      accessibilityRole="button"
+      accessibilityLabel={`${sev.label}. ${alert.title}. ${alert.description}`}
+      accessibilityHint={alert.ctaLabel}
+    >
+      <IconTile icon={alertIcon(alert)} tint={tone.core} size={56} />
       <View style={styles.alertBody}>
-        <View style={styles.alertTitleRow}>
-          <Text style={styles.alertTitle} numberOfLines={1}>{alert.title}</Text>
-          <View style={[styles.sevChip, { backgroundColor: softTint(tone.core) }]}>
-            <Text style={[styles.sevText, { color: tone.ink }]}>{sev.label}</Text>
-          </View>
+        <View style={[styles.chip, { backgroundColor: softTint(tone.core) }]}>
+          <Text style={[styles.chipText, { color: tone.ink }]}>{sev.label}</Text>
         </View>
-        <Text style={styles.alertDesc}>{alert.description}</Text>
-        <Pressable hitSlop={8} onPress={onPress} style={pressFade(styles.ctaBtn)}>
-          <Text style={[styles.ctaText, { color: tone.ink }]}>{alert.ctaLabel}</Text>
-          <Ionicons name="chevron-forward" size={13} color={tone.ink} />
-        </Pressable>
+        <Text style={styles.alertTitle}>{alert.title}</Text>
+        <Text style={styles.alertText}>{alert.description}</Text>
+        <Text style={styles.alertCta}>{alert.ctaLabel}</Text>
       </View>
-    </View>
+    </ScalePress>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 23, lineHeight: 29 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontFamily: fonts.bold },
-
-  summaryCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.md,
-    ...shadows.card,
-  },
-  summaryRow: { flexDirection: "row", alignItems: "center" },
-  stat: { flex: 1, alignItems: "center", gap: 2 },
-  statValue: { ...type.title, fontSize: 22, fontVariant: ["tabular-nums"] },
-  statLabel: { ...type.caption, fontSize: 11 },
-  sumDivider: { width: 1, alignSelf: "stretch", marginVertical: 6, backgroundColor: colors.surfaceAlt },
-  summaryNext: { ...type.caption, fontSize: 12.5, color: colors.textDim, textAlign: "center" },
-
-  calmCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    alignItems: "center",
-    gap: spacing.md,
-    ...shadows.card,
-  },
-  calmText: { ...type.heading, fontSize: 16 },
-  calmBtn: {
-    backgroundColor: colors.primaryDim,
-    borderRadius: radius.pill,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  calmBtnText: { ...type.captionStrong, fontSize: 13, color: colors.primary },
-
-  list: { gap: spacing.sm },
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   alert: {
     flexDirection: "row",
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.md,
+    padding: spacing.lg,
     ...shadows.card,
   },
-  alertIcon: { ...iconTile(38) },
-  alertBody: { flex: 1, gap: 4 },
-  alertTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  alertTitle: { ...type.heading, fontSize: 14.5, flex: 1 },
-  sevChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  sevText: { fontSize: 10, fontFamily: fonts.bold },
-  alertDesc: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
-  ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.captionStrong, fontSize: 12.5 },
-
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
+  alertBody: { flex: 1, gap: 2 },
+  chip: { alignSelf: "flex-start", borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm, marginBottom: 2 },
+  chipText: { ...type.captionStrong },
+  alertTitle: { ...type.heading },
+  alertText: { ...type.caption, fontSize: 14, lineHeight: 20 },
+  alertCta: { ...type.captionStrong, fontSize: 14, color: colors.primary, marginTop: spacing.xs },
+  note: { ...type.caption, textAlign: "center", paddingTop: spacing.sm },
 });

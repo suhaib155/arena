@@ -12,26 +12,28 @@ const ROOT = process.cwd();
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
 function requiredAssets(source: string): string[] {
-  return [...source.matchAll(/require\("\.\.\/\.\.\/(assets\/[^"]+\.png)"\)/g)].map((m) => m[1]);
+  return [...source.matchAll(/require\("\.\.\/\.\.\/(assets\/[^"]+\.(?:png|webp))"\)/g)].map((m) => m[1]);
 }
 
-test("every badge stamp exists at 1x, 2x and 3x", () => {
+test("every collection badge has a painted medal and a clay one", () => {
   const files = requiredAssets(read("src/components/BadgeStamp.tsx"));
-  assert.ok(files.length >= 14, "13 badge stamps and the locked stamp");
-  for (const rel of files) {
-    for (const suffix of ["", "@2x", "@3x"]) {
-      const path = join(ROOT, rel.replace(/\.png$/, `${suffix}.png`));
-      assert.ok(existsSync(path), `${rel} ${suffix || "@1x"} exists`);
+  const ids = [...read("src/lib/zoneCollections.ts").matchAll(/\{ id: "([a-z0-9-]+)", title:/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 13, "the badge list was found");
+  for (const id of ids) {
+    for (const name of [`${id}.webp`, `${id}-clay.webp`]) {
+      const rel = `assets/art/medals/${name}`;
+      assert.ok(files.includes(rel), `${name} is drawn`);
+      assert.ok(existsSync(join(ROOT, rel)), `${name} exists`);
     }
   }
 });
 
-test("stamps are keyed by real collection badge ids", () => {
-  const stamp = read("src/components/BadgeStamp.tsx");
-  const defs = read("src/lib/zoneCollections.ts");
-  const ids = [...stamp.matchAll(/^\s+"([a-z0-9-]+)": require\(/gm)].map((m) => m[1]);
-  assert.equal(ids.length, 13);
-  for (const id of ids) assert.ok(defs.includes(`id: "${id}"`), `${id} is a badge`);
+test("every picture the app requires is in the repo", () => {
+  for (const file of ["Art", "Land", "LoopFilm", "SkyScene", "BadgeStamp"]) {
+    const files = requiredAssets(read(`src/components/${file}.tsx`));
+    assert.ok(files.length > 0, `${file} draws something`);
+    for (const rel of files) assert.ok(existsSync(join(ROOT, rel)), `${rel} exists`);
+  }
 });
 
 test("a stamp carries no reward, rarity or value", () => {
@@ -40,13 +42,10 @@ test("a stamp carries no reward, rarity or value", () => {
   assert.doesNotMatch(code, /\b(rarity|rare|legendary|reward|MOVE|token|price|value)\b/i);
 });
 
-test("the loop-closed layers exist and the moment is gated on a rebuilt loop", () => {
+test("the loop-closed moment is gated on a rebuilt loop and holds still for reduced motion", () => {
   const celebration = read("src/components/LoopClosedCelebration.tsx");
-  const files = requiredAssets(celebration);
-  assert.equal(files.length, 6);
-  for (const rel of files) assert.ok(existsSync(join(ROOT, rel)), `${rel} exists`);
   assert.match(celebration, /useReducedMotion\(\)/);
-  assert.match(celebration, /extrapolate: "clamp"/);
+  assert.match(celebration, /<LoopFilm/);
 
   const summary = read("app/move/summary.tsx");
   assert.match(summary, /\{loopShape \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
@@ -55,7 +54,7 @@ test("the loop-closed layers exist and the moment is gated on a rebuilt loop", (
 test("no artwork file is named for a hexagon or grid", () => {
   const all = [
     ...requiredAssets(read("src/components/BadgeStamp.tsx")),
-    ...requiredAssets(read("src/components/LoopClosedCelebration.tsx")),
+    ...requiredAssets(read("src/components/LoopFilm.tsx")),
   ];
   for (const rel of all) assert.doesNotMatch(rel, /hex|grid/i);
 });
@@ -76,15 +75,15 @@ test("the player UI draws no hexagons or grid icons", () => {
   }
 });
 
-test("Lora is bundled with its licence and drives titles", () => {
-  for (const face of ["Lora_400Regular", "Lora_400Regular_Italic", "Lora_700Bold"]) {
-    assert.ok(existsSync(join(ROOT, `assets/fonts/lora/${face}.ttf`)), `${face} is bundled`);
-    assert.match(read("app/_layout.tsx"), new RegExp(`${face}: require\\("\\.\\./assets/fonts/lora/${face}\\.ttf"\\)`));
-  }
-  assert.match(read("assets/fonts/lora/OFL.txt"), /SIL Open Font License/);
+test("the title face is bundled with its licence", () => {
   const theme = read("src/theme.ts");
-  assert.match(theme, /display: \{\s*fontFamily: "Lora_700Bold"/);
-  assert.match(theme, /title: \{\s*fontFamily: "Lora_700Bold"/);
+  for (const face of ["Bricolage_700Bold", "Bricolage_800ExtraBold"]) {
+    assert.ok(existsSync(join(ROOT, `assets/fonts/bricolage/${face.replace("Bricolage", "BricolageGrotesque")}.ttf`)), `${face} is bundled`);
+    assert.match(read("app/_layout.tsx"), new RegExp(face));
+    assert.ok(theme.includes(`"${face}"`), `${face} drives titles`);
+  }
+  assert.match(read("assets/fonts/bricolage/OFL.txt"), /SIL Open Font License/i);
+  assert.equal(existsSync(join(ROOT, "assets/fonts/lora")), false, "an unused face is not shipped");
 });
 
 test("the summary and profile show no grid cell counts or cell names", () => {
@@ -100,13 +99,4 @@ test("no screen prints a map cell id or the grid name for a place", () => {
   assert.doesNotMatch(read("src/components/ZoneCard.tsx"), /\{zone\.id\}/);
   assert.doesNotMatch(read("app/zone/[id].tsx"), />Common Zone</);
   assert.doesNotMatch(read("app/(tabs)/index.tsx"), /Preview zones/);
-});
-
-test("the finish celebration's trail dots never sit on a regular hexagon", () => {
-  const src = read("app/move/captured.tsx");
-  const m = src.match(/const VERTEX_ANGLES = \[([^\]]*)\]/);
-  assert.ok(m, "the trail dot angles are declared");
-  const angles = m![1].split(",").map((a) => Number(a.trim()));
-  const steps = angles.slice(1).map((a, i) => a - angles[i]!);
-  assert.ok(!(angles.length === 6 && steps.every((d) => d === 60)), "six dots at 60 degree steps draw a hexagon");
 });

@@ -105,5 +105,17 @@ export const CONSENT_SUMMARY: readonly string[] = Object.freeze([
 export const MOTION_SENSOR_EXPLAINER =
   "Optional. Lets MovenRun compare your phone’s step count with the distance of a move, to catch rides passed off as runs. Only a step total for each move is used. You can switch this off at any time in Account security.";
 
-export const AGE_CONFIRMATION_LABEL = "I am 18 or older.";
+/** The one place the age limit is written for the app's own questions. */
+export const MINIMUM_AGE = 18;
+export const AGE_CONFIRMATION_LABEL = `I am ${MINIMUM_AGE} or older.`;
+export function underAgeNotice(): string {
+  return `MovenRun is not available for people under ${MINIMUM_AGE} yet.`;
+}
+
+/** The three lines everyone reads before the first move, guest or not. */
+export const FIRST_NOTICE: readonly { art: "pin" | "phone" | "shield"; text: string }[] = Object.freeze([
+  { art: "pin", text: "Location is used only while a move is running, to measure it. Never in the background." },
+  { art: "phone", text: "As a guest, your moves stay on this phone. If you sign in, saving a move sends its route to MovenRun to check the distance." },
+  { art: "shield", text: "No ads. You can delete your account at any time in Account security." },
+]);
 export const TERMS_CONFIRMATION_LABEL = "I agree to the Terms of Use and have read the Privacy Policy.";

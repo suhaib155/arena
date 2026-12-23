@@ -75,11 +75,12 @@ test("exactly three steps, each with title, body and its own CTA", () => {
     assert.ok(step.ctaLabel.length > 0);
   }
   // The three required concepts, in order.
-  assert.match(INTRO_STEPS[0].body, /movement session/i);
-  assert.match(INTRO_STEPS[1].body, /local preview/i);
-  assert.match(INTRO_STEPS[2].body, /local beta/i);
+  assert.match(INTRO_STEPS[0].title, /walk the loop/i);
+  assert.match(INTRO_STEPS[1].title, /like to move/i);
+  assert.match(INTRO_STEPS[2].body, /earn XP/i);
   assert.match(INTRO_STEPS[2].body, /Raw routes are not stored/i);
-  assert.match(INTRO_STEPS[2].body, /No wallet or minting is required/i);
+  // Nobody new needs to hear about wallets, minting or test builds.
+  for (const step of INTRO_STEPS) assert.doesNotMatch(`${step.title} ${step.body}`, /wallet|mint|beta/i);
   assert.equal(INTRO_STEPS[2].ctaLabel, "Start my first move");
 });
 
@@ -95,7 +96,7 @@ test("every step change produces a screen-reader announcement naming its positio
   assert.match(introStepAnnouncement(0), /^Step 1 of 3\./);
   assert.match(introStepAnnouncement(1), /^Step 2 of 3\./);
   assert.match(introStepAnnouncement(2), /^Step 3 of 3\./);
-  assert.match(introStepAnnouncement(1), /Explore new ground/);
+  assert.match(introStepAnnouncement(1), /How do you like to move/);
 });
 
 test("a double press on the final CTA collapses into one completion", () => {

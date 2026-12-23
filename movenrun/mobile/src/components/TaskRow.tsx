@@ -1,32 +1,29 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, iconTile, ink, palette, radius, softTint, spacing, type } from "@/theme";
+import { Art } from "./Art";
+import { artForIcon } from "@/lib/art";
+import { avatar, colors, fonts, ink, palette, radius, shadows, spacing, tints, type } from "@/theme";
 import type { Task } from "@/lib/tasks";
-import { Card } from "./Card";
 import { ScalePress } from "./ScalePress";
-import { TASK_TINT } from "./taskTone";
 
 interface TaskRowProps {
   task: Task;
   onPress: () => void;
+  /** Where the row sits on the path, so the trail starts and ends cleanly. */
+  first?: boolean;
+  last?: boolean;
 }
 
 /**
- * One line of the checklist.
+ * One stop on today's path.
  *
- * The anatomy is fixed — leading state disc, title over one line of detail,
- * trailing accessory — because a checklist is read as a *column*, not as a set
- * of individual cards. You should be able to see how much is left without
- * reading a word.
- *
- * The disc keeps the same square-with-soft-corners shape in both states and
- * changes only its colour and glyph. Swapping to a circle when done would make
- * the column ripple as items complete, which reads as a rendering bug — that
- * inconsistency is exactly what this design system exists to prevent.
+ * A trail runs down the left through every stop, solid once a stop is done, so
+ * the column shows how much is left without reading a word. The picture on the
+ * stop is the task's own; done stops swap it for a tick on green.
  */
-export function TaskRow({ task, onPress }: TaskRowProps) {
+export function TaskRow({ task, onPress, first = false, last = false }: TaskRowProps) {
   const done = task.state === "done";
-  const tint = done ? palette.pulseGreen : TASK_TINT[task.tone];
+  const art = artForIcon(task.icon);
 
   return (
     <ScalePress
@@ -35,57 +32,46 @@ export function TaskRow({ task, onPress }: TaskRowProps) {
       accessibilityRole="button"
       accessibilityLabel={`${task.title}. ${done ? "Done." : task.detail}`}
       accessibilityHint={done ? undefined : "Opens this task"}
+      style={styles.row}
     >
-      <Card style={[styles.row, done ? styles.rowDone : null]}>
-        <View style={[styles.disc, { backgroundColor: softTint(tint) }]}>
-          <Ionicons name={done ? "checkmark" : task.icon} size={19} color={tint} />
+      <View style={styles.rail}>
+        <View style={[styles.trail, first ? styles.trailFirst : null, last ? styles.trailLast : null, done ? styles.trailDone : null]} />
+        <View style={[styles.stop, done ? styles.stopDone : null]}>
+          {done
+            ? <Ionicons name="checkmark" size={28} color={colors.onAction} />
+            : art ? <Art name={art} size={44} /> : <Ionicons name={task.icon} size={24} color={palette.forest} />}
         </View>
+      </View>
 
-        <View style={styles.body}>
-          <Text style={[styles.title, done ? styles.titleDone : null]} numberOfLines={1}>
-            {task.title}
-          </Text>
-          <Text style={styles.detail} numberOfLines={1}>
-            {task.detail}
-          </Text>
-        </View>
+      <View style={styles.body}>
+        <Text style={[styles.title, done ? styles.titleDone : null]}>{task.title}</Text>
+        <Text style={styles.detail} numberOfLines={2}>{task.detail}</Text>
+      </View>
 
-        {task.reward > 0 && !done ? (
-          <View style={styles.reward}>
-            <Text style={styles.rewardText}>+{task.reward}</Text>
-          </View>
-        ) : (
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={done ? colors.textFaint : colors.textDim}
-          />
-        )}
-      </Card>
+      {task.reward > 0 && !done ? (
+        <View style={styles.reward}><Text style={styles.rewardText}>+{task.reward} XP</Text></View>
+      ) : (
+        <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
+      )}
     </ScalePress>
   );
 }
 
+const STOP = 58;
+
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  // Completed work recedes; it stays legible, and stays tappable.
-  rowDone: { backgroundColor: colors.surfaceAlt, shadowOpacity: 0.03, elevation: 1 },
-  disc: { ...iconTile(44) },
-  body: { flex: 1, gap: 2 },
-  title: { ...type.heading, fontSize: 15 },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 82 },
+  rail: { width: STOP, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  trail: { position: "absolute", top: 0, bottom: 0, width: 8, backgroundColor: colors.edge },
+  trailFirst: { top: "50%" },
+  trailLast: { bottom: "50%" },
+  trailDone: { backgroundColor: palette.progressGreen },
+  stop: { ...avatar(STOP), backgroundColor: colors.surface, ...shadows.card },
+  stopDone: { backgroundColor: palette.progressGreen, borderColor: colors.actionEdge },
+  body: { flex: 1, gap: 1 },
+  title: { ...type.heading, fontSize: 17 },
   titleDone: { color: colors.textDim },
-  detail: { ...type.caption, fontSize: 12, color: colors.textFaint },
-  reward: {
-    backgroundColor: softTint(palette.moveGold),
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  // Darkened MOVE Gold — the token itself doesn't clear 4.5:1 on its own tint.
-  rewardText: { ...type.mono, fontSize: 12, color: ink.gold, fontWeight: "700" },
+  detail: { ...type.caption },
+  reward: { backgroundColor: tints.gold, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  rewardText: { fontFamily: fonts.bold, fontSize: 13, color: ink.gold },
 });

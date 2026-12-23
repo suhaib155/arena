@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, iconTile, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, radius, shadows, spacing, type } from "@/theme";
 import type { IoniconName } from "@/types";
+import { IconTile } from "./IconTile";
 import { ScalePress } from "./ScalePress";
 
 interface NavRowProps {
@@ -11,15 +12,15 @@ interface NavRowProps {
   /** Optional trailing count/badge text (e.g. "2/5"). */
   trailing?: string;
   onPress: () => void;
-  /** Accent for the leading icon tile. Defaults to Base Blue. */
+  /** Accent for the leading icon tile. Defaults to forest. */
   tint?: string;
 }
 
 /**
- * The canonical tappable list row — leading icon tile, title, one-line
- * subtitle, trailing chevron. Consolidates the many bespoke "chip rows" the
- * screens used to hand-roll, so Home's "Up Next" and similar link lists share
- * one rhythm, one touch target, and one accessible label.
+ * The canonical tappable list row: leading picture, title, supporting line,
+ * trailing chevron. Consolidates the many bespoke "chip rows" the screens used
+ * to hand-roll, so link lists share one rhythm, one touch target, and one
+ * accessible label.
  */
 export function NavRow({ icon, title, subtitle, trailing, onPress, tint = colors.primary }: NavRowProps) {
   return (
@@ -30,23 +31,13 @@ export function NavRow({ icon, title, subtitle, trailing, onPress, tint = colors
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
     >
-      <View style={[styles.iconTile, { backgroundColor: softTint(tint) }]}>
-        <Ionicons name={icon} size={18} color={tint} />
-      </View>
+      <IconTile icon={icon} tint={tint} />
       <View style={styles.body}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
-          {trailing ? <Text style={styles.trailing}>{trailing}</Text> : null}
-        </View>
-        {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {subtitle}
-          </Text>
-        ) : null}
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+      {trailing ? <Text style={styles.trailing}>{trailing}</Text> : null}
+      <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
     </ScalePress>
   );
 }
@@ -58,19 +49,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: spacing.md,
-    minHeight: 60,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    minHeight: 72,
     ...shadows.card,
   },
-  iconTile: { ...iconTile(38) },
-  body: { flex: 1, gap: 2 },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  title: { ...type.heading, fontSize: 14.5, flexShrink: 1 },
-  trailing: { ...type.mono, fontSize: 12, color: colors.textDim },
-  subtitle: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
+  body: { flex: 1, gap: 1 },
+  title: { ...type.heading, fontSize: 17 },
+  trailing: { ...type.captionStrong, fontSize: 14, fontVariant: ["tabular-nums"], color: colors.primary },
+  subtitle: { ...type.caption },
 });

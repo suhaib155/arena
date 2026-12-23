@@ -1,14 +1,17 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
-import { ScreenHeader } from "@/components/ScreenHeader";
-import { DisplayHeading } from "@/components/DisplayHeading";
-import { GameBadge } from "@/components/GameBadge";
-import { ScalePress } from "@/components/ScalePress";
+import { EmptyState } from "@/components/EmptyState";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
+import { GameBadge } from "@/components/GameBadge";
+import { NavRow } from "@/components/NavRow";
+import { PageHero } from "@/components/PageHero";
+import { ProgressRing } from "@/components/ProgressRing";
+import { ScalePress } from "@/components/ScalePress";
+import { Screen } from "@/components/Screen";
+import { StatStrip } from "@/components/StatStrip";
 import { tapFeedback } from "@/lib/haptics";
-import { avatar, colors, iconTile, ink, palette, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
+import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { formatDistance, formatDuration } from "@/lib/geo";
 import { trustTone, type RouteTrustRecord, type TrustTone } from "@/lib/routeTrust";
@@ -16,13 +19,13 @@ import { trustTone, type RouteTrustRecord, type TrustTone } from "@/lib/routeTru
 function toneColor(tone: TrustTone): string {
   switch (tone) {
     case "strong":
-      return palette.pulseGreen;
+      return palette.progressGreen;
     case "good":
-      return palette.forest;
+      return palette.progressGreen;
     case "caution":
-      return palette.moveGold;
+      return palette.sun;
     default:
-      return palette.dustGray;
+      return palette.silverTrail;
   }
 }
 
@@ -31,7 +34,7 @@ function toneText(tone: TrustTone): string {
     case "strong":
       return ink.green;
     case "good":
-      return palette.forest;
+      return ink.green;
     case "caution":
       return ink.gold;
     default:
@@ -41,16 +44,16 @@ function toneText(tone: TrustTone): string {
 
 const OUTCOME_LABEL: Record<RouteTrustRecord["routeOutcome"], string> = {
   saved: "Saved",
-  captured: "Captured",
+  captured: "New place",
   defended: "Defended",
-  "summary-only": "Review",
+  "summary-only": "Summary",
 };
 
 function formatWhen(iso: string): string {
   const d = new Date(iso);
   return (
     d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) +
-    " · " +
+    ", " +
     d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
   );
 }
@@ -73,219 +76,127 @@ export default function RouteReviewHistoryScreen() {
   const needsSignalCount = history.filter(
     (r) => r.trustLabel === "Needs more signal",
   ).length;
-  const recentLabel = history[0]?.trustLabel ?? "—";
 
   return (
-    <Screen>
-      <ScreenHeader title="Activity" />
+    <Screen edgeTop={false} style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Activity"
+          headline="Every move has a story."
+          detail={count === 0 ? "Your first saved move starts it." : undefined}
+          picture={<GameBadge icon="footsteps-outline" tone="green" size={112} locked={count === 0} />}
+        >
+          {count > 0 ? (
+            <StatStrip
+              onNight
+              stats={[
+                { value: `${count}`, label: count === 1 ? "move" : "moves" },
+                { value: `${avg}`, label: "GPS quality" },
+                { value: `${cleanCount}`, label: "clean" },
+                { value: `${needsSignalCount}`, label: "weak signal" },
+              ]}
+            />
+          ) : null}
+        </PageHero>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <DisplayHeading eyebrow="Your journey" title="Every move has a story."
-              trailing={<GameBadge icon="footsteps-outline" tone="green" size={68} locked={count === 0} />} />
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.forest) }]}>
-                <Ionicons name="footsteps-outline" size={13} color={palette.forest} />
-                <Text style={[styles.badgeText, { color: palette.forest }]}>{count} routes</Text>
-              </View>
-            </View>
-          </View>
-        </FadeSlideIn>
-
-        {/* Passport CTA */}
-        <FadeSlideIn delay={STAGGER_MS / 2}>
-          <ScalePress
-            to={0.98}
-            style={styles.passportCta}
-            onPress={() => {
-              tapFeedback();
-              router.navigate("/route/passport");
-            }}
-          >
-            <View style={styles.passportIcon}>
-              <Ionicons name="shield-half-outline" size={18} color={palette.forest} />
-            </View>
-            <View style={styles.passportBody}>
-              <Text style={styles.passportName}>Route Passport</Text>
-              <Text style={styles.passportNote}>Collect your route stamps</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
-          </ScalePress>
-        </FadeSlideIn>
-
-        {count === 0 ? (
-          <FadeSlideIn delay={STAGGER_MS}>
-            <View style={styles.emptyCard}>
-              <Ionicons name="footsteps-outline" size={28} color={colors.textFaint} />
-              <Text style={styles.emptyText}>
-                Your first saved move starts the journey.
-              </Text>
-            </View>
-          </FadeSlideIn>
-        ) : (
-          <>
-            {/* Trend card */}
+        <View style={styles.body}>
+          {count === 0 ? (
             <FadeSlideIn delay={STAGGER_MS}>
-              <View style={styles.trendCard}>
-                <Text style={styles.sectionTitle}>GPS quality trend</Text>
-                <View style={styles.trendRow}>
-                  <View style={styles.trendStat}>
-                    <Text style={styles.trendValue}>{avg}</Text>
-                    <Text style={styles.trendLabel}>avg score</Text>
-                  </View>
-                  <View style={styles.trendDivider} />
-                  <View style={styles.trendStat}>
-                    <Text style={[styles.trendValue, { color: ink.green }]}>{cleanCount}</Text>
-                    <Text style={styles.trendLabel}>clean</Text>
-                  </View>
-                  <View style={styles.trendDivider} />
-                  <View style={styles.trendStat}>
-                    <Text style={[styles.trendValue, { color: ink.gold }]}>
-                      {needsSignalCount}
-                    </Text>
-                    <Text style={styles.trendLabel}>needs signal</Text>
-                  </View>
-                </View>
-                <Text style={styles.trendRecent}>Most recent · {recentLabel}</Text>
-              </View>
+              <EmptyState
+                icon="footsteps-outline"
+                title="No moves yet"
+                message="Walk or run once and it shows up here with its distance, time and GPS quality."
+                actionLabel="Start Move"
+                onAction={() => {
+                  tapFeedback();
+                  router.push("/move");
+                }}
+              />
             </FadeSlideIn>
+          ) : (
+            history.map((rec, i) => (
+              <FadeSlideIn key={rec.id} delay={STAGGER_MS * (1 + Math.min(i, 6))}>
+                <MoveRow
+                  rec={rec}
+                  onPress={() => {
+                    tapFeedback();
+                    router.push({
+                      pathname: "/route/proof",
+                      params: {
+                        score: String(rec.trustScore),
+                        label: rec.trustLabel,
+                        distanceMeters: String(rec.distanceMeters),
+                        durationSeconds: String(rec.durationSeconds),
+                        outcome: rec.routeOutcome,
+                        zones: String(rec.zoneCountTouched),
+                        defended: String(rec.defendedCount),
+                        at: rec.createdAt,
+                      },
+                    });
+                  }}
+                />
+              </FadeSlideIn>
+            ))
+          )}
 
-            {/* Recent list (newest first) */}
-            <FadeSlideIn delay={STAGGER_MS * 2}>
-              <Text style={styles.listHeading}>
-                Recent routes <Text style={styles.listCount}>{count}</Text>
-              </Text>
-            </FadeSlideIn>
-            <View style={styles.list}>
-              {history.map((rec, i) => (
-                <FadeSlideIn key={rec.id} delay={STAGGER_MS * (3 + Math.min(i, 6))}>
-                  <ReviewRow
-                    rec={rec}
-                    onPress={() => {
-                      tapFeedback();
-                      router.push({
-                        pathname: "/route/proof",
-                        params: {
-                          score: String(rec.trustScore),
-                          label: rec.trustLabel,
-                          distanceMeters: String(rec.distanceMeters),
-                          durationSeconds: String(rec.durationSeconds),
-                          outcome: rec.routeOutcome,
-                          zones: String(rec.zoneCountTouched),
-                          defended: String(rec.defendedCount),
-                          at: rec.createdAt,
-                        },
-                      });
-                    }}
-                  />
-                </FadeSlideIn>
-              ))}
-            </View>
-          </>
-        )}
+          <FadeSlideIn delay={STAGGER_MS * 3}>
+            <NavRow
+              icon="shield-half-outline"
+              title="Passport"
+              subtitle="Your stamps and milestones"
+              onPress={() => {
+                tapFeedback();
+                router.navigate("/route/passport");
+              }}
+            />
+          </FadeSlideIn>
 
-        <Text style={styles.footerNote}>
-          Review only · no raw GPS saved · does not affect rewards or ownership.
-        </Text>
+          <Text style={styles.note}>
+            GPS quality shows how clear the signal was. The path itself is not saved here.
+          </Text>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
-function ReviewRow({ rec, onPress }: { rec: RouteTrustRecord; onPress: () => void }) {
+function MoveRow({ rec, onPress }: { rec: RouteTrustRecord; onPress: () => void }) {
   const tone = trustTone(rec.trustLabel as Parameters<typeof trustTone>[0]);
+  const distance = formatDistance(rec.distanceMeters);
+  const duration = formatDuration(rec.durationSeconds * 1000);
   return (
-    <ScalePress to={0.99} style={styles.row} onPress={onPress}>
-      <View style={[styles.scoreBubble, { backgroundColor: `${toneColor(tone)}1A` }]}>
-        <Text style={[styles.scoreBubbleText, { color: toneText(tone) }]}>
-          {rec.trustScore}
-        </Text>
-      </View>
+    <ScalePress
+      to={0.98}
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${distance} in ${duration}, ${formatWhen(rec.createdAt)}. ${OUTCOME_LABEL[rec.routeOutcome]}. GPS quality ${rec.trustScore}, ${rec.trustLabel}`}
+      accessibilityHint="Opens the share card"
+    >
+      <ProgressRing progress={rec.trustScore / 100} size={56} stroke={6} fill={toneColor(tone)}>
+        <Text style={styles.score} allowFontScaling={false}>{rec.trustScore}</Text>
+      </ProgressRing>
       <View style={styles.rowBody}>
-        <View style={styles.rowTitleLine}>
-          <Text style={[styles.rowLabel, { color: toneText(tone) }]}>{rec.trustLabel}</Text>
-          <View style={styles.outcomeChip}>
-            <Text style={styles.outcomeText}>{OUTCOME_LABEL[rec.routeOutcome]}</Text>
+        <View style={styles.rowTop}>
+          <Text style={styles.distance}>{distance}</Text>
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>{OUTCOME_LABEL[rec.routeOutcome]}</Text>
           </View>
         </View>
-        <Text style={styles.rowMeta}>
-          {formatWhen(rec.createdAt)} · {formatDistance(rec.distanceMeters)} ·{" "}
-          {formatDuration(rec.durationSeconds * 1000)}
+        <Text style={styles.meta}>{duration}, {formatWhen(rec.createdAt)}</Text>
+        <Text style={[styles.trust, { color: toneText(tone) }]}>
+          {rec.riskFlags.length > 0 ? rec.riskFlags.join(", ") : rec.trustLabel}
         </Text>
-        {rec.riskFlags.length > 0 ? (
-          <View style={styles.chipRow}>
-            {rec.riskFlags.map((f) => (
-              <View key={f} style={styles.riskChip}>
-                <Text style={styles.riskChipText}>{f}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+      <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
     </ScalePress>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 23, lineHeight: 29 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontFamily: fonts.bold },
-
-  passportCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  passportIcon: { ...iconTile(34), backgroundColor: colors.primaryDim },
-  passportBody: { flex: 1, gap: 2 },
-  passportName: { ...type.heading, fontSize: 14.5 },
-  passportNote: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    alignItems: "center",
-    gap: spacing.md,
-    ...shadows.card,
-  },
-  emptyText: { ...type.body, fontSize: 13.5, textAlign: "center", color: colors.textDim },
-
-  trendCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.md,
-    ...shadows.card,
-  },
-  sectionTitle: { ...type.heading, fontSize: 15 },
-  trendRow: { flexDirection: "row", alignItems: "center" },
-  trendStat: { flex: 1, alignItems: "center", gap: 2 },
-  trendValue: { ...type.title, fontSize: 24, fontVariant: ["tabular-nums"] },
-  trendLabel: { ...type.caption, fontSize: 11 },
-  trendDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.surfaceAlt },
-  trendRecent: { ...type.mono, fontSize: 11.5, color: colors.textFaint, textAlign: "center" },
-
-  listHeading: { ...type.heading, fontSize: 18 },
-  listCount: { ...type.title, fontSize: 15, color: colors.textFaint },
-  list: { gap: spacing.sm },
+  page: { paddingHorizontal: 0 },
+  scroll: { paddingBottom: 48, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -295,33 +206,13 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     ...shadows.card,
   },
-  scoreBubble: { ...avatar(44) },
-  scoreBubbleText: { ...type.title, fontSize: 17, fontVariant: ["tabular-nums"] },
-  rowBody: { flex: 1, gap: 3 },
-  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  rowLabel: { ...type.heading, fontSize: 14.5, flexShrink: 1 },
-  outcomeChip: {
-    backgroundColor: softTint(palette.forest),
-    borderRadius: radius.pill,
-    paddingVertical: 2,
-    paddingHorizontal: spacing.sm,
-  },
-  outcomeText: { fontSize: 10.5, fontFamily: fonts.bold, color: palette.forest },
-  rowMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 2 },
-  riskChip: {
-    backgroundColor: softTint(palette.heatCoral),
-    borderRadius: radius.pill,
-    paddingVertical: 2,
-    paddingHorizontal: spacing.sm,
-  },
-  riskChipText: { fontSize: 10, fontFamily: fonts.bold, color: ink.coral },
-
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
+  score: { ...type.heading, fontVariant: ["tabular-nums"] },
+  rowBody: { flex: 1, gap: 1 },
+  rowTop: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
+  distance: { ...type.number, fontSize: 22, lineHeight: 28 },
+  chip: { backgroundColor: softTint(palette.pulseGreen), borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
+  chipText: { ...type.captionStrong, color: ink.green },
+  meta: { ...type.caption, fontSize: 14 },
+  trust: { ...type.captionStrong },
+  note: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.md, paddingTop: spacing.sm },
 });

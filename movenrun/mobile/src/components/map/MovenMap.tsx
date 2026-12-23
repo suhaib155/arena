@@ -46,9 +46,8 @@
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from "react";
 import { Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Constants from "expo-constants";
-import { Ionicons } from "@expo/vector-icons";
 
-import { colors, radius, spacing, type } from "@/theme";
+import { colors, palette, radius, spacing, type } from "@/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   mapAvailability,
@@ -59,8 +58,10 @@ import {
 import { regionForPoints, routeHead, routeStart, toLatLng, type LatLng } from "@/lib/mapGeometry";
 import type { TrackPoint } from "@/lib/geo";
 import type { PauseSource } from "@movenrun/shared/sealing";
+import { Art } from "@/components/Art";
 import { FloatingMapControl } from "@/components/FloatingMapControl";
 
+import { MAP_STYLE } from "@/lib/mapStyle";
 import { MapView, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from "./provider";
 import { RoutePolyline } from "./RoutePolyline";
 import { LoopOverlay } from "./LoopOverlay";
@@ -276,7 +277,7 @@ function MovenMapView(
   if (unavailable !== null) {
     return (
       <View style={[styles.container, styles.unavailable, style]} accessibilityRole="alert">
-        <Ionicons name="map-outline" size={26} color={colors.textFaint} />
+        <Art name="map" size={96} />
         <Text style={styles.unavailableText}>{unavailable}</Text>
       </View>
     );
@@ -292,6 +293,7 @@ function MovenMapView(
         /* Google on Android is the only provider with a key configured; iOS
            uses Apple Maps, which needs none. */
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+        customMapStyle={MAP_STYLE}
         initialRegion={initialRegionRef.current ?? undefined}
         onPanDrag={interactive ? camera.onUserPan : undefined}
         scrollEnabled={interactive}
@@ -359,7 +361,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: radius.lg,
     overflow: "hidden",
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: palette.mint,
   },
   unavailable: {
     alignItems: "center",
@@ -367,7 +369,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
   },
-  unavailableText: { ...type.caption, textAlign: "center" },
+  unavailableText: { ...type.caption, fontSize: 13.5, lineHeight: 19, textAlign: "center", color: colors.text, maxWidth: 300 },
   waiting: {
     position: "absolute",
     left: spacing.md,

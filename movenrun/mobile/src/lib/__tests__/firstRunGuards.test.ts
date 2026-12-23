@@ -113,12 +113,11 @@ test("no disabled Google or Base provider controls are shown", () => {
 
 test("account choice keeps the local-beta path and a way forward when the backend is absent", () => {
   const src = read(WELCOME);
-  assert.match(src, /Start exploring/, "the account-free choice is always offered");
+  assert.match(src, /Start playing/, "the account-free choice is always offered");
   assert.match(src, /chooseLocalBeta/, "and it persists the choice");
   assert.match(src, /isBackendConfigured/, "an unconfigured build says so honestly");
-  assert.match(src, /const \[accepted, setAccepted\] = useState\(false\)/);
-  assert.match(src, /const locked = busy \|\| formBusy \|\| !accepted/);
-  assert.match(src, /<LegalAcceptance onChange=\{setAccepted\}/);
+  assert.match(src, /const accepted = useLegalAcceptance\(\)/);
+  assert.match(src, /<ConsentSheet/, "agreement is asked before either way in");
   // Never a fabricated success.
   assert.ok(!/status:\s*"signedIn"|setStatus\(/.test(src), "the screen never asserts a signed-in state");
 });
@@ -406,7 +405,7 @@ test("every refresh goes through the single-flight wrapper", () => {
 test("the startup error state offers recovery and shows no raw error", () => {
   const src = read(LAYOUT);
   assert.match(src, /label="Retry"/);
-  assert.match(src, /Explore local beta/);
+  assert.match(src, /Play without signing in/);
   assert.match(src, /authErrorMessage\(/, "copy comes from the stable code map");
   assert.ok(!/errorCode\}\s*<\/Text>|\{String\(err/.test(src), "no raw code or exception rendered");
 });
