@@ -109,6 +109,9 @@ export default function MoveSummaryScreen() {
   );
   const xpEntry = useMovementXpEntry(session);
   const [saved, setSaved] = useState(false);
+  /* Whether the save banked this session's XP, or was a later workout on a
+     day whose session XP was already counted. Fixed at the tap. */
+  const [savedWithoutXp, setSavedWithoutXp] = useState(false);
   const [showRouteDetails, setShowRouteDetails] = useState(false);
   const savingRef = useRef(false);
   /** The Back handler's inputs, refreshed each render. See `leave` below. */
@@ -290,13 +293,19 @@ export default function MoveSummaryScreen() {
     movedOverGround,
     alreadySavedToday,
     saved,
+    xpAlreadyCounted: savedWithoutXp,
     outcome: saved ? "saved" : null,
     defendedCount: 0,
   });
 
   const save = () => {
-    if (!saveable || saved || alreadySavedToday || savingRef.current) return;
+    /* Every workout can be saved and sent for checking. The once-a-day part
+       is the session XP and the territory change, not the save itself: before
+       this, a morning walk removed Save for an evening run, so the second
+       workout was never kept or verified. */
+    if (!saveable || saved || savingRef.current) return;
     savingRef.current = true;
+    const territoryToday = !alreadySavedToday;
     tapFeedback();
     /* Synthetic "quest" routes the award through the existing store: same
        XP-once-per-day gate, same history, no new earning logic. */
@@ -364,7 +373,7 @@ export default function MoveSummaryScreen() {
        defence and control, reset its decay clock, incremented `timesDefended`
        — which feeds collections, season objectives, the questline, club
        scoring and the passport — and redirected to the capture celebration. */
-    const defendedCount = evidenceComplete && movedOverGround
+    const defendedCount = territoryToday && evidenceComplete && movedOverGround
       ? defendZones(ownedTouched.map((t) => t.id))
       : 0;
     /* One common zone per saved session (and saves are once per day).
@@ -372,10 +381,12 @@ export default function MoveSummaryScreen() {
        reported alongside it. */
     let captured = false;
     let capturedId: string | null = null;
-    if (candidate && evidenceComplete && seal?.sealed === true) {
-      const outcome = captureZone(newCapturedZone(candidate, false));
-      captured = outcome.captured;
-      if (outcome.captured) capturedId = outcome.zone.id;
+    if (territoryToday) {
+      if (candidate && evidenceComplete && seal?.sealed === true) {
+        const outcome = captureZone(newCapturedZone(candidate, false));
+        captured = outcome.captured;
+        if (outcome.captured) capturedId = outcome.zone.id;
+      }
     }
     /* Append a local route-review record — summary only (score/label/flags +
        scalar distance/duration/outcome). That record holds no coordinates or path.
@@ -410,10 +421,11 @@ export default function MoveSummaryScreen() {
       });
       return;
     }
+    setSavedWithoutXp(!territoryToday);
     setSaved(true);
   };
 
-  const showFooterSave = saveable && !saved && !alreadySavedToday;
+  const showFooterSave = saveable && !saved;
 
   /* Keep the exit decision's inputs current. Assigned during render rather
      than held in state because nothing renders from it — the Back handler is
