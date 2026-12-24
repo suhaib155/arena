@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <testsuites>
-  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="139.249" timestamp="2026-12-24T06:00:09">
-    <testcase id="tour-screens" name="tour-screens" classname="tour-screens" file="tour-screens.yaml" time="139.235" timestamp="2026-12-24T06:00:09" status="SUCCESS"/>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="103.916" timestamp="2026-12-24T10:49:45">
+    <testcase id="tour-screens" name="tour-screens" classname="tour-screens" file="tour-screens.yaml" time="103.904" timestamp="2026-12-24T10:49:45" status="SUCCESS"/>
   </testsuite>
 </testsuites>
