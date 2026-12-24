@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { AuthedJsonTransport } from "../authedTransport";
 import { IdentityApiClient } from "../identityApi";
 import { verificationGeneration, captureVerificationScope, setVerificationAccount, resetVerificationAccountForTests } from "../verificationPrivacy";
-import { clearPendingQueue, installVerificationQueueStore, loadPendingQueue, savePendingItem, VERIFICATION_QUEUE_KEY } from "../verificationQueue";
+import { clearPendingQueue, installVerificationQueueStore, loadPendingQueue, removePendingItem, savePendingItem, VERIFICATION_QUEUE_KEY } from "../verificationQueue";
 import { buildPendingItem, serializeQueue } from "../../lib/pendingVerification";
 import { __resetInFlight, submitCompletedSession, retryPendingVerifications } from "../verifySession";
 import { MovementApiError } from "../movementApi";
@@ -152,6 +152,27 @@ test("restart preserves honest bounded retry but corrupt queue is durably remove
   data.set(VERIFICATION_QUEUE_KEY, "corrupt");
   assert.deepEqual(await loadPendingQueue(), []);
   assert.equal(data.size, 0);
+});
+
+test("a storage read failure never erases or overwrites waiting routes", async () => {
+  await savePendingItem(item("account-a", "mv-session-000001"));
+  await savePendingItem(item("account-a", "mv-session-000002"));
+  const stored = data.get(VERIFICATION_QUEUE_KEY);
+  assert.ok(stored);
+  let failReads = true;
+  const base = adapter();
+  installVerificationQueueStore({ ...base, getItem: async (key) => {
+    if (failReads) throw Error("storage busy");
+    return base.getItem(key);
+  } });
+  /* Each of these used to treat the failed read as an empty queue and write
+     that back: load and remove deleted everything, save kept only itself. */
+  assert.deepEqual(await loadPendingQueue(), []);
+  await removePendingItem("mv-session-000001");
+  await savePendingItem(item("account-a", "mv-session-000003"));
+  assert.equal(data.get(VERIFICATION_QUEUE_KEY), stored, "the stored queue is byte for byte unchanged");
+  failReads = false;
+  assert.deepEqual((await loadPendingQueue()).map((i) => i.clientSessionId).sort(), ["mv-session-000001", "mv-session-000002"]);
 });
 
 test("queue deletion falls back to an empty tombstone and reports total storage failure", async () => {

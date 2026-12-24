@@ -27,9 +27,21 @@ function serialize<T>(work: () => Promise<T>): Promise<T> {
 }
 export function installVerificationQueueStore(next: VerificationQueueStore | null): void { store = next; }
 export function getVerificationQueueStore(): VerificationQueueStore | null { return store; }
-async function read(adapter: VerificationQueueStore): Promise<PendingVerificationItem[]> {
-  try { return parseQueue(await adapter.getItem(VERIFICATION_QUEUE_KEY)); }
-  catch { return []; }
+/**
+ * The stored queue, or null when storage could not be read at all.
+ *
+ * Null is not "empty". Every caller below writes back what it read, so
+ * treating a failed read as an empty queue turned one storage hiccup into a
+ * write that erased every waiting route (load and remove wrote `[]`, save
+ * wrote a queue holding only the new item). A failed read now writes nothing.
+ * Corrupt or outdated contents are different: storage answered, the answer
+ * is unusable, and replacing it is the intended clean-up.
+ */
+async function read(adapter: VerificationQueueStore): Promise<PendingVerificationItem[] | null> {
+  let raw: string | null;
+  try { raw = await adapter.getItem(VERIFICATION_QUEUE_KEY); }
+  catch { return null; }
+  return parseQueue(raw);
 }
 async function write(adapter: VerificationQueueStore, items: readonly PendingVerificationItem[]): Promise<void> {
   if (items.length === 0) {
@@ -47,7 +59,7 @@ export function loadPendingQueue(scope = captureVerificationScope(null)): Promis
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope)) return [];
     const items = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return [];
+    if (items === null || !isVerificationScopeCurrent(scope)) return [];
     // Drop malformed entries durably as well as refusing to submit them.
     try { await write(adapter, items); } catch { /* No raw-data diagnostics. */ }
     return isVerificationScopeCurrent(scope) ? items : [];
@@ -58,7 +70,7 @@ export function savePendingItem(item: PendingVerificationItem, scope = captureVe
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope) || scope.ownerUserId !== item.ownerUserId) return;
     const queue = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return;
+    if (queue === null || !isVerificationScopeCurrent(scope)) return;
     try { await write(adapter, upsertPending(queue, item)); } catch { /* Durability unavailable. */ }
   });
 }
@@ -67,7 +79,7 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope)) return;
     const queue = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return;
+    if (queue === null || !isVerificationScopeCurrent(scope)) return;
     const next = queue.filter((i) => i.clientSessionId !== clientSessionId ||
       (scope.ownerUserId !== null && i.ownerUserId !== scope.ownerUserId));
     try { await write(adapter, next); } catch { /* Durability unavailable. */ }
