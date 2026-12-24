@@ -134,7 +134,7 @@ export default function WelcomeScreen() {
           ) : null}
           <View style={styles.legal}><LegalLinks onNight /></View>
         </View>
-        <Text style={styles.credit}>Film shows a demo route. Map data © OpenStreetMap contributors</Text>
+        <Text style={styles.credit}>The film shows an example loop. Earth images: NASA</Text>
         </View>
       </ScrollView>
       <ConsentSheet visible={asking} onClose={() => settle(false)} onAgreed={() => settle(true)} />

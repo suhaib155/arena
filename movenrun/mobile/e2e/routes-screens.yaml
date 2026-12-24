@@ -25,6 +25,17 @@ appId: io.movenrun.app
       visible: "Start playing"
     commands:
       - takeScreenshot: shots/01-welcome
+      # The film plays once: two pictures after its end must be the same.
+      - extendedWaitUntil:
+          visible: "__pause for the film__"
+          timeout: 20000
+          optional: true
+      - takeScreenshot: shots/01-film-ended
+      - extendedWaitUntil:
+          visible: "__pause for the film__"
+          timeout: 6000
+          optional: true
+      - takeScreenshot: shots/01-film-stays-ended
       - tapOn: "Start playing"
       - waitForAnimationToEnd
       - takeScreenshot: shots/01-notice

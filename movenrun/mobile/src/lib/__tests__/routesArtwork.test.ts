@@ -103,3 +103,12 @@ test("no screen prints a map cell id or the grid name for a place", () => {
   assert.doesNotMatch(read("app/zone/[id].tsx"), />Common Zone</);
   assert.doesNotMatch(read("app/(tabs)/index.tsx"), /Preview zones/);
 });
+
+test("the opening film plays once, names no place and asks for no location", () => {
+  const film = read("src/components/OpeningFilm.tsx");
+  assert.match(film, /p\.loop = false/);
+  assert.doesNotMatch(film, /p\.loop = true|\.replay\(|currentTime = 0/);
+  assert.match(film, /addListener\("playToEnd", \(\) => \{ seen = true; onOver\(\); \}\)/);
+  assert.match(film, /useState\(seen\)/, "coming back to the screen does not start it again");
+  assert.doesNotMatch(film + read("app/welcome.tsx"), /Delhi|Lodhi|expo-location|requestForegroundPermissions/);
+});
