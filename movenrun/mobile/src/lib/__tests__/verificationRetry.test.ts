@@ -49,7 +49,7 @@ import {
   installVerificationQueueStore,
   loadPendingQueue,
 } from "@/services/verificationQueue";
-import { MovementApiError } from "@/services/movementApi";
+import { MOVEMENT_REQUEST_TIMEOUT_MS, MovementApiError } from "@/services/movementApi";
 import type { FinishedSession } from "@/services/moveSession";
 import type { TrackPoint } from "../geo";
 
@@ -174,6 +174,7 @@ function fakeClient(impl: (req: any) => Promise<unknown>) {
   };
 }
 
+const timedOut = () => new MovementApiError("timeout", 0, "request_timeout");
 const offline = () => new MovementApiError("network_unavailable", 0, "service_unavailable");
 
 function verifiedReply(sessionId: string) {
@@ -495,7 +496,7 @@ test("repeated failures update the one item rather than accumulating copies", as
   for (let i = 0; i < 3; i++) {
     __resetInFlight();
     const spy = fakeClient(async () => {
-      throw offline();
+      throw timedOut();
     });
     await retryPendingVerifications({
       client: spy.client,
@@ -724,7 +725,7 @@ test("the attempt budget is bounded and spent items are discarded, not retried",
     __resetInFlight();
     now += RETRY_MAX_DELAY_MS;
     const spy = fakeClient(async () => {
-      throw offline();
+      throw timedOut();
     });
     const sweep = await retryPendingVerifications({
       client: spy.client,
@@ -1166,4 +1167,114 @@ test("verification state stays honest: pending is a client state, never a verdic
   for (const banned of ["Captured", "Owned", "Reward earned", "Verified territory"]) {
     assert.ok(!retry.includes(banned), `${banned} is not established by a queued retry`);
   }
+});
+
+/* ══ kept before the first try ════════════════════════════════════════════ */
+
+test("a walk is kept before the server answers, so closing the app does not lose its check", async () => {
+  const s = session();
+  const cell = stateCell(s.clientSessionId);
+  let answer!: (v: unknown) => void;
+  const spy = fakeClient((req) => new Promise((r) => { answer = () => r(verifiedReply(req.sessionId)); }));
+  const running = submitCompletedSession(s, { client: spy.client, ...cell, ownerUserId: USER_A, now: () => END + 1_000 });
+  const waiting = await loadPendingQueue();
+  assert.equal(waiting.length, 1);
+  assert.equal(waiting[0].clientSessionId, s.clientSessionId);
+
+  // The app is closed here and opened again: only the stored walk is left.
+  const stored = storage.raw();
+  __resetInFlight();
+  const next = fakeClient(async (req) => verifiedReply(req.sessionId));
+  const sweep = await retryPendingVerifications({
+    client: next.client, writeState: () => {}, ownerUserId: USER_A, now: () => END + 10 * 60_000,
+  });
+  assert.ok(stored);
+  assert.deepEqual(sweep.attempted, [s.clientSessionId]);
+
+  answer(null);
+  await running;
+  assert.equal(storage.raw(), null, "an answered walk leaves no route behind");
+});
+
+test("a walk saved while signed out is never written to the phone", async () => {
+  const s = session();
+  const spy = fakeClient(() => new Promise(() => {}));
+  void submitCompletedSession(s, { client: spy.client, ...stateCell(s.clientSessionId), ownerUserId: null, now: () => END + 1_000 });
+  assert.deepEqual(await loadPendingQueue(), []);
+  assert.equal(storage.raw(), null);
+});
+
+test("keeping a new walk does not push out one that is waiting, unless its own try fails", async () => {
+  const full = Array.from({ length: MAX_PENDING_ITEMS }, (_, i) => item({ clientSessionId: `mv-waiting-000${i}` }));
+  storage.seed(serializeQueue(full));
+  const s = session();
+  let fail!: () => void;
+  const spy = fakeClient(() => new Promise((_, r) => { fail = () => r(offline()); }));
+  const running = submitCompletedSession(s, { client: spy.client, ...stateCell(s.clientSessionId), ownerUserId: USER_A, now: () => END + 1_000 });
+  assert.deepEqual((await loadPendingQueue()).map((i) => i.clientSessionId), full.map((i) => i.clientSessionId));
+  fail();
+  await running;
+  const after = await loadPendingQueue();
+  assert.equal(after.length, MAX_PENDING_ITEMS);
+  assert.ok(after.some((i) => i.clientSessionId === s.clientSessionId));
+});
+
+test("opening the app many times without signal does not use up the tries", async () => {
+  await queueOne(USER_A);
+  let now = END + 1_000;
+  for (let i = 0; i < MAX_ATTEMPTS * 3; i++) {
+    __resetInFlight();
+    now += 10 * 60_000;
+    await retryPendingVerifications({
+      client: fakeClient(async () => { throw offline(); }).client,
+      writeState: () => {}, ownerUserId: USER_A, now: () => now,
+    });
+  }
+  const queue = await loadPendingQueue();
+  assert.equal(queue.length, 1);
+  assert.equal(queue[0].attempts, 1);
+});
+
+test("the check waits as long as a sleeping server needs, and the summary wakes it", () => {
+  assert.ok(MOVEMENT_REQUEST_TIMEOUT_MS >= 60_000);
+  assert.match(read(join(process.cwd(), "app/move/summary.tsx")), /if \(accountId !== null\) void identityClient\?\.wakeServer\(\)/);
+});
+
+test("a walk answered while an older one was being tried is not sent again", async () => {
+  const older = item({ clientSessionId: "mv-older-walk-0001" });
+  storage.seed(serializeQueue([older]));
+  const s = session({ clientSessionId: "mv-newer-walk-0002" });
+  const cell = stateCell(s.clientSessionId);
+  let now = END + 60 * 60_000;
+  let answerNew!: () => void;
+  const first = fakeClient((req) => new Promise((r) => { answerNew = () => r(verifiedReply(req.sessionId)); }));
+  const running = submitCompletedSession(s, { client: first.client, ...cell, ownerUserId: USER_A, now: () => now });
+  let answerOld!: () => void;
+  const sweeper = fakeClient((req) => new Promise((r) => { answerOld = () => r(verifiedReply(req.sessionId)); }));
+  const sweep = retryPendingVerifications({ client: sweeper.client, ...cell, ownerUserId: USER_A, now: () => now });
+  while (sweeper.calls() === 0) await new Promise((r) => setImmediate(r));
+  answerNew();
+  await running;
+  now += 10 * 60_000;
+  answerOld();
+  await sweep;
+  assert.deepEqual(sweeper.requests.map((r) => r.sessionId), ["mv-older-walk-0001"]);
+  assert.equal(cell.current.kind, "verified");
+  assert.equal(storage.raw(), null);
+});
+
+test("expired and used-up routes take no room from a new walk", async () => {
+  const dead = Array.from({ length: MAX_PENDING_ITEMS }, (_, i) => item({
+    clientSessionId: `mv-spent-000${i}`,
+    ...(i === 0
+      ? { observations: { ...item().observations, endTime: END - MAX_PENDING_AGE_MS, startTime: START - MAX_PENDING_AGE_MS,
+          points: item().observations.points.map((p) => ({ ...p, timestamp: p.timestamp - MAX_PENDING_AGE_MS })) } }
+      : { attempts: MAX_ATTEMPTS }),
+  }));
+  storage.seed(serializeQueue(dead));
+  const s = session();
+  void submitCompletedSession(s, {
+    client: fakeClient(() => new Promise(() => {})).client, ...stateCell(s.clientSessionId), ownerUserId: USER_A, now: () => END + 1_000,
+  });
+  assert.deepEqual((await loadPendingQueue()).map((i) => i.clientSessionId), [s.clientSessionId]);
 });

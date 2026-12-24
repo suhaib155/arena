@@ -62,16 +62,18 @@ the route still leaves the phone only through Save.
 
 ### The retry queue
 
-When a save cannot reach the server, that session's route observations are
-written to device storage so the request can be retried.
+When a signed-in player saves a session, its route observations are written to
+device storage before they are sent, so closing the app while the server is
+starting does not lose the check. They are deleted as soon as the server gives
+its answer, and otherwise kept so the request can be retried.
 
 It is bounded deliberately:
 
 | Bound | Value |
 |---|---|
 | Retention | 7 days from the session's end time, then deleted |
-| Attempts | 6 total, then deleted |
-| Routes held at once | 3, oldest evicted first |
+| Attempts | 6, then deleted; a repeat try that ends without a connection is not counted |
+| Routes held at once | 3. While three wait, a new walk is stored only if its own first try fails, and the oldest is then removed |
 
 Retention is measured from the session's own end time rather than from when it
 was queued, so retrying cannot extend the window. The backend refuses sessions

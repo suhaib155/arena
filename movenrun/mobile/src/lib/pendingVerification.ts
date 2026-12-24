@@ -16,7 +16,7 @@
  * It is not a synchronisation engine, not background work, and not permission
  * to upload anything the user did not just deliberately save. In particular it
  * NEVER enumerates existing workout history: a pending item can only be created
- * by a submission that actually ran and actually failed, which is why
+ * by a submission that is actually being made, which is why
  * {@link buildPendingItem} takes observations from a live session rather than a
  * session id to look up.
  *
@@ -34,7 +34,8 @@
  * housekeeping detail:
  *
  *   - {@link MAX_PENDING_AGE_MS} is how long precise coordinates may exist,
- *   - {@link MAX_ATTEMPTS} is how many times they may leave the device,
+ *   - {@link MAX_ATTEMPTS} is how many tries may end without an answer, not
+ *     counting those that ended without a connection,
  *   - {@link MAX_PENDING_ITEMS} is how many routes may be held at once,
  *   - the owner binding is who may send them,
  *
@@ -57,9 +58,8 @@ import { sanitizeSteps, toMotion, type MotionSummary } from "./stepCount";
  * Total submission attempts allowed for one session, counting the original.
  *
  * Six, not sixty. Retries only happen on deliberate foreground events (see
- * `retryPendingVerifications`), so an ordinary user gets a handful of
- * opportunities per day and six attempts comfortably spans a multi-day
- * connectivity outage. Beyond that the failure is no longer "temporary
+ * `retryPendingVerifications`), and one made without a connection is not
+ * counted (see `withAttempt`). Beyond six the failure is no longer "temporary
  * connectivity" — it is a broken build, a withdrawn endpoint, or a payload the
  * server will never accept — and continuing to send someone's GPS trace at a
  * wall is neither useful to them nor defensible.
@@ -314,7 +314,7 @@ export function isDeadVerdict(verdict: RetryVerdict): boolean {
 /* ── construction ─────────────────────────────────────────────────────────── */
 
 /**
- * Build a pending item from a submission that actually ran and failed.
+ * Build a pending item from a submission that is being made or has failed.
  *
  * There is no overload that takes a session id, a history record, or a date
  * range, and that absence is the historical-upload guarantee: the only way to
@@ -345,13 +345,18 @@ export function buildPendingItem(input: {
 }
 
 /** Record another failed attempt. `observations` and `ownerUserId` are carried
- *  through untouched — a retry can never re-anchor its own expiry or owner. */
+ *  through untouched — a retry can never re-anchor its own expiry or owner.
+ *  An attempt that ended without a connection does not use up the budget:
+ *  opening the app a few times without signal must not cost the walk its
+ *  check. (The connection can also drop after the route was sent; the server
+ *  answers a repeat of the same walk with the same result.) The seven-day
+ *  limit still ends it. */
 export function withAttempt(
   item: PendingVerificationItem,
   reason: PendingReason,
   now: number,
 ): PendingVerificationItem {
-  return { ...item, attempts: item.attempts + 1, lastAttemptAt: now, lastReason: reason };
+  return { ...item, attempts: item.attempts + (reason === "offline" ? 0 : 1), lastAttemptAt: now, lastReason: reason };
 }
 
 /**
