@@ -507,7 +507,7 @@ test("verified traversed hexes are never mapped onto territory", async () => {
 test("saving still awards XP and captures locally exactly as before", () => {
   const summary = read(join(APP, "move", "summary.tsx"));
   // The pre-existing completion path is intact and unconditioned on verification.
-  assert.match(summary, /completeQuest\(sessionQuest\)/);
+  assert.match(summary, /completeQuest\(sessionQuest, session\.clientSessionId\)/);
   assert.match(summary, /captureZone\(newCapturedZone\(candidate, false\)\)/);
   assert.match(summary, /defendZones\(ownedTouched\.map/);
   // And none of it is gated on a verification result.

@@ -16,6 +16,7 @@
  * - Control under 35, or ~12+ days of neglect → DORMANT.
  */
 import type { Zone } from "@/types";
+import { getLocalDateKey } from "./date";
 
 export const DEFENSE_DECAY_PER_DAY = 12;
 export const CONTROL_DECAY_PER_DAY = 6;
@@ -116,14 +117,16 @@ export function applyFortify(zone: Zone, now: number = Date.now()): Zone {
 
 /** Same-local-day check for the fortify cooldown. */
 export function fortifiedToday(zone: Zone, now: number = Date.now()): boolean {
-  if (!zone.lastFortifiedAt) return false;
-  const a = new Date(zone.lastFortifiedAt);
-  const b = new Date(now);
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+  return onSameDay(zone.lastFortifiedAt, now);
+}
+
+/** Captured or strengthened by a walk earlier today; a zone counts once a day. */
+export function defendedToday(zone: Zone, now: number = Date.now()): boolean {
+  return onSameDay(zone.lastDefendedAt, now);
+}
+
+function onSameDay(iso: string | null | undefined, now: number): boolean {
+  return Boolean(iso) && getLocalDateKey(new Date(iso!)) === getLocalDateKey(new Date(now));
 }
 
 /** Sort helper: most urgent first (highest risk). */

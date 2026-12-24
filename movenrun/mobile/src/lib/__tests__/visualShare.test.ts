@@ -67,13 +67,11 @@ test("the no-route card is a designed card, not a card with a hole in it", () =>
   /* One condition, named once, for every branch that depends on whether this
      card has a route. Three separate `routePoints.length > 0` tests is how a
      card ends up with a status chip that disagrees with its own map slot. */
-  assert.match(screen, /const hasRoute = routePoints\.length > 0;/);
+  assert.match(screen, /const card = shareCardRoute\(\{\s*heldRouteDrawable: session === null \? null : hasDrawableRoute\(session\.points, mapPauses\),/);
 
   /* A status chip rather than a stray caption line. */
   assert.match(screen, /styles\.statusChip/);
-  /* A past move opened from Activity has a distance and no path. It used to be
-     labelled "Not enough movement", which was untrue. */
-  assert.match(screen, /"Route complete" : distanceMeters > 0 \? "Past move" : "Not enough movement"/);
+  assert.match(screen, /\{SHARE_CARD_STATUS\[card\]\}/);
 
   /* The empty slot carries an emblem that cannot be read as the walk. */
   assert.match(screen, /<RouteMotif size=\{38\}/);
@@ -84,7 +82,7 @@ test("the no-route card is a designed card, not a card with a hole in it", () =>
 
   /* The endpoint notice appears only when there are endpoints. It used to render
      an empty caption under a divider — a rule drawn across nothing. */
-  assert.match(screen, /\{hasRoute \? \(\s*<Text style=\{styles\.cardNote\}>\{hideEnds \? "Start and finish hidden" : "Full route visible"\}/);
+  assert.match(screen, /\{holdsRoute \? \(\s*<Text style=\{styles\.cardNote\}>\{hideEnds \? "Start and finish hidden" : "Full route visible"\}/);
 
   /* The control that hides the ends is under the card, not on it: a switch has
      no business in the picture that gets sent. */

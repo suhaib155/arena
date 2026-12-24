@@ -23,6 +23,8 @@ import { getLastSession, isSessionPrivacyCurrent, subscribeVerification } from "
 import { useGameStore } from "@/store/useGameStore";
 import { computePassport } from "@/lib/routePassport";
 import { buildProof, runTitle } from "@/lib/routeProof";
+import { hasDrawableRoute } from "@/lib/routeMapState";
+import { SHARE_CARD_SLOT, SHARE_CARD_STATUS, shareCardRoute } from "@/lib/shareCard";
 import type { RouteOutcome } from "@/lib/routeTrust";
 import { getClubById } from "@/data/clubs";
 import { tapFeedback } from "@/lib/haptics";
@@ -49,6 +51,13 @@ function fmtDuration(seconds: number): string {
   const mm = String(m).padStart(h > 0 ? 2 : 1, "0");
   const ss = String(s).padStart(2, "0");
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** The walk this card is about, if it is the one still held. A past walk opened
+ *  from the history must not be drawn with the route of a newer one. */
+function heldWalk(at: string) {
+  const held = getLastSession();
+  return held && isSessionPrivacyCurrent(held) && new Date(held.finishedAt).toISOString() === at ? held : null;
 }
 
 /** A temporary image export of the same redacted route shown on this screen. */
@@ -91,8 +100,7 @@ export default function RouteProofScreen() {
      card simply shows no map rather than an emptier one. */
   const [hideEnds, setHideEnds] = useState(true);
   const [session, setSession] = useState(() => {
-    const held = getLastSession();
-    return held && isSessionPrivacyCurrent(held) ? held : null;
+    return heldWalk(str(params.at));
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -119,7 +127,7 @@ export default function RouteProofScreen() {
   useEffect(() => {
     mounted.current = true;
     const unsubscribe = subscribeVerification(() => {
-      if (getLastSession() !== session) { cancel(); setSession(getLastSession()); }
+      if (heldWalk(str(params.at)) !== session) { cancel(); setSession(heldWalk(str(params.at))); }
     });
     const reset = onVerificationPrivacyReset(() => { cancel(); setSession(null); });
     return () => { mounted.current = false; cancel(); unsubscribe(); reset(); };
@@ -129,10 +137,15 @@ export default function RouteProofScreen() {
     return hideEnds ? redactEndpoints(session.points) : session.points;
   }, [session, hideEnds]);
   const mapPauses = useMemo(() => session?.session?.pauses ?? [], [session]);
-  /* Whether this card has a real route on it. One name for the condition the
+  /* What this card has on it, decided from the uncut walk. One name for the condition the
      status chip, the map slot and the endpoint notice all branch on, so they
      cannot end up disagreeing about what the card is showing. */
-  const hasRoute = routePoints.length > 0;
+  const card = shareCardRoute({
+    heldRouteDrawable: session === null ? null : hasDrawableRoute(session.points, mapPauses),
+    visiblePoints: routePoints.length,
+    distanceMeters,
+  });
+  const holdsRoute = card === "route" || card === "hidden";
 
   const onShare = async () => {
     if (active.current) return;
@@ -148,7 +161,7 @@ export default function RouteProofScreen() {
       await shareVisualSummary({
         current,
         captureMap: async () => {
-          const uri = routePoints.length ? await mapRef.current?.capture() ?? null : null;
+          const uri = card === "route" ? await mapRef.current?.capture() ?? null : null;
           if (uri) files.current.add(uri);
           return uri;
         },
@@ -195,7 +208,7 @@ export default function RouteProofScreen() {
                 <Text style={styles.brand}>MovenRun</Text>
                 <View style={styles.statusChip}>
                   <Text style={styles.statusChipText}>
-                    {hasRoute ? "Route complete" : distanceMeters > 0 ? "Past move" : "Not enough movement"}
+                    {SHARE_CARD_STATUS[card]}
                   </Text>
                 </View>
               </View>
@@ -203,7 +216,7 @@ export default function RouteProofScreen() {
               {/* The walk itself, on real ground. Shown only when the session is
                   still in memory: there is no stand-in map for a route this
                   screen does not have. */}
-              {hasRoute ? (
+              {card === "route" ? (
                 snapshot !== undefined ? (
                   snapshot ? <Image source={{ uri: snapshot }} style={styles.shareMap} resizeMode="contain"
                     onLoad={() => requestAnimationFrame(() => imageReady.current?.resolve())} onError={() => imageReady.current?.reject(new Error("image_load"))} /> :
@@ -229,7 +242,7 @@ export default function RouteProofScreen() {
                   key={String(snapshot)}
                 >
                   <RouteMotif size={38} />
-                  <Text style={styles.cardNote}>{distanceMeters > 0 ? "The path is not kept after a move." : "The next move is yours."}</Text>
+                  <Text style={styles.cardNote}>{SHARE_CARD_SLOT[card]}</Text>
                 </View>
               )}
 
@@ -248,13 +261,13 @@ export default function RouteProofScreen() {
               />
               {/* What the picture shows of the start and finish is written on
                   the picture, and only when there is a route to hide. */}
-              {hasRoute ? (
+              {holdsRoute ? (
                 <Text style={styles.cardNote}>{hideEnds ? "Start and finish hidden" : "Full route visible"}</Text>
               ) : null}
             </SkyScene>
           </View>
 
-          {hasRoute ? (
+          {holdsRoute ? (
             <Pressable
               disabled={busy}
               style={pressFade(styles.privacyRow)}

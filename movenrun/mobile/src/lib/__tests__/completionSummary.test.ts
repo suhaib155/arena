@@ -16,7 +16,6 @@ function base(): CompletionInput {
   return {
     mode: "gps",
     saveable: true,
-    alreadySavedToday: false,
     saved: false,
     outcome: null,
     defendedCount: 0,
@@ -27,14 +26,14 @@ test("rewards are always tagged local-preview, never a confirmed payout", () => 
   // Sweep the full input space; rewardStatus must never drift from local-preview.
   for (const mode of ["gps", "demo"] as const) {
     for (const saveable of [true, false]) {
-      for (const alreadySavedToday of [true, false]) {
+      for (const xpLeftToday of [0, 40, 300]) {
         for (const saved of [true, false]) {
           for (const outcome of [null, "captured", "defended", "saved"] as const) {
             const s = resolveCompletion({
               ...base(),
               mode,
               saveable,
-              alreadySavedToday,
+              xpLeftToday,
               saved,
               outcome,
               defendedCount: outcome === "defended" ? 2 : 0,
@@ -47,10 +46,10 @@ test("rewards are always tagged local-preview, never a confirmed payout", () => 
   }
 });
 
-test("XP is only marked awarded when a real save persisted (not demo/too-short/already)", () => {
+test("XP is only marked awarded when a real save persisted (not demo/too-short/day limit reached)", () => {
   assert.equal(resolveCompletion({ ...base(), mode: "demo", saved: true, outcome: "captured" }).xpAwardedNow, false);
   assert.equal(resolveCompletion({ ...base(), saveable: false }).xpAwardedNow, false);
-  assert.equal(resolveCompletion({ ...base(), alreadySavedToday: true }).xpAwardedNow, false);
+  assert.equal(resolveCompletion({ ...base(), saved: true, outcome: "captured", xpLeftToday: 0, xpBanked: 0 }).xpAwardedNow, false);
   assert.equal(resolveCompletion({ ...base(), saved: true, outcome: "saved" }).xpAwardedNow, true);
 });
 
@@ -68,10 +67,25 @@ test("too-short → cannot save, no rewards", () => {
   assert.equal(s.tone, "warning");
 });
 
-test("already-saved today → honest, no extra XP", () => {
-  const s = resolveCompletion({ ...base(), alreadySavedToday: true });
-  assert.equal(s.kind, "already-saved");
-  assert.equal(s.xpAwardedNow, false);
+test("the day's XP is earned: the walk can still be saved, and no XP is promised", () => {
+  const s = resolveCompletion({ ...base(), xpLeftToday: 0 });
+  assert.equal(s.kind, "ready-no-xp");
+  assert.equal(s.showRewards, false);
+  assert.match(s.detail, /earned all 300 XP for today/);
+  assert.match(s.detail, /can still capture a place/);
+  const saved = resolveCompletion({ ...base(), saved: true, outcome: "saved", xpLeftToday: 0, xpBanked: 0 });
+  assert.equal(saved.progressPersisted, true);
+  assert.equal(saved.showRewards, false);
+});
+
+test("after a save the player is told what is left to earn today", () => {
+  const s = resolveCompletion({ ...base(), saved: true, outcome: "saved", xpLeftToday: 40, xpBanked: 120 });
+  assert.match(s.detail, /You have 40 XP left to earn today\./);
+  assert.equal(s.showRewards, true);
+  /* The walk that reached the limit did earn XP, and says so. */
+  const last = resolveCompletion({ ...base(), saved: true, outcome: "saved", xpLeftToday: 0, xpBanked: 40 });
+  assert.equal(last.xpAwardedNow, true);
+  assert.match(last.detail, /earned all 300 XP for today/);
 });
 
 test("ready-to-save shows the reward preview but marks it not yet banked", () => {
@@ -130,7 +144,7 @@ test("the summary states each fact once, in the order a reader needs them", () =
   /* Scoped to the main render: the no-session early return above it has its own
      Back to Today and would satisfy the last marker before the first. */
   const body = screen.slice(screen.indexOf("contentContainerStyle={styles.scroll}"));
-  const order = ["{...result}", "styles.heroStats", "<RouteMapPanel", "styles.trustCard", "Share your route", 'label="Back to Today"'];
+  const order = ["{...statement}", "styles.heroStats", "<RouteMapPanel", "styles.trustCard", "Share your route", 'label="Back to Today"'];
   let cursor = -1;
   for (const marker of order) {
     const at = body.indexOf(marker);

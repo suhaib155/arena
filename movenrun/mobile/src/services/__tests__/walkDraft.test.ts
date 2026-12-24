@@ -506,8 +506,8 @@ test("the offer lives on Today and Start Move only, never over a walk or a resul
   for (const file of [["app", "_layout.tsx"], ["app", "move", "session.tsx"], ["app", "move", "summary.tsx"], ["app", "move", "captured.tsx"]]) {
     assert.ok(!code(...file).includes("UnfinishedWalkCard"), file.join("/"));
   }
-  /* With today's save used up, the summary could only throw the walk away. */
-  assert.match(code("src", "components", "UnfinishedWalkCard.tsx"), /\{savedToday \? \([\s\S]*?\) : \(\s*<Button label="View and save"/);
+  /* Every walk can be saved, also after another one today. */
+  assert.match(code("src", "components", "UnfinishedWalkCard.tsx"), /<\/Text>\s*<Button label="View and save"/);
   assert.ok(!/Alert\.alert/.test(code("src", "hooks", "useUnfinishedWalk.ts")), "nothing opens by itself");
 });
 

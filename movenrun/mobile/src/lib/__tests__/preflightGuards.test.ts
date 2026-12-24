@@ -47,7 +47,7 @@ const source = (relative: string) => readFileSync(resolve(__dirname, "../..", re
 const summary = () => source("../app/move/summary.tsx");
 
 const base: CompletionInput = {
-  mode: "gps", saveable: true, alreadySavedToday: false, saved: false, outcome: null, defendedCount: 0,
+  mode: "gps", saveable: true, saved: false, outcome: null, defendedCount: 0,
 };
 
 /* ── the stationary session ────────────────────────────────────────────────── */
@@ -94,7 +94,7 @@ test("a real movement session keeps every existing reward and territory behaviou
   assert.equal(resolveCompletion({ ...moved, saved: true, outcome: "saved" }).xpAwardedNow, true);
   assert.equal(resolveCompletion({ ...moved, saved: true, outcome: "captured" }).kind, "saved-captured");
   assert.equal(resolveCompletion({ ...moved, saved: true, outcome: "defended", defendedCount: 2 }).kind, "saved-defended");
-  assert.equal(resolveCompletion({ ...moved, alreadySavedToday: true }).kind, "already-saved");
+  assert.equal(resolveCompletion({ ...moved, xpLeftToday: 0 }).kind, "ready-no-xp");
   assert.equal(resolveCompletion({ ...moved, saveable: false }).kind, "too-short");
   assert.equal(resolveCompletion({ ...moved, mode: "demo" }).kind, "demo-preview");
   /* Absent the flag entirely, behaviour is exactly what it was — older callers
@@ -119,7 +119,7 @@ test("every progression effect is gated on movement, at its own call site", () =
   const screen = summary();
   /* XP, streak and the movement-history row all go through `completeQuest`. */
   /* The block form also records the estimate (MR-C), still inside the gate. */
-  assert.match(screen, /if \(movedOverGround\) \{\s*(\/\*[^]*?\*\/\s*)?const outcome = completeQuest\(sessionQuest\);\s*recordMovementXpEstimate\(/);
+  assert.match(screen, /if \(movedOverGround\) \{\s*(\/\*[^]*?\*\/\s*)?const outcome = completeQuest\(sessionQuest, session\.clientSessionId\);\s*xpBanked = outcome\.xpGained;\s*recordMovementXpEstimate\(/);
   /* Territory defence, and therefore `timesDefended`, the defence/control gains
      and the decay-clock reset that follow from `applyDefend`. */
   assert.match(screen, /evidenceComplete && movedOverGround\s*\n?\s*\? defendZones/);
