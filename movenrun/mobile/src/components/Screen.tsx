@@ -33,7 +33,7 @@ export function Screen({ children, edgeTop = true, nightTop = false, edgeBottom 
 }
 
 const styles = StyleSheet.create({
-  nightTop: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: palette.skyTop },
+  nightTop: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: palette.skyStrip },
   root: {
     flex: 1,
     backgroundColor: colors.bg,

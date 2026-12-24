@@ -25,6 +25,9 @@ export const palette = {
   nightDeep: "#062A1E",
   /** The top edge of the painted night sky. */
   skyTop: "#052218",
+  /** The painted sky a little lower, where a night page's hero begins under
+   *  the system icons: the strip there takes this, so no edge shows. */
+  skyStrip: "#082E21",
   nightLift: "#14543F",
   /** XP and rewards, drawn as a fill. Text in this hue uses `ink.gold`. */
   sun: "#FFC83D",
