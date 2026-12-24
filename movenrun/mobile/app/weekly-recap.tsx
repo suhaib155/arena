@@ -118,7 +118,7 @@ export default function WeeklyRecapScreen() {
                     stats={[
                       { value: `${recap.zonesCaptured}`, label: "added" },
                       { value: `${recap.totalZones}`, label: "held" },
-                      { value: `${recap.atRiskZones}`, label: "need a visit", tint: recap.atRiskZones > 0 ? ink.coral : undefined },
+                      { value: `${recap.atRiskZones}`, label: recap.atRiskZones === 1 ? "needs a visit" : "need a visit", tint: recap.atRiskZones > 0 ? ink.coral : undefined },
                     ]}
                   />
                 </View>

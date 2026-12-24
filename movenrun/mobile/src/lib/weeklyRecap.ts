@@ -274,7 +274,7 @@ function pickAchievement(a: {
 
 function pickNextFocus(a: { atRiskZones: number; totalZones: number; routes: number }): string {
   if (a.atRiskZones > 0) {
-    return `Defend ${a.atRiskZones} place${a.atRiskZones === 1 ? "" : "s"} that need attention`;
+    return a.atRiskZones === 1 ? "Defend 1 place that needs attention" : `Defend ${a.atRiskZones} places that need attention`;
   }
   if (a.totalZones === 0) {
     return "Capture your first place with a saved route";
