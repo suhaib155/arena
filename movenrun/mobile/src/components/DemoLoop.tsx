@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useScreenReader } from "@/hooks/useScreenReader";
 import { successFeedback, tapFeedback } from "@/lib/haptics";
 import { LOOP_LAST_FRAME, LOOP_WALK_END } from "@/lib/loopFilm";
 import { colors, EDGE, palette, radius, spacing, type } from "@/theme";
@@ -24,17 +25,10 @@ const TICK_EVERY = 5;
  */
 export function DemoLoop({ closed, onClosed }: { closed: boolean; onClosed(): void }) {
   const reducedMotion = useReducedMotion();
-  const [screenReader, setScreenReader] = useState(false);
+  const screenReader = useScreenReader();
   const [holding, setHolding] = useState(false);
   const [frame, setFrame] = useState(closed ? LOOP_LAST_FRAME : 0);
   const byButton = reducedMotion || screenReader;
-
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setScreenReader(on); }, () => { /* hold stays available */ });
-    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", setScreenReader);
-    return () => { live = false; sub.remove(); };
-  }, []);
 
   useEffect(() => {
     if (frame >= LOOP_LAST_FRAME) return;

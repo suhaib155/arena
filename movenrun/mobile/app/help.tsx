@@ -7,6 +7,7 @@ import { IconTile } from "@/components/IconTile";
 import { NavRow } from "@/components/NavRow";
 import { PageHero } from "@/components/PageHero";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
+import { MapGuideCard } from "@/components/guide/MapGuideCard";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { EDUCATION_TOPICS, type EducationTopic } from "@/lib/education";
 import { colors, radius, shadows, spacing, type } from "@/theme";
@@ -21,7 +22,7 @@ export default function HelpScreen() {
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
       <PageHero title="Help" headline="Find your next move." detail="Short answers, no manual." art="magnifier" />
       <View style={styles.content}>
-        <NavRow icon="map-outline" title="Map guide" subtitle="How a walk becomes a place" onPress={() => setReplay("territory")} />
+        <MapGuideCard onPress={() => setReplay("territory")} />
         {isFeatureInRelease("deeds") ? <NavRow icon="albums-outline" title="Deeds guide" onPress={() => setReplay("deeds")} /> : null}
         {isFeatureInRelease("clubs") ? <NavRow icon="people-outline" title="Clubs guide" onPress={() => setReplay("clubs")} /> : null}
         {ANSWERS.map(({ icon, title, body }) => <View key={title} style={styles.card}>

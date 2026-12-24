@@ -41,6 +41,7 @@
     "src/lib/__tests__/mapCameraLifecycle.test.ts",
     "src/lib/__tests__/mapConfig.test.ts",
     "src/lib/__tests__/mapGeometry.test.ts",
+    "src/lib/__tests__/mapGuide.test.ts",
     "src/lib/__tests__/mapPhysicalRepair.test.ts",
     "src/lib/__tests__/mobileChecklistFixes.test.ts",
     "src/lib/__tests__/moveReadiness.test.ts",

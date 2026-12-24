@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,6 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { AreaMap } from "@/components/AreaMap";
 import { Button } from "@/components/Button";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
+import { MapGuideCard } from "@/components/guide/MapGuideCard";
 import { MeterRow } from "@/components/MeterRow";
 import { GameBadge } from "@/components/GameBadge";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -28,6 +29,7 @@ export default function TerritoryMapScreen() {
   const router = useRouter();
   const zones = useGameStore(s => s.zones);
   const hydrated = useGameStore(s => s._hydrated);
+  const [guide, setGuide] = useState(false);
   const overview = useMemo(() => buildTerritoryOverview(zones, Date.now()), [zones]);
   const atRisk = overview.atRisk + overview.contestedPreview + overview.dormant;
 
@@ -59,9 +61,11 @@ export default function TerritoryMapScreen() {
         <Text style={styles.body}>{!hydrated ? "Loading your progress…" : overview.total ? "Choose a place to see its progress." : "Your first mark starts with a move."}</Text>
         <Button label="Start Move" icon="walk" onPress={() => router.push("/move")} />
       </View>
-      <Button label="How my map works" variant="ghost" icon="help-circle-outline" onPress={() => router.push({ pathname: "/help", params: { topic: "territory" } })} />
+      <MapGuideCard onPress={() => { tapFeedback(); setGuide(true); }} />
     </ScrollView>
-    {hydrated ? <FirstTimeGuide topic="territory" /> : null}
+    {guide
+      ? <FirstTimeGuide key="replay" topic="territory" replay onClose={() => setGuide(false)} />
+      : hydrated ? <FirstTimeGuide topic="territory" /> : null}
   </Screen>;
 }
 

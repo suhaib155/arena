@@ -10,11 +10,51 @@ appId: io.movenrun.app
       - tapOn: "Wait"
 - waitForAnimationToEnd
 - takeScreenshot: shots/20-play-returning
+# The first visit to My map opens the guide by itself: play all five games.
 - openLink: movenrun:///territory/map
-- waitForAnimationToEnd
-- tapOn:
-    text: "Close guide"
-    optional: true
+- extendedWaitUntil:
+    visible: "Drag the shoe to walk"
+    timeout: 30000
+- takeScreenshot: shots/20-guide-1-walk
+- swipe:
+    from:
+      text: "Drag the shoe to walk"
+    direction: RIGHT
+    duration: 1200
+- takeScreenshot: shots/20-guide-1-half-way
+- swipe:
+    from:
+      text: "Drag the shoe to walk"
+    direction: RIGHT
+    duration: 1200
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 15000
+- takeScreenshot: shots/20-guide-1-closed
+- tapOn: "Next"
+- tapOn: "Start. Where you set off"
+- takeScreenshot: shots/20-guide-2-read
+- tapOn: "Your trail. Every step so far"
+- tapOn: "You. Moves when you do"
+- takeScreenshot: shots/20-guide-2-found
+- tapOn: "Next"
+- tapOn: "There and back"
+- takeScreenshot: shots/20-guide-3-wrong
+- tapOn: "Round the block"
+- takeScreenshot: shots/20-guide-3-right
+- tapOn: "Next"
+- tapOn: "Skip a day"
+- tapOn: "Skip a day"
+- takeScreenshot: shots/20-guide-4-at-risk
+- tapOn: "Visit"
+- takeScreenshot: shots/20-guide-4-saved
+- tapOn: "Next"
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Add 500 XP"
+- takeScreenshot: shots/20-guide-5-grown
+- tapOn: "Close guide"
 - waitForAnimationToEnd
 - takeScreenshot: shots/21-map
 - openLink: movenrun:///collections

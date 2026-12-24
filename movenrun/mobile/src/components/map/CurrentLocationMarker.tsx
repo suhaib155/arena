@@ -40,6 +40,15 @@ interface CurrentLocationMarkerProps {
   paused?: boolean;
 }
 
+/** The mark itself, also shown by the map guide. */
+export function LocationDot({ color = palette.progressGreen }: { color?: string }) {
+  return (
+    <View style={styles.halo}>
+      <View style={[styles.core, { backgroundColor: color }]} />
+    </View>
+  );
+}
+
 function CurrentLocationMarkerView({ coordinate, paused = false }: CurrentLocationMarkerProps) {
   const [tracks, setTracks] = useState(true);
   useEffect(() => {
@@ -63,9 +72,7 @@ function CurrentLocationMarkerView({ coordinate, paused = false }: CurrentLocati
       zIndex={4}
       accessibilityLabel={paused ? "Your position, capture paused" : "Your current position"}
     >
-      <View style={styles.halo}>
-        <View style={[styles.core, { backgroundColor: core }]} />
-      </View>
+      <LocationDot color={core} />
     </Marker>
   );
 }
