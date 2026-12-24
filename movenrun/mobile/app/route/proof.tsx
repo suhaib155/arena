@@ -21,6 +21,8 @@ import { getLastSession, isSessionPrivacyCurrent, subscribeVerification } from "
 import { useGameStore } from "@/store/useGameStore";
 import { computePassport } from "@/lib/routePassport";
 import { buildProof, runTitle } from "@/lib/routeProof";
+import { hasDrawableRoute } from "@/lib/routeMapState";
+import { SHARE_CARD_SLOT, SHARE_CARD_STATUS, shareCardRoute } from "@/lib/shareCard";
 import type { RouteOutcome } from "@/lib/routeTrust";
 import { getClubById } from "@/data/clubs";
 import { tapFeedback } from "@/lib/haptics";
@@ -47,6 +49,13 @@ function fmtDuration(seconds: number): string {
   const mm = String(m).padStart(h > 0 ? 2 : 1, "0");
   const ss = String(s).padStart(2, "0");
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** The walk this card is about, if it is the one still held. A past walk opened
+ *  from the history must not be drawn with the route of a newer one. */
+function heldWalk(at: string) {
+  const held = getLastSession();
+  return held && isSessionPrivacyCurrent(held) && new Date(held.finishedAt).toISOString() === at ? held : null;
 }
 
 /** A temporary image export of the same redacted route shown on this screen. */
@@ -89,8 +98,7 @@ export default function RouteProofScreen() {
      card simply shows no map rather than an emptier one. */
   const [hideEnds, setHideEnds] = useState(true);
   const [session, setSession] = useState(() => {
-    const held = getLastSession();
-    return held && isSessionPrivacyCurrent(held) ? held : null;
+    return heldWalk(str(params.at));
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -117,7 +125,7 @@ export default function RouteProofScreen() {
   useEffect(() => {
     mounted.current = true;
     const unsubscribe = subscribeVerification(() => {
-      if (getLastSession() !== session) { cancel(); setSession(getLastSession()); }
+      if (heldWalk(str(params.at)) !== session) { cancel(); setSession(heldWalk(str(params.at))); }
     });
     const reset = onVerificationPrivacyReset(() => { cancel(); setSession(null); });
     return () => { mounted.current = false; cancel(); unsubscribe(); reset(); };
@@ -127,10 +135,16 @@ export default function RouteProofScreen() {
     return hideEnds ? redactEndpoints(session.points) : session.points;
   }, [session, hideEnds]);
   const mapPauses = useMemo(() => session?.session?.pauses ?? [], [session]);
-  /* Whether this card has a real route on it. One name for the condition the
+  /* What this card has on it, decided from the uncut walk. One name for the condition the
      status chip, the map slot and the endpoint notice all branch on, so they
      cannot end up disagreeing about what the card is showing. */
-  const hasRoute = routePoints.length > 0;
+  const card = shareCardRoute({
+    heldRouteDrawable: session === null ? null : hasDrawableRoute(session.points, mapPauses),
+    visiblePoints: routePoints.length,
+    distanceMeters,
+  });
+  const complete = card !== "none";
+  const holdsRoute = card === "route" || card === "hidden";
 
   const onShare = async () => {
     if (active.current) return;
@@ -146,7 +160,7 @@ export default function RouteProofScreen() {
       await shareVisualSummary({
         current,
         captureMap: async () => {
-          const uri = routePoints.length ? await mapRef.current?.capture() ?? null : null;
+          const uri = card === "route" ? await mapRef.current?.capture() ?? null : null;
           if (uri) files.current.add(uri);
           return uri;
         },
@@ -197,23 +211,22 @@ export default function RouteProofScreen() {
             {/* One restrained status chip. This was a bare caption line, which
                 on a card with no map read as a stray sentence rather than as the
                 session's result. */}
-            <View style={[styles.statusChip, hasRoute ? styles.statusChipRoute : styles.statusChipShort]}>
+            <View style={[styles.statusChip, complete ? styles.statusChipRoute : styles.statusChipShort]}>
               <Ionicons
-                name={hasRoute ? "checkmark-circle" : "footsteps-outline"}
+                name={complete ? "checkmark-circle" : "footsteps-outline"}
                 size={13}
-                color={hasRoute ? ink.green : colors.textDim}
+                color={complete ? ink.green : colors.textDim}
               />
-              <Text style={[styles.statusChipText, hasRoute ? { color: ink.green } : null]}>
-                {hasRoute ? "Route complete" : "Not enough movement"}
+              <Text style={[styles.statusChipText, complete ? { color: ink.green } : null]}>
+                {SHARE_CARD_STATUS[card]}
               </Text>
             </View>
 
             {/* The walk itself, on real ground. Shown only when the session is
                 still in memory — there is no stand-in map for a route this
                 screen does not have. */}
-            {hasRoute ? (
-              <>
-                {snapshot !== undefined ? (
+            {card === "route" ? (
+                snapshot !== undefined ? (
                   snapshot ? <Image source={{ uri: snapshot }} style={styles.shareMap} resizeMode="contain"
                     onLoad={() => requestAnimationFrame(() => imageReady.current?.resolve())} onError={() => imageReady.current?.reject(new Error("image_load"))} /> :
                   <View style={styles.shareMap} onLayout={() => imageReady.current?.resolve()}><Text style={styles.stripLabel}>Map unavailable</Text></View>
@@ -229,32 +242,7 @@ export default function RouteProofScreen() {
                       ? "Map of your route, with the areas around the start and finish hidden"
                       : "Map of your full route, including the start and finish"
                   }
-                />}
-                <Pressable
-                  disabled={busy}
-                  style={pressFade(styles.privacyRow)}
-                  onPress={() => {
-                    tapFeedback();
-                    cancel();
-                    setHideEnds((on) => !on);
-                  }}
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: hideEnds }}
-                  accessibilityLabel="Hide the start and finish of the route"
-                  accessibilityHint={`Hides everything within ${DEFAULT_PRIVACY_RADIUS_M} metres of where you started and stopped`}
-                >
-                  <Ionicons
-                    name={hideEnds ? "eye-off-outline" : "eye-outline"}
-                    size={15}
-                    color={hideEnds ? ink.green : colors.textDim}
-                  />
-                  <Text style={styles.privacyText}>
-                    {hideEnds
-                      ? `Start and finish hidden (${DEFAULT_PRIVACY_RADIUS_M} m)`
-                      : "Showing the full route, ends included"}
-                  </Text>
-                </Pressable>
-              </>
+                />
             ) : (
               /* No route, so no map — and deliberately no drawn stand-in for
                  one. The emblem fills the slot with something that cannot be
@@ -265,9 +253,35 @@ export default function RouteProofScreen() {
                 key={String(snapshot)}
               >
                 <RouteMotif size={38} />
-                <Text style={styles.noRouteText}>The next move is yours.</Text>
+                <Text style={styles.noRouteText}>{SHARE_CARD_SLOT[card]}</Text>
               </View>
             )}
+            {holdsRoute ? (
+              <Pressable
+                disabled={busy}
+                style={pressFade(styles.privacyRow)}
+                onPress={() => {
+                  tapFeedback();
+                  cancel();
+                  setHideEnds((on) => !on);
+                }}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: hideEnds }}
+                accessibilityLabel="Hide the start and finish of the route"
+                accessibilityHint={`Hides everything within ${DEFAULT_PRIVACY_RADIUS_M} metres of where you started and stopped`}
+              >
+                <Ionicons
+                  name={hideEnds ? "eye-off-outline" : "eye-outline"}
+                  size={15}
+                  color={hideEnds ? ink.green : colors.textDim}
+                />
+                <Text style={styles.privacyText}>
+                  {hideEnds
+                    ? `Start and finish hidden (${DEFAULT_PRIVACY_RADIUS_M} m)`
+                    : "Showing the full route, ends included"}
+                </Text>
+              </Pressable>
+            ) : null}
 
             {/* main run block */}
             <Text style={styles.runTitle}>{str(params.title) || runTitle(outcome)}</Text>
@@ -291,7 +305,7 @@ export default function RouteProofScreen() {
             {/* Endpoint visibility is explicit before sharing — and only shown
                 when there are endpoints to hide. It used to render an empty
                 caption under a divider, which is a rule drawn across nothing. */}
-            {hasRoute ? (
+            {holdsRoute ? (
               <View style={styles.footerCard}>
                 <Text style={styles.safety}>
                   {hideEnds ? "Start and finish hidden" : "Full route visible"}

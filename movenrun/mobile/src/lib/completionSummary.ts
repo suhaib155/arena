@@ -15,12 +15,14 @@
  * payout or on-chain truth.
  */
 
+import { SESSION_XP_PER_DAY, xpLeftSentence } from "./sessionXpDay";
+
 export type SaveOutcome = "captured" | "defended" | "saved";
 
 export type CompletionKind =
   | "demo-preview"
   | "too-short"
-  | "already-saved"
+  | "ready-no-xp"
   | "ready-to-save"
   /** Long enough to keep, with no movement to reward. */
   | "ready-to-record"
@@ -49,8 +51,11 @@ export interface CompletionInput {
    * distinction and describe sessions that did move — keep their behaviour.
    */
   movedOverGround?: boolean;
-  /** A session was already saved earlier today (no additional XP today). */
-  alreadySavedToday: boolean;
+  /** XP walks can still earn today: before saving, what this one may bank;
+   *  once saved, what is left for the next. Defaults to the whole day. */
+  xpLeftToday?: number;
+  /** XP this save banked. 0 when the day's limit had been reached before it. */
+  xpBanked?: number;
   /** The user has completed the save action this session. */
   saved: boolean;
   /** Set once saved: what happened to territory. */
@@ -82,6 +87,8 @@ export interface CompletionSummary {
 export function resolveCompletion(input: CompletionInput): CompletionSummary {
   const rewardStatus = "local-preview" as const;
   const moved = input.movedOverGround ?? true;
+  const left = input.xpLeftToday ?? SESSION_XP_PER_DAY;
+  const banked = input.xpBanked !== 0;
 
   // Demo routes are preview only — never saved as territory, never rewarded.
   if (input.mode === "demo") {
@@ -127,10 +134,10 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
             ? `New zone captured, and ${input.defendedCount} of yours defended on the way.`
             : "A new common zone is now on your local map.",
         progressPersisted: true,
-        xpAwardedNow: true,
+        xpAwardedNow: banked,
         rewardStatus,
         tone: "green",
-        showRewards: true,
+        showRewards: banked,
       };
     }
     if (input.outcome === "defended") {
@@ -140,10 +147,10 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
         headline: `${input.defendedCount} local zone${input.defendedCount === 1 ? "" : "s"} refreshed`,
         detail: "Your local territory preview has been updated.",
         progressPersisted: true,
-        xpAwardedNow: true,
+        xpAwardedNow: banked,
         rewardStatus,
         tone: "primary",
-        showRewards: true,
+        showRewards: banked,
       };
     }
     // Saved, but no capture or defend this time (zero-capture).
@@ -151,12 +158,12 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
       kind: "saved",
       kicker: "Session saved",
       headline: "Route saved — streak safe",
-      detail: "No new territory this time. Keep moving to reach a fresh zone.",
+      detail: `No new territory this time. ${xpLeftSentence(left)}`,
       progressPersisted: true,
-      xpAwardedNow: true,
+      xpAwardedNow: banked,
       rewardStatus,
       tone: "primary",
-      showRewards: true,
+      showRewards: banked,
     };
   }
 
@@ -192,17 +199,16 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
     };
   }
 
-  if (input.alreadySavedToday) {
+  if (left === 0) {
     return {
-      kind: "already-saved",
+      kind: "ready-no-xp",
       kicker: "Session complete",
-      headline: "Already saved today",
-      detail:
-        "Today's session XP was already counted.",
+      headline: "Ready to save",
+      detail: `You have earned all ${SESSION_XP_PER_DAY} XP for today. Saving keeps this walk, and a closed loop can still capture a place.`,
       progressPersisted: false,
       xpAwardedNow: false,
       rewardStatus,
-      tone: "neutral",
+      tone: "primary",
       showRewards: false,
     };
   }

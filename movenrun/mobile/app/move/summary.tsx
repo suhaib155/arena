@@ -19,9 +19,12 @@ import {
   getLastSession,
   getVerificationState,
   isSaveable,
+  markSessionSaved,
+  savedResultOf,
   sessionXp,
   setVerificationState,
   subscribeVerification,
+  type SavedResult,
 } from "@/services/moveSession";
 import { MovementApiClient } from "@/services/movementApi";
 import { submitCompletedSession } from "@/services/verifySession";
@@ -32,7 +35,7 @@ import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { touchedCells } from "@/lib/mapCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
-import { useGameStore, useIsCompletedToday, useMovementXpEntry } from "@/store/useGameStore";
+import { useGameStore, useMovementXpEntry } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { scoreRoute, type TrustTone } from "@/lib/routeTrust";
 import { gapNotice, summarizeGaps } from "@/lib/trackPoints";
@@ -44,12 +47,10 @@ import { successFeedback, tapFeedback } from "@/lib/haptics";
    movement session apart from an indoor warmup quest. */
 import { movementXpLabel, movementXpStatus } from "@/lib/movementXp";
 import { SESSION_QUEST_ID } from "@/lib/sessionQuest";
+import { refusalReason } from "@/lib/refusalReason";
+import { sessionXpLeft } from "@/lib/sessionXpDay";
+import { defendedToday } from "@/lib/territory";
 import { backIntent, returnToToday, type BackContext } from "@/lib/todayNavigation";
-
-/**
- * One synthetic quest id per local day gates session XP through the store's
- * existing once-per-day award logic — saving repeatedly can't farm XP.
- */
 
 /**
  * The accent for the one result statement at the top of the screen.
@@ -95,7 +96,8 @@ export default function MoveSummaryScreen() {
   const settleMovementXp = useGameStore((s) => s.settleMovementXp);
   const defendZones = useGameStore((s) => s.defendZones);
   const ownedZones = useGameStore((s) => s.zones);
-  const alreadySavedToday = useIsCompletedToday(SESSION_QUEST_ID);
+  /* What walks may still earn today; after Save, what is left for the next. */
+  const xpLeftToday = useGameStore((s) => sessionXpLeft(s.walkXpDay));
   /* THE identity client, built once by the auth store — screens never
      construct their own. The movement client rides its transport, so both
      domains share one bearer attachment and one single-flight refresh. */
@@ -109,7 +111,10 @@ export default function MoveSummaryScreen() {
     [identityClient],
   );
   const xpEntry = useMovementXpEntry(session);
-  const [saved, setSaved] = useState(false);
+  /* Null until this walk is saved, and fixed from then on, also when the
+     summary is opened again from the place it captured. */
+  const [result, setResult] = useState<SavedResult | null>(() => savedResultOf(session));
+  const saved = result !== null;
   const [showRouteDetails, setShowRouteDetails] = useState(false);
   const savingRef = useRef(false);
   /** The Back handler's inputs, refreshed each render. See `leave` below. */
@@ -205,7 +210,8 @@ export default function MoveSummaryScreen() {
   const gaps = gapNotice(summarizeGaps(session.gaps ?? [], session.durationMs));
 
   const km = session.distanceM / 1000;
-  const xp = sessionXp(session.distanceM, session.durationMs);
+  const walkXp = sessionXp(session.distanceM, session.durationMs);
+  const xp = result?.xpBanked ?? Math.min(xpLeftToday, walkXp);
   const pace = formatPace(session.distanceM, session.durationMs);
   const saveable = session.mode === "gps" && isSaveable(session.distanceM, session.durationMs);
   const evidenceComplete = session.evidenceStatus !== "capacity_limited";
@@ -253,8 +259,9 @@ export default function MoveSummaryScreen() {
      state, and no server has agreed to any of it. */
   const candidate =
     zonesTouched.find((t) => !ownedZones.some((z) => z.id === t.id)) ?? null;
+  /* Yours, and not yet captured or strengthened today. */
   const ownedTouched = zonesTouched.filter((t) =>
-    ownedZones.some((z) => z.id === t.id),
+    ownedZones.some((z) => z.id === t.id && !defendedToday(z)),
   );
 
   /**
@@ -281,28 +288,31 @@ export default function MoveSummaryScreen() {
    * server has agreed to, and it stays that.
    */
   const captureEligible =
-    saveable && evidenceComplete && !alreadySavedToday && candidate !== null && seal?.sealed === true;
+    saveable && !saved && evidenceComplete && candidate !== null && seal?.sealed === true;
 
   /* Truthful completion state — the reward block only shows when there is a
      real reward to bank, and is always tagged local preview (never confirmed
      payout). Capture/defend saves navigate away to the capture screen, so the
-     "saved" state reachable here is the zero-capture save. */
+     other saved states are reached by opening the summary again from there. */
   const completion = resolveCompletion({
     mode: session.mode,
     saveable,
     movedOverGround,
-    alreadySavedToday,
+    xpLeftToday,
+    xpBanked: result?.xpBanked,
     saved,
-    outcome: saved ? "saved" : null,
-    defendedCount: 0,
+    outcome: result?.outcome ?? null,
+    defendedCount: result?.defendedCount ?? 0,
   });
 
   const save = () => {
-    if (!saveable || saved || alreadySavedToday || savingRef.current) return;
+    /* Every walk can be saved, sent for checking and capture ground. The day's
+       limits are on the XP and on each place, and the store keeps both. */
+    if (!saveable || saved || savingRef.current || savedResultOf(session)) return;
     savingRef.current = true;
     tapFeedback();
     /* Synthetic "quest" routes the award through the existing store: same
-       XP-once-per-day gate, same history, no new earning logic. */
+       daily XP limit, same history, no new earning logic. */
     const sessionQuest: Quest = {
       id: SESSION_QUEST_ID,
       title: "Movement Session",
@@ -311,7 +321,8 @@ export default function MoveSummaryScreen() {
       category: "Cardio",
       difficulty: "Medium",
       durationSeconds: Math.round(session.durationMs / 1000),
-      xpReward: xp,
+      /* The full amount: the store applies what is left of the day it is saved on. */
+      xpReward: walkXp,
       icon: "navigate",
       instructions: [],
     };
@@ -320,9 +331,11 @@ export default function MoveSummaryScreen() {
        that recorded no route is saved without it: it still gets its
        route-history record below, and Home's movement task — which filters
        history by SESSION_QUEST_ID — correctly stays unsatisfied. */
+    let xpBanked = 0;
     if (movedOverGround) {
       /* Banked now as an estimate; the server's verdict settles it (MR-C). */
-      const outcome = completeQuest(sessionQuest);
+      const outcome = completeQuest(sessionQuest, session.clientSessionId);
+      xpBanked = outcome.xpGained;
       recordMovementXpEstimate(session.clientSessionId, outcome.xpGained, serverCheck);
     }
     /* Server verification of the completed route.
@@ -370,7 +383,7 @@ export default function MoveSummaryScreen() {
     const defendedCount = evidenceComplete && movedOverGround
       ? defendZones(ownedTouched.map((t) => t.id))
       : 0;
-    /* One common zone per saved session (and saves are once per day).
+    /* One common zone per saved session.
        New capture takes priority for the result moment; defended zones are
        reported alongside it. */
     let captured = false;
@@ -397,6 +410,10 @@ export default function MoveSummaryScreen() {
         defendedCount,
       });
     }
+    const savedResult: SavedResult = {
+      xpBanked, defendedCount, outcome: captured ? "captured" : defendedCount > 0 ? "defended" : "saved",
+    };
+    markSessionSaved(session, savedResult);
     /* Saved, so the copy kept in case the app closed has done its job. */
     void discardWalkDraft(session.clientSessionId);
     if (captured && capturedId) {
@@ -413,10 +430,10 @@ export default function MoveSummaryScreen() {
       });
       return;
     }
-    setSaved(true);
+    setResult(savedResult);
   };
 
-  const showFooterSave = saveable && !saved && !alreadySavedToday;
+  const showFooterSave = saveable && !saved;
 
   /* Keep the exit decision's inputs current. Assigned during render rather
      than held in state because nothing renders from it — the Back handler is
@@ -501,7 +518,9 @@ export default function MoveSummaryScreen() {
 
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
           <Text style={styles.zoneTitle}>{verificationLabel(verification)}</Text>
-          <Text style={styles.sealLine}>{LOOP_CHECK_NOTE}</Text>
+          <Text style={styles.sealLine}>
+            {verification.kind === "rejected" ? refusalReason(verification.reasons) : LOOP_CHECK_NOTE}
+          </Text>
         </View> : null}
 
         {/* Rewards — only when there's a real reward to bank; always local preview */}
@@ -586,7 +605,7 @@ export default function MoveSummaryScreen() {
               <Text style={styles.zoneEmpty}>All touched zones are already yours.</Text>
             )}
 
-            {ownedTouched.length > 0 && saveable && movedOverGround && !alreadySavedToday && !saved && evidenceComplete ? (
+            {ownedTouched.length > 0 && saveable && movedOverGround && !saved && evidenceComplete ? (
               <Text style={styles.defendHint}>
                 {ownedTouched.length} of yours touched — defense refreshes when you
                 save.
@@ -690,9 +709,9 @@ export default function MoveSummaryScreen() {
                     label: trust.label,
                     distanceMeters: String(Math.round(session.distanceM)),
                     durationSeconds: String(Math.round(session.durationMs / 1000)),
-                    outcome: saved ? "saved" : "summary-only",
+                    outcome: result?.outcome ?? "summary-only",
                     zones: String(zonesTouched.length),
-                    defended: "0",
+                    defended: String(result?.defendedCount ?? 0),
                     at: new Date(session.finishedAt).toISOString(),
                   },
                 });

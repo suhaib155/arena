@@ -6,6 +6,7 @@
  * and releasing the hand-off deletes that copy. Saving a session stores derived
  * stats only (distance/time → XP record) via the existing game store.
  */
+import { SESSION_XP_PER_DAY } from "@/lib/sessionXpDay";
 import type { SessionMetadata } from "@movenrun/shared/session";
 import type { EvidenceStatus } from "@movenrun/shared/evidence";
 
@@ -138,6 +139,26 @@ export function getLastSession(): FinishedSession | null {
   return last;
 }
 
+/** What saving a walk did. */
+export interface SavedResult {
+  xpBanked: number;
+  outcome: "captured" | "defended" | "saved";
+  defendedCount: number;
+}
+const savedResults = new WeakMap<FinishedSession, SavedResult>();
+
+/**
+ * A saved walk stays open for review: its summary can be opened again from the
+ * place it captured. It must not be saveable a second time there.
+ */
+export function markSessionSaved(session: FinishedSession, result: SavedResult): void {
+  savedResults.set(session, result);
+}
+
+export function savedResultOf(session: FinishedSession | null): SavedResult | null {
+  return session ? savedResults.get(session) ?? null : null;
+}
+
 /** Verification state for the session currently held, or `local` when none. */
 export function getVerificationState(): VerificationState {
   return last ? lastVerification : INITIAL_VERIFICATION;
@@ -174,14 +195,15 @@ onVerificationPrivacyReset(clearLastSession);
 
 /**
  * XP preview for a session: 60 XP per km + 3 XP per minute, floored at 25 and
- * capped at 300 so long sessions can't be farmed for unbounded XP. Display
- * math only — awarding still goes through the store's once-per-day gate.
+ * capped at the day's limit so long sessions can't be farmed for unbounded XP.
+ * Display math only: awarding goes through the store, which also counts what
+ * earlier walks today have earned.
  */
 export function sessionXp(distanceM: number, durationMs: number): number {
   const km = distanceM / 1000;
   const minutes = durationMs / 60_000;
   const xp = Math.round(km * 60 + minutes * 3);
-  return Math.max(25, Math.min(300, xp));
+  return Math.max(25, Math.min(SESSION_XP_PER_DAY, xp));
 }
 
 export { isSaveable } from "@/lib/saveRule";

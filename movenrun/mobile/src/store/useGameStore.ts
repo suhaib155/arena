@@ -4,10 +4,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { discardPendingVerifications } from "@/services/verificationQueue";
 import type { Quest, Zone } from "@/types";
 import type { RouteTrustRecord } from "@/lib/routeTrust";
-import { applyDefend, applyFortify, fortifiedToday } from "@/lib/territory";
+import { applyDefend, applyFortify, defendedToday, fortifiedToday } from "@/lib/territory";
 import { getLevelInfo } from "@/lib/leveling";
 import { questService } from "@/services/questService";
 import { SESSION_QUEST_ID } from "@/lib/sessionQuest";
+import { addWalkXp, sessionXpLeft, type WalkXpDay } from "@/lib/sessionXpDay";
 import { advanceQuestAttempt, questCompletionSatisfied, type QuestAttempt } from "@/lib/questProgress";
 import {
   mergeVerification,
@@ -120,6 +121,8 @@ interface GameState {
    * player has": estimates count until the server says otherwise.
    */
   movementXp: MovementXpEntry[];
+  /** What walks have earned today, for the daily limit. See lib/sessionXpDay.ts. */
+  walkXpDay: WalkXpDay | null;
   /** XP banked by authoritative server verdicts. Never more than `totalXp` gained from movement. */
   verifiedXp: number;
   /** Onboarding-questline view flags (local only). Screen-view steps that
@@ -161,6 +164,7 @@ interface GameState {
    *  rejected here as a final guard — they must never persist. */
   captureZone: (zone: Zone) => CaptureOutcome;
   /** Movement defend: a saved session's route touched these owned zones.
+   *  A zone captured or defended earlier today is left as it is.
    *  Refreshes defense/control and the decay clock. Returns refreshed count. */
   defendZones: (zoneIds: string[]) => number;
   /** Fortify a zone (Locked MOVE *preview* — nothing is spent). Once per
@@ -218,6 +222,7 @@ export const useGameStore = create<GameState>()(
       routeTrustHistory: [],
       movementVerifications: [],
       movementXp: [],
+      walkXpDay: null,
       verifiedXp: 0,
       viewedRoutePassport: false,
       viewedRouteProof: false,
@@ -257,9 +262,13 @@ export const useGameStore = create<GameState>()(
       completeQuest: (requestedQuest, attemptId) => {
         // Timed definitions are resolved here, not trusted from navigation or callers.
         const definition = questService.getQuestById(requestedQuest.id);
-        const quest = definition ?? requestedQuest;
         const state = get();
         const today = getLocalDateKey();
+        const isWalk = !definition && requestedQuest.id === SESSION_QUEST_ID;
+        // Every walk earns until the day's limit; a timed quest earns its fixed XP once.
+        const quest = definition ?? (isWalk
+          ? { ...requestedQuest, xpReward: Math.min(requestedQuest.xpReward, sessionXpLeft(state.walkXpDay, today)) }
+          : requestedQuest);
         const isNewDay = state.lastActiveDay !== today;
         // Ids completed *today* (yesterday's list is stale on a new day).
         const todaysIds = isNewDay ? [] : state.completedQuestIds;
@@ -286,9 +295,13 @@ export const useGameStore = create<GameState>()(
         const settleAttempt = (outcome: CompletionOutcome) => definition && attempt
           ? { questAttempt: { ...attempt, status: "completed" as const, outcome } } : {};
 
-        // Anti-farming: a quest awards XP at most once per local day. A replay
-        // is idempotent — no XP, no streak change, no history entry.
-        if (todaysIds.includes(quest.id)) {
+        // Anti-farming: a timed quest awards XP at most once per local day, and
+        // one walk (`attemptId` is its session id) only once ever. A replay is
+        // idempotent — no XP, no streak change, no history entry.
+        const replay = isWalk
+          ? attemptId !== undefined && state.movementXp.some((e) => e.clientSessionId === attemptId)
+          : todaysIds.includes(quest.id);
+        if (replay) {
           const outcome: CompletionOutcome = {
             completionSatisfied: true,
             xpGained: 0,
@@ -334,9 +347,10 @@ export const useGameStore = create<GameState>()(
         set({
           ...settleAttempt(outcome),
           totalXp: totalXpAfter,
+          ...(isWalk ? { walkXpDay: addWalkXp(state.walkXpDay, today, quest.xpReward) } : {}),
           streak,
           lastActiveDay: today,
-          completedQuestIds: [...todaysIds, quest.id],
+          completedQuestIds: todaysIds.includes(quest.id) ? todaysIds : [...todaysIds, quest.id],
           questsCompleted: state.questsCompleted + 1,
           history: [record, ...state.history].slice(0, 50),
         });
@@ -369,7 +383,8 @@ export const useGameStore = create<GameState>()(
         const now = Date.now();
         let defended = 0;
         const zones = state.zones.map((z) => {
-          if (!zoneIds.includes(z.id)) return z;
+          // Each place once a day, however many walks cross it.
+          if (!zoneIds.includes(z.id) || defendedToday(z, now)) return z;
           defended += 1;
           return applyDefend(z, now);
         });
@@ -437,7 +452,8 @@ export const useGameStore = create<GameState>()(
         }),
 
       recordMovementXpEstimate: (clientSessionId, estimatedXp, submitted) => {
-        if (!(estimatedXp > 0)) return;
+        /* A walk saved after the day's limit is recorded with 0, so it is known to be saved. */
+        if (!(estimatedXp >= 0)) return;
         const state = get();
         if (state.movementXp.some((e) => e.clientSessionId === clientSessionId)) return;
         const ledger = recordEstimate(state.movementXp, {
@@ -456,8 +472,11 @@ export const useGameStore = create<GameState>()(
           if (totalXpDelta === 0 && verifiedXpDelta === 0 && ledger.every((e, i) => e === state.movementXp[i])) {
             return { movementXp: state.movementXp };
           }
+          const entry = ledger.find((e) => e.clientSessionId === record.clientSessionId);
+          const day = entry ? getLocalDateKey(new Date(entry.savedAt)) : null;
           return {
             movementXp: ledger,
+            ...(day !== null && state.walkXpDay?.day === day ? { walkXpDay: addWalkXp(state.walkXpDay, day, totalXpDelta) } : {}),
             totalXp: Math.max(0, state.totalXp + totalXpDelta),
             verifiedXp: state.verifiedXp + verifiedXpDelta,
           };
@@ -504,6 +523,7 @@ export const useGameStore = create<GameState>()(
             routeTrustHistory: [],
             movementVerifications: [],
             movementXp: [],
+            walkXpDay: null,
             verifiedXp: 0,
             viewedRoutePassport: false,
             viewedRouteProof: false,
