@@ -185,6 +185,25 @@ function runSubmission(
     ...(submission.motion ? { motion: submission.motion } : {}),
   };
 
+  /* Kept before the first try, not after it fails: the app can be closed while
+     the server is still waking, and the walk would then never be checked. The
+     queue runs its work in order, so the clean-up below always comes after
+     this write. A full queue is left alone; if the try then fails, the usual
+     oldest-out rule applies. */
+  if (existing === null && owner !== null) {
+    const at = now();
+    const item = buildPendingItem({
+      clientSessionId,
+      ownerUserId: owner,
+      observations: submission.observations,
+      session: submission.session,
+      motion: submission.motion,
+      reason: "timeout",
+      now: at,
+    });
+    if (!isExpired(item, at)) void savePendingItem(item, scope, true);
+  }
+
   const operation = deps.client
     .submit(request)
     .then(({ verification }): VerificationState => {
@@ -229,8 +248,8 @@ function runSubmission(
 /**
  * Decide what the durable queue should hold now that this attempt has settled.
  *
- * The rule is one sentence: **route observations exist on disk only while a
- * retry could still change the outcome.**
+ * The rule is one sentence: **route observations exist on disk only while the
+ * check is unanswered and a try could still change the outcome.**
  *
  *   verified / rejected  → the server has answered, terminally. Task 4's
  *                          settled record already holds everything worth
@@ -427,8 +446,13 @@ export async function retryPendingVerifications(deps: RetryDeps): Promise<RetryS
   const scope = captureVerificationScope(owner);
   const queue = await loadPendingQueue(scope);
 
-  for (const item of queue) {
+  for (const listed of queue) {
     if (!isVerificationScopeCurrent(scope)) break;
+    /* Read again each time: an earlier item can take over a minute, and by
+       then another request may have had this walk answered and removed. */
+    const item = (await loadPendingQueue(scope)).find((i) =>
+      i.clientSessionId === listed.clientSessionId && i.ownerUserId === listed.ownerUserId);
+    if (!item) continue;
     const verdict = retryEligibility(item, { now: now(), currentUserId: owner });
     if (verdict !== "ok") {
       result.skipped[item.clientSessionId] = verdict;

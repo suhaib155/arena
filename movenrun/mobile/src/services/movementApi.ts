@@ -327,9 +327,10 @@ function decodeVerification(raw: unknown): MovementVerification {
 
 /* ── client ───────────────────────────────────────────────────────────────── */
 
-/** Default request deadline. Long enough for a large route on a poor link,
- *  short enough that a stalled socket does not hang a completion flow. */
-export const MOVEMENT_REQUEST_TIMEOUT_MS = 20_000;
+/** Default request deadline. The free host sleeps when idle and takes up to
+ *  about a minute to start, which is the usual state at the end of a walk, so
+ *  this matches the sign-in deadline. No screen waits for the answer. */
+export const MOVEMENT_REQUEST_TIMEOUT_MS = 90_000;
 
 export class MovementApiClient {
   private readonly transport: AuthedJsonTransport;

@@ -2,7 +2,7 @@
  * the production adapter is app-private storage. Expiry is enforced on access,
  * not by a background erasure service while the app is stopped. */
 import {
-  MAX_PENDING_ITEMS, parseQueue, serializeQueue, upsertPending,
+  MAX_PENDING_ITEMS, hasAttemptBudget, isExpired, parseQueue, serializeQueue, upsertPending,
   type PendingVerificationItem,
 } from "@/lib/pendingVerification";
 import {
@@ -27,9 +27,21 @@ function serialize<T>(work: () => Promise<T>): Promise<T> {
 }
 export function installVerificationQueueStore(next: VerificationQueueStore | null): void { store = next; }
 export function getVerificationQueueStore(): VerificationQueueStore | null { return store; }
-async function read(adapter: VerificationQueueStore): Promise<PendingVerificationItem[]> {
-  try { return parseQueue(await adapter.getItem(VERIFICATION_QUEUE_KEY)); }
-  catch { return []; }
+/**
+ * The stored queue, or null when storage could not be read at all.
+ *
+ * Null is not "empty". Every caller below writes back what it read, so
+ * treating a failed read as an empty queue turned one storage hiccup into a
+ * write that erased every waiting route (load and remove wrote `[]`, save
+ * wrote a queue holding only the new item). A failed read now writes nothing.
+ * Corrupt or outdated contents are different: storage answered, the answer
+ * is unusable, and replacing it is the intended clean-up.
+ */
+async function read(adapter: VerificationQueueStore): Promise<PendingVerificationItem[] | null> {
+  let raw: string | null;
+  try { raw = await adapter.getItem(VERIFICATION_QUEUE_KEY); }
+  catch { return null; }
+  return parseQueue(raw);
 }
 async function write(adapter: VerificationQueueStore, items: readonly PendingVerificationItem[]): Promise<void> {
   if (items.length === 0) {
@@ -47,19 +59,25 @@ export function loadPendingQueue(scope = captureVerificationScope(null)): Promis
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope)) return [];
     const items = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return [];
+    if (items === null || !isVerificationScopeCurrent(scope)) return [];
     // Drop malformed entries durably as well as refusing to submit them.
     try { await write(adapter, items); } catch { /* No raw-data diagnostics. */ }
     return isVerificationScopeCurrent(scope) ? items : [];
   });
 }
-export function savePendingItem(item: PendingVerificationItem, scope = captureVerificationScope(item.ownerUserId)): Promise<void> {
+/** `onlyIfRoom` skips the write rather than push out a route that is waiting. */
+export function savePendingItem(item: PendingVerificationItem, scope = captureVerificationScope(item.ownerUserId), onlyIfRoom = false): Promise<void> {
   const adapter = store;
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope) || scope.ownerUserId !== item.ownerUserId) return;
     const queue = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return;
-    try { await write(adapter, upsertPending(queue, item)); } catch { /* Durability unavailable. */ }
+    if (queue === null || !isVerificationScopeCurrent(scope)) return;
+    // Expired and used-up routes are about to be deleted, so they take no room.
+    const kept = onlyIfRoom
+      ? queue.filter((i) => hasAttemptBudget(i) && !isExpired(i, item.lastAttemptAt))
+      : queue;
+    if (onlyIfRoom && kept.length >= MAX_PENDING_ITEMS) return;
+    try { await write(adapter, upsertPending(kept, item)); } catch { /* Durability unavailable. */ }
   });
 }
 export function removePendingItem(clientSessionId: string, scope = captureVerificationScope(null)): Promise<void> {
@@ -67,7 +85,7 @@ export function removePendingItem(clientSessionId: string, scope = captureVerifi
   return serialize(async () => {
     if (!adapter || !isVerificationScopeCurrent(scope)) return;
     const queue = await read(adapter);
-    if (!isVerificationScopeCurrent(scope)) return;
+    if (queue === null || !isVerificationScopeCurrent(scope)) return;
     const next = queue.filter((i) => i.clientSessionId !== clientSessionId ||
       (scope.ownerUserId !== null && i.ownerUserId !== scope.ownerUserId));
     try { await write(adapter, next); } catch { /* Durability unavailable. */ }

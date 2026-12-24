@@ -110,6 +110,11 @@ export default function MoveSummaryScreen() {
   const exitRef = useRef<BackContext>({ saveInFlight: false, unsavedProgress: false });
   /* A sign-in found to be over is acted on after this screen, not under it. */
   useEffect(() => holdForWalk(), []);
+  /* The free server sleeps when idle, so it is started while the person reads
+     the result and is ready by Save. This sends nothing about the walk. */
+  useEffect(() => {
+    if (accountId !== null) void identityClient?.wakeServer();
+  }, [accountId, identityClient]);
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
