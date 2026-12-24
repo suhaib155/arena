@@ -18,6 +18,8 @@ appId: io.movenrun.app
 - extendedWaitUntil:
     visible: "Start playing|Skip the introduction|Start Move"
     timeout: 120000
+# Straight away, while the opening film is still on its way down.
+- takeScreenshot: shots/01-film-playing
 - waitForAnimationToEnd
 - takeScreenshot: shots/01-first-screen
 - runFlow:
