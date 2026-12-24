@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { AccessibilityInfo, findNodeHandle, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { setStatusBarStyle } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useEducation } from "@/hooks/useEducation";
@@ -67,6 +68,9 @@ export function FirstTimeGuide({ topic, replay = false, onClose }: {
     if (!state.hydrated || !focused) return;
     if (replay || education.claimAutomatic(topic)) {
       setStep(0);
+      // Android copies the status bar style once, when the sheet opens, so the
+      // night guide needs light icons before that.
+      if (topic === "territory") setStatusBarStyle("light");
       setVisible(true);
       void education.markSeen(topic);
     }

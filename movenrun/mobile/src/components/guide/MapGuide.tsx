@@ -77,7 +77,7 @@ export function MapGuide({ heading, onClose, onStart }: {
         <FadeSlideIn key={game} style={styles.game}>
           <View style={styles.words}>
             <Text ref={heading} accessible accessibilityRole="header" style={styles.title}>{title}</Text>
-            <Text style={styles.detail}>{detail}</Text>
+            <Text textBreakStrategy="balanced" style={styles.detail}>{detail}</Text>
           </View>
           <Game size={size} onPlayed={onPlayed} />
         </FadeSlideIn>
