@@ -28,7 +28,7 @@ export default function QuestsScreen() {
   };
 
   return (
-    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop="short" style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Warmups"

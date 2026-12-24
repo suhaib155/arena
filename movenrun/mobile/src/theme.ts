@@ -28,6 +28,10 @@ export const palette = {
   /** The painted sky a little lower, where a night page's hero begins under
    *  the system icons: the strip there takes this, so no edge shows. */
   skyStrip: "#082E21",
+  /** The same strip above a tall hero, where the sky is still near its top. */
+  skyStripTall: "#07281C",
+  /** And above a short hero, where the sky has already grown lighter. */
+  skyStripShort: "#093425",
   nightLift: "#14543F",
   /** XP and rewards, drawn as a fill. Text in this hue uses `ink.gold`. */
   sun: "#FFC83D",

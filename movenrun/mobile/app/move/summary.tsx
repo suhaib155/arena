@@ -446,7 +446,7 @@ export default function MoveSummaryScreen() {
   };
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.screen}>
+    <Screen edgeTop={false} nightTop="tall" style={styles.screen}>
       <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {/* The result, stated once.

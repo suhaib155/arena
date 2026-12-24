@@ -18,7 +18,7 @@ export default function HelpScreen() {
   const { topic } = useLocalSearchParams<{ topic?: string }>();
   const initial = EDUCATION_TOPICS.find(value => value === topic) ?? null;
   const [replay, setReplay] = useState<EducationTopic | null>(initial);
-  return <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+  return <Screen edgeTop={false} edgeBottom={false} nightTop="short" style={styles.page}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
       <PageHero title="Help" headline="Find your next move." detail="Short answers, no manual." art="magnifier" />
       <View style={styles.content}>

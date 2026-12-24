@@ -64,7 +64,7 @@ export default function WeeklyRecapScreen() {
   };
 
   return (
-    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop="tall" style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Your week"
