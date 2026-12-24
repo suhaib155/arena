@@ -93,7 +93,16 @@ jobs:
         env:
           NODE_ENV: production
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace -q
+          set -o pipefail
+          # Maven Central sometimes refuses a shared runner (429) or is briefly
+          # down (5xx). Only that is tried again; any other failure stops here.
+          log="$RUNNER_TEMP/gradle.log"
+          for attempt in 1 2 3; do
+            if ./gradlew :app:assembleRelease --no-daemon --stacktrace -q 2>&1 | tee "$log"; then break; fi
+            if [ "$attempt" = 3 ] || ! grep -qE "Received status code (429|5[0-9][0-9]) from server" "$log"; then exit 1; fi
+            echo "A download server refused the request. Trying again in $((attempt * 90)) s."
+            sleep $((attempt * 90))
+          done
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/candidate.apk"
 
       # --------------------------------------------------------------- eas-preview
