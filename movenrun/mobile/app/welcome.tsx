@@ -74,7 +74,7 @@ export default function WelcomeScreen() {
           Your next move starts here.
         </Text>
         <Text style={styles.lede}>
-          {backendConfigured ? "Sign in to protect your progress, or explore first." : "Explore your area. Make every move count."}
+          {backendConfigured ? "Sign in to save your checked moves to your account, or explore first." : "Explore your area. Make every move count."}
         </Text>
         <LegalAcceptance onChange={setAccepted} />
 

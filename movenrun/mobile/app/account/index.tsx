@@ -86,7 +86,7 @@ export default function AccountScreen() {
             <Text style={styles.body}>
               {walletsInRelease
                 ? "You\u2019re signed in. This is your permanent MovenRun identity \u2014 your wallets and sign-in methods link to it, so switching wallets never moves your progress."
-                : "You\u2019re signed in. Your verified movement sessions are saved to this account."}
+                : "You\u2019re signed in. Your checked moves are saved to this account. Your level, streak and places stay on this phone."}
             </Text>
             {historyLabel ? <Text style={styles.caption}>{historyLabel}</Text> : null}
           </View>
@@ -128,7 +128,9 @@ export default function AccountScreen() {
           Sign in to MovenRun
         </Text>
         <Text style={styles.caption}>
-          {backendConfigured ? "Sign in with Google or your wallet to keep your verified sessions. Or keep playing as a guest." : "Progress sync is unavailable. Keep exploring."}
+          {!backendConfigured ? "Progress sync is unavailable. Keep exploring."
+            : status === "restoring" ? "Connecting to your account. You can keep playing meanwhile."
+            : "Sign in with Google or your wallet to save your checked moves to your account. Your level, streak and places stay on this phone. Or keep playing as a guest."}
         </Text>
 
         {backendConfigured ? (

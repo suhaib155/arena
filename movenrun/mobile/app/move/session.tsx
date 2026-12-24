@@ -12,7 +12,7 @@ import { MovementControlBar } from "@/components/MovementControlBar";
 import { FinishSessionSheet } from "@/components/FinishSessionSheet";
 import { gpsTimings, type GpsAcquisitionState } from "@/lib/gpsAcquisitionState";
 import { gpsPresence, presenceLabel, type GpsPresence } from "@/lib/mapPresence";
-import { createSessionClock, type SessionClock } from "@/lib/sessionClock";
+import { createSessionClock, MAX_CLOCK_LAG_MS, type SessionClock } from "@/lib/sessionClock";
 import { createFixHealth, type FixHealth } from "@/lib/fixHealth";
 import { Button } from "@/components/Button";
 import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
@@ -47,6 +47,7 @@ import { finishedSessionFrom } from "@/lib/finishedSession";
 import { DRAFT_INTERVAL_MS, walkOwner } from "@/lib/walkDraft";
 import { discardWalkDraft, saveWalkDraft } from "@/services/walkDraftStore";
 import { captureVerificationScope, onVerificationPrivacyReset, type VerificationScope } from "@/services/verificationPrivacy";
+import { holdForWalk } from "@/services/walkInProgress";
 import { useAuthStore } from "@/store/useAuthStore";
 import { newClientSessionId } from "@/lib/movementVerification";
 import {
@@ -60,6 +61,7 @@ import {
   trackerStarted,
   type SessionLifecycle,
 } from "@/lib/sessionLifecycle";
+import { awayTooLong, joinsAcrossGlance } from "@/lib/backgroundGlance";
 import {
   EMPTY_PREVIEW,
   createSealPreview,
@@ -181,6 +183,9 @@ export default function MoveSessionScreen() {
   const backgroundedAtRef = useRef<number | null>(null);
   const trackerGapAtRef = useRef<number | null>(null);
   const continuityBrokenRef = useRef(false);
+  /** A glance is over and the next accepted step has yet to join its two sides;
+   *  see `lib/backgroundGlance.ts`. */
+  const glanceRef = useRef(false);
   /**
    * Every time this session measures comes from here, never from `Date.now()`:
    * the wall clock read once at Start and advanced by a monotonic source, so a
@@ -248,7 +253,7 @@ export default function MoveSessionScreen() {
     setStartError(null);
     setSignal("unknown");
     showLocation(null);
-    clockRef.current = createSessionClock();
+    clockRef.current = createSessionClock(undefined, undefined, MAX_CLOCK_LAG_MS);
     draftScopeRef.current = captureVerificationScope(null);
     healthRef.current = null;
     apply(requested.lifecycle);
@@ -268,6 +273,7 @@ export default function MoveSessionScreen() {
       trackerGapAtRef.current = null;
       lastFixSeenAtRef.current = null;
       continuityBrokenRef.current = false;
+      glanceRef.current = false;
     };
     const unsubscribePrivacyReset = onVerificationPrivacyReset(() => {
       // Sign-out/reset/account replacement explicitly ends this evidence owner.
@@ -335,6 +341,12 @@ export default function MoveSessionScreen() {
           trackerGapAtRef.current = null;
           setStartError(null);
           markInterruption(null);
+        }
+        if (glanceRef.current) {
+          glanceRef.current = false;
+          if (prev && !joinsAcrossGlance(decision.segmentMeters, prev.timestamp, p.timestamp)) {
+            continuityBrokenRef.current = true;
+          }
         }
         if (continuityBrokenRef.current) {
           p = { ...p, breakBefore: true };
@@ -542,8 +554,8 @@ export default function MoveSessionScreen() {
          different facts that must not overwrite each other. */
       const state = lifecycleRef.current.state;
       if (state !== "active" && state !== "paused") return;
-      if (next === "active") clockRef.current.resume();
-      else clockRef.current.suspend();
+      const awayMs = next === "active" ? clockRef.current.resume() : null;
+      if (next !== "active") clockRef.current.suspend();
       const at = clockRef.current.now();
       if (next === "active") {
         const startedAt = backgroundedAtRef.current;
@@ -553,6 +565,10 @@ export default function MoveSessionScreen() {
         if (openGap !== null) trackerGapAtRef.current = openGap;
         else if (startedAt != null) recordGap(gapsRef.current, startedAt, at);
         backgroundedAtRef.current = null;
+        if (awayMs !== null) {
+          if (awayTooLong(awayMs)) continuityBrokenRef.current = true;
+          else glanceRef.current = true;
+        }
         healthRef.current?.rearm(at);
         /* Fixes can arrive again from here, so a later silent-toggle gap may
            not reach back across the pause or the background spell. */
@@ -562,11 +578,12 @@ export default function MoveSessionScreen() {
            at which it is sure to be running. */
         keepDraft();
         backgroundedAtRef.current = at;
-        continuityBrokenRef.current = true;
       }
     });
     return () => sub.remove();
   }, [keepDraft]);
+
+  useEffect(() => holdForWalk(), []);
 
   useEffect(() => {
     if (captureState !== "active") return;
@@ -768,6 +785,10 @@ export default function MoveSessionScreen() {
       ? presence === "locating" ? "Getting your first location." : "Your session starts when the signal is stable."
       : startError?.code === "permission_denied"
         ? "Location permission is needed to record your route."
+        : startError?.code === "precise_location_off"
+          ? "Your phone is sharing only the area you are in. Turn on precise location for MovenRun in Settings, then retry."
+        : startError?.code === "phone_clock_behind"
+          ? "Your phone's clock is behind, so GPS positions cannot be used. Turn on automatic date and time, then retry."
         : startError?.code === "services_off"
           ? "Location services are off. Turn them on, then retry."
           : startError?.code === "acquisition_timeout"
@@ -881,7 +902,7 @@ export default function MoveSessionScreen() {
         <Text style={styles.zoneNote}>
           {sealed
             ? "Loop closed on this phone. The trail ahead is open again. This is a preview and nothing is claimed."
-            : "Cross your own trail, or finish near where you started, to close a loop. This is a preview."}
+            : "Go around something and come back to your trail to close a loop. The same street there and back stays open. This is a preview."}
         </Text>
       </View> : null}
       </View>

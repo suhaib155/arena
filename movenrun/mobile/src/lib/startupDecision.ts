@@ -53,6 +53,13 @@ export interface StartupInput {
   serviceErrorAcknowledged: boolean;
 }
 
+/**
+ * How long an established player waits for the account service before the app
+ * opens anyway. The free server sleeps when idle and can take a minute to
+ * answer; the map, GPS and the saved game need none of it.
+ */
+export const RESTORE_WAIT_MS = 4_000;
+
 export interface StartupDecision {
   status: BootstrapStatus;
   route: StartupRoute;
@@ -78,7 +85,8 @@ function routeForStage(firstRun: FirstRunState): StartupRoute {
  * Order matters:
  *  1. Nothing renders before persisted state exists (no signed-out flash, no
  *     flash of empty gameplay data).
- *  2. Nothing renders while a stored session is still being restored.
+ *  2. Nothing renders while a stored session is still being restored. Past
+ *     first run the caller ends that wait after {@link RESTORE_WAIT_MS}.
  *  3. A restore that failed *transiently* only blocks a user who actually had
  *     a session (`mode: "signed_in"`); everyone else continues into the local
  *     experience rather than being held hostage by an unreachable backend.

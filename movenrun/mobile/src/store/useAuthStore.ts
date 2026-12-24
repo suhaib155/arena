@@ -15,6 +15,8 @@
  */
 import { create } from "zustand";
 import { clearPendingQueue, discardPendingVerifications, type ClearReason } from "@/services/verificationQueue";
+import { answerInTime } from "@/lib/answerInTime";
+import { doNotWaitForWalks, whenNoWalkIsOpen } from "@/services/walkInProgress";
 import type { DeletionOutcome } from "@/lib/accountDeletionCopy";
 import { setVerificationAccount } from "@/services/verificationPrivacy";
 import {
@@ -26,6 +28,7 @@ import {
   type PublicSessionSummary,
   type PublicUser,
   type PublicWallet,
+  type SessionRestoreResult,
 } from "../services/identityApi";
 import {
   restoreErrorCode,
@@ -85,6 +88,12 @@ interface AuthState {
   retryRestore: () => Promise<void>;
   /** User chose to continue into the local experience despite that failure. */
   acknowledgeRestoreError: () => void;
+  /**
+   * The restore is taking too long: open the app now, exactly as after an
+   * offline start the player continued past. The restore goes on behind it and
+   * its answer is applied when it comes.
+   */
+  continueWithoutWaiting: () => void;
   /**
    * Ask again, without interrupting, whether the stored session is valid.
    * Runs only after an unreachable-service restore the user already chose to
@@ -235,6 +244,10 @@ async function syncAccountState(
   }
 }
 
+/** A phone can lose a request without an error, and a restore that never ends
+ *  would keep sign-in waiting for good. Longer than the free server needs to wake. */
+const RESTORE_LIMIT_MS = 90_000;
+
 /**
  * Apply a restore outcome to the store. The mapping is the whole point:
  *  - restored  → signed in with server-derived state;
@@ -247,7 +260,9 @@ async function runRestore(
   client: IdentityApiClient,
   set: (partial: Partial<AuthState>) => void,
 ): Promise<void> {
-  const outcome = await client.restoreSession();
+  const outcome = await answerInTime<SessionRestoreResult>(client.restoreSession(), RESTORE_LIMIT_MS,
+    { kind: "unavailable", code: "service_unavailable" });
+  if (outcome.kind === "no-session" || outcome.kind === "rejected") await whenNoWalkIsOpen();
   const status = restoreKindToAuthStatus(outcome.kind);
   if (outcome.kind === "restored") {
     beginSessionGeneration();
@@ -327,7 +342,9 @@ async function settleRestoreInFlight(
 ): Promise<boolean> {
   const running = restoreInFlight;
   if (!running) return true;
+  const waitAgain = doNotWaitForWalks();
   await running.catch(() => {});
+  waitAgain();
   if (get().status === "signedIn") {
     // The restore found a live session; this sign-in has nothing to add.
     set({ operation: "idle" });
@@ -519,6 +536,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   acknowledgeRestoreError: () => set({ restoreErrorAcknowledged: true }),
+
+  continueWithoutWaiting: () => {
+    if (get().status !== "restoring") return;
+    set({ status: "unknown", operation: "idle", lastRestore: "unavailable",
+      restoreErrorCode: "service_unavailable", restoreErrorAcknowledged: true });
+  },
 
   resumeRestoreQuietly: async () => {
     const state = get();

@@ -151,7 +151,7 @@ test("the summary states each fact once, in the order a reader needs them", () =
   assert.match(screen, /\{gaps\}/);
   assert.match(screen, /!evidenceComplete \?/);
   assert.match(screen, /finishedSealLabel\(seal\)/);
-  assert.match(screen, /serverSealLabel\(verification\)/);
+  assert.match(screen, /LOOP_CHECK_NOTE/);
 });
 
 test("the capture celebration makes no geographic claim", () => {

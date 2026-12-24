@@ -15,7 +15,7 @@ import { MissionCard } from "@/components/MissionCard";
 import { MeterRow } from "@/components/MeterRow";
 import { DisplayHeading } from "@/components/DisplayHeading";
 import { spacing } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { useSessionStart } from "@/hooks/useSessionStart";
 import { tapFeedback } from "@/lib/haptics";
 import {
@@ -44,7 +44,7 @@ export default function TodayScreen() {
   const router = useRouter();
   const { dailyQuest, dailyCompletedToday } = useSessionStart();
 
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const selectedClubId = useGameStore((s) => s.selectedClubId);

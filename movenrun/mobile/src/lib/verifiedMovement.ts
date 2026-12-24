@@ -205,8 +205,9 @@ export function verificationLabel(state: VerificationState): string {
   }
 }
 
-/** Backend evaluation has three states and never establishes territory ownership. */
-export function serverSealLabel(state: VerificationState): string {
-  if (state.kind !== "verified" || state.sealed == null) return "Loop check not run";
-  return state.sealed ? "Server check: loop closed (preview rules)" : "Server check: open";
-}
+/**
+ * Where the loop answer comes from. The server still runs an older, looser
+ * check that also calls a walk there and back closed, so its verdict is not
+ * repeated beside the phone's: two answers about one route help nobody.
+ */
+export const LOOP_CHECK_NOTE = "Loops are checked on this phone for now";

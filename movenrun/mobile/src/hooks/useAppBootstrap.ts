@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { isBackendConfigured } from "@/services/identityApi";
-import { decideStartup, type StartupDecision } from "@/lib/startupDecision";
+import { decideStartup, RESTORE_WAIT_MS, type StartupDecision } from "@/lib/startupDecision";
 
 export function useAppBootstrap(): StartupDecision {
   const hydrated = useGameStore((s) => s._hydrated);
@@ -24,12 +24,22 @@ export function useAppBootstrap(): StartupDecision {
   const restoreErrorCode = useAuthStore((s) => s.restoreErrorCode);
   const serviceErrorAcknowledged = useAuthStore((s) => s.restoreErrorAcknowledged);
   const initialize = useAuthStore((s) => s.initialize);
+  const continueWithoutWaiting = useAuthStore((s) => s.continueWithoutWaiting);
 
   useEffect(() => {
     // `initialize` is idempotent at the store level, so a re-run of this effect
     // (fast refresh, remount) cannot start a second restore.
     void initialize();
   }, [initialize]);
+
+  /* A slow server must not hold the door for an established player. During first
+     run the account decides which screen comes next, so there the app waits. */
+  const waiting = hydrated && authStatus === "restoring" && firstRun.stage === "ready";
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(continueWithoutWaiting, RESTORE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, continueWithoutWaiting]);
 
   return decideStartup({
     hydrated,

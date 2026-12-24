@@ -15,7 +15,7 @@ const point = (x: number, y: number, index: number): TrackPoint => ({
   longitude: 77.5946 + x / (111320 * Math.cos(12.9716 * Math.PI / 180)),
   accuracy: 8, timestamp: T + Math.min(index, 4) * 10_000 + Math.max(0, index - 4) * 4_000,
 });
-const lasso = [[0, 0], [0, 60], [60, 60], [60, 30], [-30, 30]];
+const lasso = [[0, 0], [0, 90], [90, 90], [90, 30], [-30, 30]];
 const route = () => lasso.map(([x, y], index) => point(x, y, index));
 
 test("immutable Start, route, Pause, Resume, crossing has live/final break parity", () => {
