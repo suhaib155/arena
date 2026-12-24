@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Art } from "./Art";
 
@@ -17,11 +18,15 @@ const TOWN_RATIO = 800 / 1440;
 export function PageFoot() {
   const { width } = useWindowDimensions();
   const town = Math.round(Math.min(width, 560) * TOWN_RATIO);
+  /* A cloud is drawn only where all of it fits, never as a cut-off strip. */
+  const [height, setHeight] = useState(0);
+  const near = { size: 92, bottom: town + 34 };
+  const far = { size: 64, bottom: town + 78 };
   return (
-    <View style={[styles.root, { minHeight: town + 28 }]} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+    <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={[styles.root, { minHeight: town + 28 }]} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Image source={DAWN} style={styles.dawn} resizeMode="stretch" fadeDuration={0} />
-      <Art name="cloud" size={92} style={[styles.cloud, { left: -18, bottom: town + 34 }]} />
-      <Art name="cloud" size={64} style={[styles.cloud, { right: 26, bottom: town + 78 }]} />
+      {height >= near.bottom + near.size ? <Art name="cloud" size={near.size} style={[styles.cloud, { left: -18, bottom: near.bottom }]} /> : null}
+      {height >= far.bottom + far.size ? <Art name="cloud" size={far.size} style={[styles.cloud, { right: 26, bottom: far.bottom }]} /> : null}
       <Image source={TOWN} style={{ width: "100%", height: town }} resizeMode="cover" fadeDuration={0} />
     </View>
   );
