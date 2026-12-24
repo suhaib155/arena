@@ -9,7 +9,7 @@ import { ScalePress } from "@/components/ScalePress";
 import { Screen } from "@/components/Screen";
 import { StatStrip } from "@/components/StatStrip";
 import { colors, palette, radius, shadows, softTint, spacing, tones, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getLocalDateKey } from "@/lib/date";
 import {
   buildTerritoryAlerts,
@@ -52,7 +52,7 @@ const CATEGORY_ICON: Record<TerritoryAlert["category"], IoniconName> = {
 export default function TerritoryAlertsScreen() {
   const router = useRouter();
   const zones = useGameStore((s) => s.zones);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const lastActiveDay = useGameStore((s) => s.lastActiveDay);
 
   const summary = useMemo(
@@ -60,7 +60,7 @@ export default function TerritoryAlertsScreen() {
       buildTerritoryAlerts({
         zones,
         streak,
-        hasRecentActivity: lastActiveDay === getLocalDateKey(),
+        movedToday: lastActiveDay === getLocalDateKey(),
       }),
     [zones, streak, lastActiveDay],
   );

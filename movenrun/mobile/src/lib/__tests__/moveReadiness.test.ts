@@ -31,8 +31,12 @@ test("a rough-area grant cannot start a route and says where to change it", () =
   const r = resolveReadiness({ ...base(), permission: "approximate" });
   assert.equal(r.kind, "precise-required");
   assert.equal(r.canStartGps, false);
-  assert.equal(r.primaryLabel, "Open Settings");
+  assert.equal(r.primaryLabel, "Use precise location");
   assert.match(r.message, /precise location/);
+  const refused = resolveReadiness({ ...base(), permission: "approximate", preciseRefused: true });
+  assert.equal(refused.canStartGps, false);
+  assert.equal(refused.primaryLabel, "Open Settings");
+  assert.match(refused.message, /Settings/);
 });
 
 test("only the ready state may enable a real GPS start", () => {

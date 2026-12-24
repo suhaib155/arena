@@ -15,7 +15,7 @@ interface Step { title: string; detail: string; icon: IoniconName }
 const GUIDES: Record<EducationTopic, { title: string; color: string; steps: Step[] }> = {
   territory: { title: "Make your move", color: ink.green, steps: [
     { title: "Move", detail: "Start a move and explore the map.", icon: "walk-outline" },
-    { title: "Seal", detail: "Cross your trail or return near your start.", icon: "git-merge-outline" },
+    { title: "Seal", detail: "Go around something and come back to your trail.", icon: "git-merge-outline" },
     { title: "Build territory", detail: "Eligible routes can add or strengthen places on your map.", icon: "flag-outline" },
     { title: "Defend", detail: "Return to your places to keep them strong.", icon: "shield-checkmark-outline" },
   ] },

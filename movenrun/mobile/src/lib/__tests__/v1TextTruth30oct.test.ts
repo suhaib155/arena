@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { movementXpLabel, movementXpStatus, type MovementXpEntry } from "../movementXp";
-import { serverSealLabel, verificationLabel } from "../verifiedMovement";
+import { LOOP_CHECK_NOTE, verificationLabel } from "../verifiedMovement";
 import { sealPreviewLabel } from "../sealPreview";
 import { deferredFeatureFor } from "../releaseScope";
 
@@ -36,8 +36,7 @@ test("T2: the summary shows the XP status and no longer says Earn on save", () =
 
 test("T4 and T6: rejection and seal labels do not promise review or claimable land", () => {
   assert.equal(verificationLabel({ kind: "rejected" } as never), "Not eligible");
-  const sealed = serverSealLabel({ kind: "verified", sealed: true } as never);
-  assert.ok(!/\bsealed\b/i.test(sealed) && /preview rules/.test(sealed), sealed);
+  assert.ok(!/\bseal/i.test(LOOP_CHECK_NOTE) && /on this phone for now/.test(LOOP_CHECK_NOTE), LOOP_CHECK_NOTE);
   assert.ok(!/Needs review/.test(read("src/lib/verifiedMovement.ts")));
 });
 

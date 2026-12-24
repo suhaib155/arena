@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { ScalePress } from "@/components/ScalePress";
 import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
 import { buildWeeklyRecap } from "@/lib/weeklyRecap";
@@ -38,7 +38,7 @@ export default function EventZonesScreen() {
   const zones = useGameStore((s) => s.zones);
   const history = useGameStore((s) => s.history);
   const routeTrustHistory = useGameStore((s) => s.routeTrustHistory);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const timesDefended = useGameStore((s) => s.timesDefended);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const viewedRoutePassport = useGameStore((s) => s.viewedRoutePassport);

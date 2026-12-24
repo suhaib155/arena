@@ -46,6 +46,7 @@ export default function MoveStartScreen() {
   const [permission, setPermission] = useState<PermissionStatus>("checking");
   const [servicesOn, setServicesOn] = useState(true);
   const [requesting, setRequesting] = useState(false);
+  const [preciseRefused, setPreciseRefused] = useState(false);
 
   const refresh = useCallback(async () => {
     const [status, services] = await Promise.all([
@@ -79,6 +80,7 @@ export default function MoveStartScreen() {
     permission,
     locationServicesOn: servicesOn,
     blockedReason: null,
+    preciseRefused,
     online: true,
   });
 
@@ -96,9 +98,10 @@ export default function MoveStartScreen() {
     if (precise) {
       router.replace({ pathname: "/move/session", params: { mode: "gps" } });
     } else {
+      if (permission === "approximate") setPreciseRefused(true);
       await refresh();
     }
-  }, [refresh, router]);
+  }, [permission, refresh, router]);
 
   const openSettings = useCallback(() => {
     tapFeedback();
@@ -131,8 +134,9 @@ export default function MoveStartScreen() {
         return startGps();
       case "permission-required":
         return requestPermission();
-      case "permission-denied":
       case "precise-required":
+        return preciseRefused ? openSettings() : requestPermission();
+      case "permission-denied":
       case "location-unavailable":
         return openSettings();
       default:

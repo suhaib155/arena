@@ -32,11 +32,17 @@ export interface MoveTracker {
   stop(): void;
 }
 
-/** Ask for foreground permission. Returns true when granted. */
+/** Android 12 and later can grant only the area the player is in, 1 to 3 km
+ *  wide. The library still calls that "granted", but no route can come of it. */
+function isApproximateOnly(res: Location.LocationPermissionResponse): boolean {
+  return res.status === "granted" && res.android?.accuracy === "coarse";
+}
+
+/** Ask for foreground permission. Returns true when precise location is granted. */
 export async function requestForegroundPermission(): Promise<boolean> {
   try {
     const res = await Location.requestForegroundPermissionsAsync();
-    return res.status === "granted";
+    return res.status === "granted" && !isApproximateOnly(res);
   } catch {
     return false;
   }
@@ -58,9 +64,8 @@ export type ForegroundPermission = "granted" | "approximate" | "denied" | "undet
 export async function getForegroundPermissionStatus(): Promise<ForegroundPermission> {
   try {
     const res = await Location.getForegroundPermissionsAsync();
-    /* Android 12 lets a player allow only a rough area. A route drawn from
-       fixes a kilometre wide would be fiction, so that grant is its own state. */
-    if (res.status === "granted") return res.android?.accuracy === "coarse" ? "approximate" : "granted";
+    if (isApproximateOnly(res)) return "approximate";
+    if (res.status === "granted") return "granted";
     if (res.status === "denied") return "denied";
     return "undetermined";
   } catch {
@@ -113,6 +118,7 @@ export class GpsTracker implements MoveTracker {
       if (!(await Location.hasServicesEnabledAsync())) throw new TrackerStartError("services_off");
       const permission = await Location.getForegroundPermissionsAsync();
       if (permission.status !== "granted") throw new TrackerStartError("permission_denied");
+      if (isApproximateOnly(permission)) throw new TrackerStartError("precise_location_off");
       gpsTimings.permission();
       if (generation !== this.generation) throw new TrackerStartError("cancelled");
       await this.watch.start(onPoint, onError, (state) => {

@@ -16,7 +16,7 @@ import { StatCard } from "@/components/StatCard";
 import { XPBar } from "@/components/XPBar";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, fonts, iconTile, ink, palette, pressFade, radius, shadows, spacing, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { landName, nextLandAddition } from "@/lib/land";
 import { getLevelInfo } from "@/lib/leveling";
@@ -49,7 +49,7 @@ export default function ProfileScreen() {
   const replayGuard = useRef(createTapGuard(1200)).current;
 
   const totalXp = useGameStore((s) => s.totalXp);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const timesDefended = useGameStore((s) => s.timesDefended);

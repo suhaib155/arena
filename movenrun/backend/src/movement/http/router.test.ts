@@ -157,7 +157,9 @@ for (const count of [2049, 5000, 10000]) {
       assert.equal(result.verification.distanceMeters, Math.round(preview.distanceMeters));
       assert.deepEqual(measured[0], { ...evidence.observations, session });
       const final = evaluateSealing({ session, points });
-      assert.equal(final.events.filter((event) => event.method === "self_cross").length, preview.preview.sealedLoops);
+      /* The server's own check. The phone's loop count answers a stricter
+         question (docs/ENCLOSED_LOOP.md) and is never sent, so it is not compared. */
+      assert.equal(final.events.filter((event) => event.method === "self_cross").length, 1);
       const record = await repository.findByUserSession("user-a", sessionId);
       assert.equal(record?.sealEventCount, final.events.length);
       const replay = await client.submit(request);

@@ -108,7 +108,7 @@ interface MovenMapProps {
   /** Session pauses, so the drawn line breaks where the measured route does. */
   pauses?: PauseSource;
   /**
-   * Rings the recorded path enclosed, already validated by `lib/loopGeometry`.
+   * Rings the enclosed-loop rule accepted, from `lib/loopGeometry`.
    * Disposable review geometry: held in memory only. Omit for no fill.
    */
   loops?: readonly LoopRing[];

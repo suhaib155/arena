@@ -1,15 +1,16 @@
 import { createGpsAcquisition, inspectFix, ON_FOOT_POLICY } from "@movenrun/shared/measurement";
 import { acquisitionFixState, type GpsAcquisitionState } from "./gpsAcquisitionState";
 import type { TrackPoint } from "./geo";
+import { MAX_CLOCK_LAG_MS } from "./sessionClock";
 
-export type TrackerStartErrorCode = "permission_denied" | "services_off" |
-  "acquisition_timeout" | "tracker_error" | "cancelled";
+export type TrackerStartErrorCode = "permission_denied" | "precise_location_off" | "services_off" |
+  "acquisition_timeout" | "phone_clock_behind" | "tracker_error" | "cancelled";
 export class TrackerStartError extends Error {
   constructor(readonly code: TrackerStartErrorCode) {
     super(code); this.name = "TrackerStartError";
   }
   get settingsRelevant(): boolean {
-    return this.code === "permission_denied" || this.code === "services_off";
+    return this.code === "permission_denied" || this.code === "precise_location_off" || this.code === "services_off";
   }
 }
 export interface ForegroundWatchDeps {
@@ -91,7 +92,8 @@ export class AcquiredForegroundWatch {
       const display = (point: TrackPoint, now: number) => {
         if (inspectFix(null, point, now).accepted) onDisplayFix?.(point);
       };
-      run.timer = setTimeout(() => fail(new TrackerStartError("acquisition_timeout")),
+      let clockBehind = false;
+      run.timer = setTimeout(() => fail(new TrackerStartError(clockBehind ? "phone_clock_behind" : "acquisition_timeout")),
         ON_FOOT_POLICY.acquisitionTimeoutMs);
       const acquired = (point: TrackPoint, now: number) => {
         if (run.phase !== "acquiring") return;
@@ -123,7 +125,12 @@ export class AcquiredForegroundWatch {
         if (run.phase === "active" && !run.sub) { onPoint(point); return; }
         if (run.phase !== "acquiring") return;
         this.deps.acquisitionSample?.(point);
-        const now = (this.deps.now ?? Date.now)();
+        /* A phone clock a few seconds slow is read as the fix's own time; one
+           further behind refuses every fix, and must not be blamed on the sky. */
+        const phone = (this.deps.now ?? Date.now)();
+        const ahead = point.timestamp - phone;
+        clockBehind = ahead > MAX_CLOCK_LAG_MS;
+        const now = ahead > 0 && !clockBehind ? point.timestamp : phone;
         onState?.(acquisitionFixState(point, now));
         /* Every drawable warm-up fix centres the map, not only the qualifying
            one. Waiting for the policy would leave the player looking at an

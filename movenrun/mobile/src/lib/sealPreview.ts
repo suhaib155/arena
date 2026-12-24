@@ -1,32 +1,20 @@
 /**
- * The live sealing preview — what the player can see while they are moving.
+ * Loops, as the player sees them: while moving, and on the summary.
  *
  * This is **guidance, not authority.** It exists so the mechanic is
- * understandable in the moment: you can see that your trail is still open, that
- * a loop just closed, that you are back near where you started. The server
- * recomputes all of it from verified evidence afterwards, and that recomputation
- * is the answer that counts.
- *
- * ## Why it can still be trusted to be consistent
- *
- * There is no second algorithm here. Every geometric decision comes from
- * `@movenrun/shared/sealing`, the same module the backend runs, fed the same
- * pauses from the same session provenance. What differs is the *evidence*, and
- * only the evidence: the phone feeds fixes its own tracker accepted, and the
- * server feeds the fixes it verified. Given identical points the two agree
- * exactly, and a test asserts it rather than assuming it.
- *
- * That difference is why the preview is never presented as final. A route the
- * tracker liked can still be refused by the server, and a loop the player
- * watched close can turn out not to have been submitted at all.
- *
- * ## Provisional by design
- *
- * The phone applies the v1 closing rules (self-crossing, or finishing near the
- * start). The stricter gameplay rules a server may apply later (a minimum
- * area, no out-and-back or spur loops) are not run here, so "loop closed" is a
- * statement about the shape on this phone and never a promise that ground is
+ * understandable in the moment: your trail is still open, a loop just closed,
+ * going back to your start would close one. It never promises that ground is
  * claimed, banked or kept.
+ *
+ * ## One answer
+ *
+ * There is no geometry here. The live line, the summary sentence and the local
+ * capture all ask `@movenrun/shared/enclosedLoop` whether the route enclosed
+ * ground, over the same accepted fixes and the same pauses. Walking up and
+ * down one street, a short stroll to a bench and standing still do not.
+ *
+ * The server keeps its own older check (`@movenrun/shared/sealing`), which
+ * asks a looser question and decides nothing the player is shown.
  *
  * ## What it deliberately does not do
  *
@@ -36,10 +24,9 @@
  * no penalty language, because an unsealed route is an ordinary route and
  * nobody should be moving unsafely to close one.
  */
-import { haversineMeters } from "@movenrun/shared/geo";
+import { createLoopWatch, evaluateEnclosedLoop } from "@movenrun/shared/enclosedLoop";
 import { createCanonicalEvidence, type EvidenceStatus, type CanonicalEvidence } from "@movenrun/shared/evidence";
 import {
-  evaluateSealing,
   sealingRulesFor,
   type PauseSource,
   type SealingRules,
@@ -52,7 +39,7 @@ import type { TrackPoint } from "./geo";
 export interface SealPreview {
   /** Loops closed so far in this session. */
   sealedLoops: number;
-  /** Whether finishing here would close the route by coming home. */
+  /** Whether going back to the start from here would close a loop. */
   nearStart: boolean;
 }
 
@@ -92,34 +79,18 @@ export function createSealPreview(
 
 function tracker(rules: SealingRules, pauses: PauseSource): SealPreviewTracker {
   const evidence = createCanonicalEvidence<TrackPoint>(rules, pauses);
-  let first: TrackPoint | null = null;
-  let sealedLoops = 0;
-  let nearStart = false;
-  /* The player has to leave the radius before returning to it means anything.
-     Without this, every session would open by telling the player they were
-     already home — true, useless, and the opposite of glanceable. */
-  let hasLeft = false;
+  const loops = createLoopWatch(pauses);
 
   return {
     push(point: TrackPoint): boolean {
-      const result = evidence.push(point);
-      const closed = result.closed;
-      if (closed) sealedLoops = evidence.events.length;
-      if (!result.represented) { nearStart = false; return false; }
-      if (first === null) {
-        first = point;
-        return closed;
-      }
-      const distance = haversineMeters(first, point);
-      if (distance > rules.returnRadiusMeters) hasLeft = true;
-      nearStart = hasLeft && distance <= rules.returnRadiusMeters;
-      return closed;
+      if (!evidence.push(point).represented) return false;
+      return loops.grew(evidence.snapshot());
     },
     get preview(): SealPreview {
-      return { sealedLoops, nearStart };
+      return { sealedLoops: loops.loops, nearStart: loops.homeCloses };
     },
     snapshot: () => evidence.snapshot(),
-    clear() { evidence.clear(); first = null; sealedLoops = 0; nearStart = false; },
+    clear() { evidence.clear(); loops.clear(); },
     get evidenceStatus() { return evidence.status; },
     get distanceMeters() { return evidence.distanceMeters; },
     get evidenceStats() { return evidence.stats; },
@@ -137,9 +108,8 @@ function tracker(rules: SealingRules, pauses: PauseSource): SealPreviewTracker {
  */
 export function sealPreviewLabel(preview: SealPreview): string {
   const loops = preview.sealedLoops;
-  if (loops === 0) return preview.nearStart ? "Finish here to close the loop" : "Open route";
-  const closed = loops === 1 ? "1 loop closed" : `${loops} loops closed`;
-  return preview.nearStart ? `${closed} · finish here to close` : closed;
+  if (loops === 0) return preview.nearStart ? "Close the loop at your start" : "Open route";
+  return loops === 1 ? "1 loop closed" : `${loops} loops closed`;
 }
 
 /**
@@ -156,7 +126,7 @@ export function sealPreviewAnnouncement(
   if (next.sealedLoops > previous.sealedLoops) {
     return next.sealedLoops === 1 ? "Loop closed" : `${next.sealedLoops} loops closed`;
   }
-  if (next.nearStart && !previous.nearStart) return "Back near your start";
+  if (next.nearStart && !previous.nearStart) return "Near your start. Walk back to it to close the loop.";
   return null;
 }
 
@@ -165,19 +135,18 @@ export function sealPreviewAnnouncement(
 /**
  * What the summary screen says about a route that has ended.
  *
- * Deliberately three booleans and a count rather than the engine's full
- * evaluation: the summary has no use for route slices, and a screen that held
- * them would be one more place a closure's location could end up.
+ * Deliberately no shapes: a screen that held them here would be one more place
+ * a loop's location could end up.
  */
 export interface FinishedSeal {
   sealed: boolean;
-  /** Loops closed mid-session by cutting the trail. */
+  /** Loops that enclosed ground. */
   loops: number;
-  /** Whether the route also closed by finishing near its own start. */
-  cameHome: boolean;
+  /** The route came back on itself, but GPS was too weak to see a loop in it. */
+  weakSignal: boolean;
 }
 
-export const UNSEALED: FinishedSeal = { sealed: false, loops: 0, cameHome: false };
+export const UNSEALED: FinishedSeal = { sealed: false, loops: 0, weakSignal: false };
 
 /**
  * Evaluate a finished route once, locally.
@@ -194,22 +163,10 @@ export const UNSEALED: FinishedSeal = { sealed: false, loops: 0, cameHome: false
 export function sealFinishedRoute(finished: {
   points: readonly TrackPoint[];
   session?: SessionMetadata;
-  evidenceStatus?: EvidenceStatus;
 }): FinishedSeal | null {
-  if (!finished.session) return null;
-  const evaluation = evaluateSealing({
-    session: finished.session,
-    points: finished.points,
-    heldCells: null,
-  });
-  if (evaluation.status !== "evaluated") return null;
-  const loops = evaluation.events.filter((e) => e.method === "self_cross").length;
-  const cameHome = finished.evidenceStatus !== "capacity_limited" && evaluation.methods.includes("return_to_start");
-  return {
-    sealed: loops > 0 || cameHome,
-    loops,
-    cameHome,
-  };
+  if (!finished.session || sealingRulesFor(finished.session.rulesVersion) === null) return null;
+  const result = evaluateEnclosedLoop(finished.points, finished.session.pauses);
+  return { sealed: result.enclosed, loops: result.loops.length, weakSignal: result.weakSignal };
 }
 
 /**
@@ -221,10 +178,10 @@ export function sealFinishedRoute(finished: {
  */
 export function finishedSealLabel(seal: FinishedSeal | null): string {
   if (seal === null) return "Route not evaluated";
-  if (!seal.sealed) return "Open route — this one stayed open";
-  const parts: string[] = [];
-  if (seal.loops === 1) parts.push("1 loop closed");
-  else if (seal.loops > 1) parts.push(`${seal.loops} loops closed`);
-  if (seal.cameHome) parts.push(parts.length > 0 ? "finished near your start" : "Finished near your start");
-  return parts.join(" · ");
+  if (!seal.sealed) {
+    return seal.weakSignal
+      ? "Open route: GPS was too weak to see a loop"
+      : "Open route: this one stayed open";
+  }
+  return seal.loops === 1 ? "1 loop closed" : `${seal.loops} loops closed`;
 }

@@ -35,6 +35,8 @@ export interface ReadinessInput {
   /** An existing start validation is blocking (anti-cheat / not-ready). When
    *  set, nothing else can enable Start. */
   blockedReason: string | null;
+  /** The player was already asked for precise location and kept approximate. */
+  preciseRefused?: boolean;
   /** Online status. GPS is on-device, so offline never *blocks* a session —
    *  it is surfaced as context only (see `offlineNote`). */
   online: boolean;
@@ -144,7 +146,7 @@ export function resolveReadiness(input: ReadinessInput): Readiness {
          worse than a blunt one: it is the screen the user reads to decide, and
          being wrong there is not a copy bug. */
       message:
-        "MovenRun uses your location only during an active foreground movement session, never in the background. When you're signed in, saving a session sends that session's route to MovenRun to verify the distance.",
+        "MovenRun uses your location while the app is open on your screen: during a move, and when you open Home or Map, to centre the map. It works in the foreground only, never in the background. When you're signed in, saving a session sends that session's route to MovenRun to verify the distance.",
       primaryLabel: "Allow Location",
       canStartGps: false,
       offerDemo: true,
@@ -154,18 +156,19 @@ export function resolveReadiness(input: ReadinessInput): Readiness {
     };
   }
 
-  // 6. Allowed, but only roughly — a route needs the precise position.
+  // 6. Only the area is shared: the map works, a route cannot.
   if (input.permission === "approximate") {
     return {
       kind: "precise-required",
-      title: "Turn on precise location",
-      message:
-        "Your phone shares only a rough area with MovenRun, so a route can't be drawn. In Settings, open Permissions, then Location, and switch on precise location.",
-      primaryLabel: "Open Settings",
+      title: "Precise location needed",
+      message: input.preciseRefused
+        ? "Your phone is sharing only the area you are in, so no route can be drawn. In Settings, open Permissions, then Location, and turn on precise location."
+        : "Your phone is sharing only the area you are in. MovenRun needs precise location to draw your route.",
+      primaryLabel: input.preciseRefused ? "Open Settings" : "Use precise location",
       canStartGps: false,
       offerDemo: true,
       tone: "warning",
-      icon: "location-outline",
+      icon: "locate-outline",
       offlineNote,
     };
   }

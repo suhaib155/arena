@@ -120,7 +120,7 @@ export default function WelcomeScreen() {
         <View style={styles.actions}>
           <Button label="Start playing" icon="walk" disabled={locked} onPress={() => { void onStartPlaying(); }} />
           {backendConfigured ? (
-            <SignInOptions compact confirmStart={confirmStart} onBusyChange={setFormBusy} />
+            <SignInOptions compact agreed={accepted} confirmStart={confirmStart} onBusyChange={setFormBusy} />
           ) : (
             <Text style={styles.note}>Progress sync is unavailable. You can still start moving.</Text>
           )}

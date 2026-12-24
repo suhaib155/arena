@@ -3,9 +3,8 @@
  *
  * Two claims are worth more than all the rest here, and both are about what the
  * app must NOT do. The preview must not be a second implementation of the
- * geometry — the server's answer and the player's must come from one module, or
- * they will drift and the player will be told they closed a loop the server
- * never saw. And an unsealed route must not quietly claim ground, which is what
+ * geometry: the live line, the summary and the capture must come from one
+ * module, or the player is told they closed a loop the summary never saw. And an unsealed route must not quietly claim ground, which is what
  * the app did before this change and is the exact thing the mechanic forbids.
  */
 import { test } from "node:test";
@@ -14,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { SESSION_RULES_VERSION, type PauseInterval, type SessionMetadata } from "@movenrun/shared/session";
-import { evaluateSealing } from "@movenrun/shared/sealing";
+import { evaluateEnclosedLoop } from "@movenrun/shared/enclosedLoop";
 
 import {
   EMPTY_PREVIEW,
@@ -41,7 +40,14 @@ const M_PER_DEG_LAT = 111_320;
 const M_PER_DEG_LON = M_PER_DEG_LAT * Math.cos((ORIGIN.latitude * Math.PI) / 180);
 const T0 = 1_756_000_000_000;
 
-function route(offsets: readonly (readonly [number, number])[]): TrackPoint[] {
+/** A fix every 20 m or so along the corners, one every ten seconds. */
+function route(corners: readonly (readonly [number, number])[]): TrackPoint[] {
+  const offsets: (readonly [number, number])[] = [corners[0]!];
+  for (let i = 1; i < corners.length; i++) {
+    const [ax, ay] = corners[i - 1]!, [bx, by] = corners[i]!;
+    const parts = Math.ceil(Math.hypot(bx - ax, by - ay) / 20);
+    for (let q = 1; q <= parts; q++) offsets.push([ax + ((bx - ax) * q) / parts, ay + ((by - ay) * q) / parts]);
+  }
   return offsets.map(([e, n], i) => ({
     latitude: ORIGIN.latitude + n / M_PER_DEG_LAT,
     longitude: ORIGIN.longitude + e / M_PER_DEG_LON,
@@ -64,10 +70,10 @@ function session(over: Partial<SessionMetadata> = {}): SessionMetadata {
 /** Up, round, and back across the line you came up. */
 const LASSO = [
   [0, 0],
-  [0, 60],
-  [60, 60],
-  [60, 30],
-  [-30, 30],
+  [0, 160],
+  [160, 160],
+  [160, 60],
+  [-40, 60],
 ] as const;
 
 /** Straight out and never back. */
@@ -78,8 +84,8 @@ const OPEN = [
   [540, 0],
 ] as const;
 
-/** Out and home again, without ever cutting the trail. */
-const THERE_AND_BACK = [
+/** Round a block and home again, without ever cutting the trail. */
+const ROUND = [
   [0, 0],
   [0, 400],
   [300, 400],
@@ -87,54 +93,41 @@ const THERE_AND_BACK = [
   [40, 40],
 ] as const;
 
+/** Up a street and back down the same one. */
+const THERE_AND_BACK = [
+  [0, 0],
+  [0, 400],
+  [2, 400],
+  [2, 0],
+] as const;
+
 /* ── one algorithm, two callers ───────────────────────────────────────────── */
 
-test("the live preview and the whole-route evaluation agree, point for point", () => {
-  /* If these ever diverge, a player watches a loop close that the server never
-     sees. They agree because there is one implementation, not two that were
-     checked against each other once. */
-  for (const shape of [LASSO, OPEN, THERE_AND_BACK]) {
-    const points = route(shape as readonly (readonly [number, number])[]);
+test("the live line, the summary and the shared rule agree", () => {
+  for (const [shape, loops] of [[LASSO, 1], [ROUND, 1], [OPEN, 0], [THERE_AND_BACK, 0]] as const) {
+    const points = route(shape);
     const tracker = createSealPreview(SESSION_RULES_VERSION, [])!;
     let closures = 0;
     for (const p of points) if (tracker.push(p)) closures += 1;
-
-    const authoritative = evaluateSealing({ session: session(), points });
-    const crossings = authoritative.events.filter((e) => e.method === "self_cross").length;
-    assert.equal(closures, crossings, `preview and authority disagree on ${JSON.stringify(shape)}`);
-    assert.equal(tracker.preview.sealedLoops, crossings);
+    assert.equal(closures, loops, `live count for ${JSON.stringify(shape)}`);
+    assert.equal(tracker.preview.sealedLoops, loops);
+    assert.equal(sealFinishedRoute({ points: tracker.snapshot(), session: session() })!.loops, loops);
+    assert.equal(evaluateEnclosedLoop(points).loops.length, loops);
   }
 });
 
-test("a pause breaks the preview exactly where it breaks the verified route", () => {
-  const points = route(LASSO);
-  const pauses: PauseInterval[] = [
-    { startedAt: points[3]!.timestamp + 1_000, endedAt: points[4]!.timestamp - 1_000 },
-  ];
-  const tracker = createSealPreview(SESSION_RULES_VERSION, pauses)!;
-  let closures = 0;
-  for (const p of points) if (tracker.push(p)) closures += 1;
-  assert.equal(closures, 0, "the preview drew a line across a pause");
-
-  const authoritative = evaluateSealing({ session: session({ pauses }), points });
-  assert.equal(authoritative.events.filter((e) => e.method === "self_cross").length, 0);
-});
-
-test("the preview reads the live pause list, so a pause mid-session still breaks it", () => {
-  /* The lifecycle appends a pause while the session runs. The preview was built
-     before that pause existed and must still honour it — a scanner holding a
-     snapshot would keep drawing lines across a gap the player had declared. */
-  const points = route(LASSO);
+test("a pause breaks the loop live and on the summary, even one added while the walk runs", () => {
+  const points = route(ROUND);
+  const middle = Math.floor(points.length / 2);
   const pauses: PauseInterval[] = [];
   const tracker = createSealPreview(SESSION_RULES_VERSION, pauses)!;
   let closures = 0;
   points.forEach((p, i) => {
-    if (i === 4) {
-      pauses.push({ startedAt: points[3]!.timestamp + 1_000, endedAt: p.timestamp - 1_000 });
-    }
+    if (i === middle) pauses.push({ startedAt: points[i - 1]!.timestamp + 1_000, endedAt: p.timestamp - 1_000 });
     if (tracker.push(p)) closures += 1;
   });
-  assert.equal(closures, 0, "a pause added mid-session did not break the preview");
+  assert.equal(closures, 0, "the preview drew a line across a pause");
+  assert.equal(sealFinishedRoute({ points, session: session({ pauses }) })!.sealed, false);
 });
 
 test("an unknown rules version gives no preview at all, rather than a guess", () => {
@@ -145,19 +138,15 @@ test("an unknown rules version gives no preview at all, rather than a guess", ()
 
 /* ── coming home ──────────────────────────────────────────────────────────── */
 
-test("the near-start hint only appears once the player has actually left", () => {
-  /* Standing on the start line is not coming home. Without this the app would
-     open every session by telling the player they were already there. */
-  const tracker = createSealPreview(SESSION_RULES_VERSION, [])!;
-  const away = route([[0, 0], [20, 0], [60, 0]]);
-  for (const p of away) tracker.push(p);
-  assert.equal(tracker.preview.nearStart, false, "never left, yet reported near start");
-
-  for (const p of route([[900, 0], [1000, 0]])) tracker.push(p);
-  assert.equal(tracker.preview.nearStart, false);
-
-  tracker.push(route([[40, 0]])[0]!);
-  assert.equal(tracker.preview.nearStart, true, "came back and was not told");
+test("the start is suggested only where going back to it would close a loop", () => {
+  const live = (corners: readonly (readonly [number, number])[]) => {
+    const tracker = createSealPreview(SESSION_RULES_VERSION, [])!;
+    for (const p of route(corners)) tracker.push(p);
+    return tracker.preview;
+  };
+  assert.equal(live([[0, 0], [60, 0]]).nearStart, false, "never left, yet reported near start");
+  assert.equal(live([[0, 0], [600, 0], [600, 2], [100, 2]]).nearStart, false, "doubling back closes nothing");
+  assert.deepEqual(live([[0, 0], [250, 0], [250, 160], [0, 160], [0, 110]]), { sealedLoops: 0, nearStart: true });
 });
 
 /* ── the words the player sees ────────────────────────────────────────────── */
@@ -170,16 +159,18 @@ test("every live label describes the route, never territory or reward", () => {
     sealPreviewLabel({ sealedLoops: 3, nearStart: true }),
     finishedSealLabel(null),
     finishedSealLabel(UNSEALED),
-    finishedSealLabel({ sealed: true, loops: 2, cameHome: true }),
+    finishedSealLabel({ sealed: true, loops: 2, weakSignal: false }),
+    finishedSealLabel({ sealed: false, loops: 0, weakSignal: true }),
   ];
   assert.deepEqual(labels, [
     "Open route",
-    "Finish here to close the loop",
+    "Close the loop at your start",
     "1 loop closed",
-    "3 loops closed · finish here to close",
+    "3 loops closed",
     "Route not evaluated",
-    "Open route — this one stayed open",
-    "2 loops closed · finished near your start",
+    "Open route: this one stayed open",
+    "2 loops closed",
+    "Open route: GPS was too weak to see a loop",
   ]);
 
   const joined = labels.join(" ").toLowerCase();
@@ -201,7 +192,7 @@ test("a screen reader hears a closure once, not on every fix", () => {
   assert.equal(sealPreviewAnnouncement(open, sealed), "Loop closed");
   assert.equal(sealPreviewAnnouncement(sealed, sealed), null, "it repeated itself");
   assert.equal(sealPreviewAnnouncement(sealed, { sealedLoops: 2, nearStart: false }), "2 loops closed");
-  assert.equal(sealPreviewAnnouncement(open, { sealedLoops: 0, nearStart: true }), "Back near your start");
+  assert.equal(sealPreviewAnnouncement(open, { sealedLoops: 0, nearStart: true }), "Near your start. Walk back to it to close the loop.");
   assert.equal(
     sealPreviewAnnouncement({ sealedLoops: 0, nearStart: true }, { sealedLoops: 0, nearStart: true }),
     null,
@@ -212,13 +203,15 @@ test("a screen reader hears a closure once, not on every fix", () => {
 
 test("a finished route reports what it did, and null when it cannot be read", () => {
   const lasso = sealFinishedRoute({ points: route(LASSO), session: session() })!;
-  assert.deepEqual(lasso, { sealed: true, loops: 1, cameHome: true });
+  assert.deepEqual(lasso, { sealed: true, loops: 1, weakSignal: false });
 
   const open = sealFinishedRoute({ points: route(OPEN), session: session() })!;
-  assert.deepEqual(open, { sealed: false, loops: 0, cameHome: false });
+  assert.deepEqual(open, { sealed: false, loops: 0, weakSignal: false });
 
-  const home = sealFinishedRoute({ points: route(THERE_AND_BACK), session: session() })!;
-  assert.deepEqual(home, { sealed: true, loops: 0, cameHome: true });
+  const round = sealFinishedRoute({ points: route(ROUND), session: session() })!;
+  assert.deepEqual(round, { sealed: true, loops: 1, weakSignal: false });
+  const back = sealFinishedRoute({ points: route(THERE_AND_BACK), session: session() })!;
+  assert.deepEqual(back, { sealed: false, loops: 0, weakSignal: false });
 
   /* Null is "unknown", and unknown must never read as permission. */
   assert.equal(sealFinishedRoute({ points: route(LASSO) }), null);
@@ -234,7 +227,7 @@ test("the finished result carries no coordinate and no route slice", () => {
   for (const fragment of ["12.97", "77.59", "latitude", "longitude", "Index", "closure", "fraction"]) {
     assert.ok(!serialized.includes(fragment), `the summary seal carries ${fragment}`);
   }
-  assert.deepEqual(Object.keys(seal!).sort(), ["cameHome", "loops", "sealed"]);
+  assert.deepEqual(Object.keys(seal!).sort(), ["loops", "sealed", "weakSignal"]);
 });
 
 /* ── the contradiction this PR closes ─────────────────────────────────────── */
@@ -312,20 +305,13 @@ test("the phone has no sealing geometry of its own", () => {
   /* A second implementation is how the preview and the authority start
      disagreeing. Every geometric decision must come from the shared module. */
   const adapter = code(join(SRC, "lib", "sealPreview.ts"));
-  assert.match(adapter, /from "@movenrun\/shared\/sealing"/);
+  assert.match(adapter, /from "@movenrun\/shared\/enclosedLoop"/);
   for (const ownMath of [
     "Math.atan2", "segmentCrossing", "denominator", "crossProduct", "intersect",
     "* Math.PI / 180", "6371000", "6_371_000",
   ]) {
     assert.ok(!adapter.includes(ownMath), `the preview does its own geometry: ${ownMath}`);
   }
-  /* The radius comes from the session's rules, never from a literal here. A
-     second copy of 150 is how the phone and the server start disagreeing about
-     what "coming home" means. */
-  assert.ok(
-    (adapter.match(/rules\.returnRadiusMeters/g) ?? []).length >= 2,
-    "the preview does not read the radius from the rules",
-  );
   assert.ok(!/\b150\b/.test(adapter), "the preview hardcodes a seal radius");
 
   for (const file of [join(APP, "move", "session.tsx"), join(APP, "move", "summary.tsx")]) {
@@ -334,7 +320,7 @@ test("the phone has no sealing geometry of its own", () => {
        scratch would use none of them, so the vocabulary of segment geometry is
        forbidden here too. A screen that needs a crossing asks the domain. */
     for (const ownMath of [
-      "segmentCrossing", "createSealScanner", "evaluateSealing", "denominator",
+      "segmentCrossing", "createSealScanner", "evaluateSealing", "evaluateEnclosedLoop", "denominator",
       "crossProduct", "Math.atan2", "intersect", "haversine", "6371000", "6_371_000",
     ]) {
       assert.ok(!src.includes(ownMath), `${file} does its own route geometry: ${ownMath}`);

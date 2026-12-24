@@ -10,7 +10,7 @@ import { Screen } from "@/components/Screen";
 import { StatStrip } from "@/components/StatStrip";
 import { XPBar } from "@/components/XPBar";
 import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { buildWeeklyRecap, type MomentumTone } from "@/lib/weeklyRecap";
 import { buildRecapView } from "@/lib/recapView";
@@ -36,7 +36,7 @@ export default function WeeklyRecapScreen() {
   const history = useGameStore((s) => s.history);
   const routeTrustHistory = useGameStore((s) => s.routeTrustHistory);
   const zones = useGameStore((s) => s.zones);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const selectedClub = getClubById(useGameStore((s) => s.selectedClubId));
 
   const recap = useMemo(

@@ -18,7 +18,7 @@ import { Land } from "@/components/Land";
 import { LevelRing } from "@/components/LevelRing";
 import { StreakWeek } from "@/components/StreakWeek";
 import { colors, fonts, radius, shadows, spacing, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { useSessionStart } from "@/hooks/useSessionStart";
 import { getLevelInfo } from "@/lib/leveling";
 import { tapFeedback } from "@/lib/haptics";
@@ -50,7 +50,7 @@ export default function TodayScreen() {
   const { height } = useWindowDimensions();
   const { dailyQuest, dailyCompletedToday } = useSessionStart();
 
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const selectedClubId = useGameStore((s) => s.selectedClubId);

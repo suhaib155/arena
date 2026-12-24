@@ -276,7 +276,7 @@ test("first-run completion has exactly one source of truth", () => {
   assert.match(src, /firstRun: FirstRunState/);
   assert.match(src, /migrateFirstRun\(/, "persisted state migrates into the new model");
   // The transient hydration flag stays out of storage.
-  assert.match(src, /partialize:\s*\(\{\s*_hydrated,\s*\.\.\.rest\s*\}\)/);
+  assert.match(src, /partialize:\s*\(\{\s*_hydrated,\s*_loadFailed,\s*\.\.\.rest\s*\}\)/);
 });
 
 test("Reset progress preserves first-run state (and never signs the user out)", () => {

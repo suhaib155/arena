@@ -11,8 +11,10 @@ import { decideConsentGate } from "@/lib/legalConsent";
  */
 const checkedThisStart = new Set<string>();
 
-/** Screens the consent screen must not open over: first run and itself. */
-const QUIET_PATHS = ["/welcome", "/opening", "/onboarding", "/consent", "/legal"];
+/** Screens the consent screen must not open over: first run, itself, and a
+ *  running walk or mission with its result. It asks on the next screen instead. */
+const QUIET_PATHS = ["/welcome", "/opening", "/onboarding", "/consent", "/legal",
+  "/move", "/active", "/result"];
 
 export function useLegalConsentGate() {
   const router = useRouter();
@@ -29,15 +31,21 @@ export function useLegalConsentGate() {
     if (checkedThisStart.has(userId)) return;
     checkedThisStart.add(userId);
     let cancelled = false;
+    let answered = false;
     client.getLegalConsent().then(
       (server) => {
+        answered = true;
         if (cancelled) return;
         const stillSame = useAuthStore.getState();
         if (stillSame.status !== "signedIn" || stillSame.user?.id !== userId) return;
         if (decideConsentGate({ signedIn: true, server }) === "show") router.push("/consent");
       },
-      () => { /* Unreachable or older server: never block play; ask again next start. */ }
+      () => { answered = true; /* Unreachable or older server: never block play; ask again next start. */ }
     );
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      /* The screen changed before the answer came: ask again on the next one. */
+      if (!answered) checkedThisStart.delete(userId);
+    };
   }, [navigatorReady, status, userId, client, pathname, router]);
 }

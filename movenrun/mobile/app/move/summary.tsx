@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,6 +17,7 @@ import { LoopClosedCelebration } from "@/components/LoopClosedCelebration";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, EDGE, iconTile, ink, palette, pressFade, radius, shadows, spacing, tints, type } from "@/theme";
 import { formatDuration, formatPace } from "@/lib/geo";
+import { holdForWalk } from "@/services/walkInProgress";
 import {
   clearLastSession,
   getLastSession,
@@ -28,10 +29,9 @@ import {
 } from "@/services/moveSession";
 import { MovementApiClient } from "@/services/movementApi";
 import { submitCompletedSession } from "@/services/verifySession";
-import { serverSealLabel, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
+import { LOOP_CHECK_NOTE, toVerifiedRecord, verificationLabel } from "@/lib/verifiedMovement";
 import { discardWalkDraft } from "@/services/walkDraftStore";
 import { isVerifiable, willRequestServerCheck } from "@/lib/movementVerification";
-import { loopMoment } from "@/lib/loopMoment";
 import { newCapturedZone } from "@/lib/zones";
 import { cellsForRoute } from "@/lib/territoryCells";
 import { finishedSealLabel, sealFinishedRoute } from "@/lib/sealPreview";
@@ -102,13 +102,15 @@ export default function MoveSummaryScreen() {
   const savingRef = useRef(false);
   /** The Back handler's inputs, refreshed each render. See `leave` below. */
   const exitRef = useRef<BackContext>({ saveInFlight: false, unsavedProgress: false });
+  /* A sign-in found to be over is acted on after this screen, not under it. */
+  useEffect(() => holdForWalk(), []);
   const verification = useSyncExternalStore(subscribeVerification, getVerificationState, getVerificationState);
   const zonesTouched = useMemo(() => session ? cellsForRoute(session.points) : [], [session]);
   const seal = useMemo(() => session ? sealFinishedRoute(session) : null, [session]);
   /* The shape the recorded path enclosed, if it enclosed one. Review-only and
      in memory: it is never written to the session result, the store, the
      queue or any log, and it goes with this screen. */
-  const loopShape = useMemo(() => session ? loopGeometryForRoute(session) : null, [session]);
+  const loopShape = useMemo(() => session && seal?.sealed ? loopGeometryForRoute(session) : null, [seal, session]);
   /* The session's own pauses, so the drawn line breaks exactly where the
      measured distance stops counting. */
   const mapPauses = useMemo(() => session?.session?.pauses ?? [], [session]);
@@ -246,8 +248,8 @@ export default function MoveSummaryScreen() {
    * Did this route close?
    *
    * Computed once from the finished route, locally, through the same shared
-   * engine the server runs. It is a **preview**: the server recomputes sealing
-   * from verified evidence and that is the answer that counts. Null when the
+   * rule the live screen used. It is a **preview**: nothing on a server has
+   * agreed to it. Null when the
    * session carries no provenance or a rules version this build cannot read —
    * which means *unknown*, and unknown never grants anything.
    */
@@ -265,11 +267,6 @@ export default function MoveSummaryScreen() {
    * shade ground. The zone list this writes to is local preview state that no
    * server has agreed to, and it stays that.
    */
-  const moment = loopShape !== null || (saveable && movedOverGround)
-    ? loopMoment({ seal, hasShape: loopShape !== null, points: session.points, distanceM: session.distanceM })
-    : null;
-  const loopClosed = moment !== null;
-
   const captureEligible =
     saveable && evidenceComplete && !alreadySavedToday && candidate !== null && seal?.sealed === true;
 
@@ -436,14 +433,11 @@ export default function MoveSummaryScreen() {
             headline. A reader does not learn a fact twice by reading it twice —
             they start wondering whether the two are different facts. */}
         <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
-          {/* The loop-closed moment, for a route the game counts as closed. The
-              area is named only when the path itself drew the shape, which is
-              also when the map below fills it. */}
-          {loopClosed ? (
+          {/* The loop-closed moment. The words, the green shape on the map below
+              and the capture all come from the one enclosed-loop rule. */}
+          {loopShape ? (
             <FadeSlideIn>
-              <LoopClosedCelebration detail={loopShape
-                ? `${formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} inside your route`
-                : moment === "home" ? "You finished near where you started" : "You crossed your own trail"} />
+              <LoopClosedCelebration detail={`${formatLoopArea(loopShape.areaM2, loopShape.areaIsEstimate)} inside your route`} />
             </FadeSlideIn>
           ) : (
             <View style={styles.heroPlain}>
@@ -463,7 +457,7 @@ export default function MoveSummaryScreen() {
         </SkyScene>
 
         <View style={styles.body}>
-        {loopClosed ? (
+        {loopShape ? (
           <DisplayHeading {...result} />
         ) : null}
 
@@ -524,7 +518,7 @@ export default function MoveSummaryScreen() {
 
         {verification.kind !== "local" ? <View style={styles.zoneCard} accessibilityLiveRegion="polite">
           <Text style={styles.zoneTitle}>{verificationLabel(verification)}</Text>
-          <Text style={styles.sealLine}>{serverSealLabel(verification)}</Text>
+          <Text style={styles.sealLine}>{LOOP_CHECK_NOTE}</Text>
         </View> : null}
 
         {/* Territory touched — Free Map Beta simulation.
@@ -540,10 +534,10 @@ export default function MoveSummaryScreen() {
                 no cell counts, cell names or tile marks reach the player. */}
             <View style={styles.routeMarkRow}>
               <View style={styles.routeMarkTile}>
-                <Art name={loopClosed ? "flag" : "route"} size={50} />
+                <Art name={loopShape ? "flag" : "route"} size={50} />
               </View>
               <View style={styles.routeMarkText}>
-                <Text style={styles.zoneTitle}>{loopClosed ? "Closed loop" : "Your route"}</Text>
+                <Text style={styles.zoneTitle}>{loopShape ? "Closed loop" : "Your route"}</Text>
                 <Text style={styles.routeMarkDetail}>
                   {session.mode === "demo"
                     ? "Demo walk. Nothing here is saved to your map."

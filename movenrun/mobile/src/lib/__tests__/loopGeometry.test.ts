@@ -1,19 +1,21 @@
 /**
  * The loop shape drawn on a finished route.
  *
- * What matters most is what is NOT filled: an open path, a path with a hole in
- * it, a route that only finished nearby, and jitter. A green shape is a
- * personal visual achievement and must only appear over ground the recorded
- * line actually enclosed.
+ * The shared enclosed-loop rule decides; these tests hold the picture to it. A
+ * route the summary calls closed must have a shape, and one it calls open must
+ * have none. What matters most is what is NOT filled: an open path, a path with
+ * a hole in it, there and back along one street, and jitter.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { ENCLOSED_LOOP_V2, evaluateEnclosedLoop } from "@movenrun/shared/enclosedLoop";
 import { SESSION_RULES_VERSION, type PauseInterval, type SessionMetadata } from "@movenrun/shared/session";
 
-import { formatLoopArea, loopGeometryForRoute, MIN_LOOP_AREA_M2 } from "../loopGeometry";
+import { formatLoopArea, loopGeometryForRoute } from "../loopGeometry";
+import { finishedSealLabel, sealFinishedRoute } from "../sealPreview";
 import type { TrackPoint } from "../geo";
 
 const ORIGIN = { latitude: 60.1699, longitude: 24.9384 };
@@ -64,7 +66,7 @@ test("a lasso fills only the enclosed stretch, not the approach", () => {
   const geometry = loopGeometryForRoute({ points: route(LASSO), session: session() });
   assert.ok(geometry, "the lasso closes a loop");
   assert.equal(geometry.rings.length, 1);
-  assert.ok(geometry.areaM2 > MIN_LOOP_AREA_M2);
+  assert.ok(geometry.areaM2 > ENCLOSED_LOOP_V2.minAreaM2);
   /* The approach leg (0,-150)→(0,0) is outside the loop. */
   const ring = geometry.rings[0]!;
   const southmost = Math.min(...ring.vertices.map((v) => v.latitude));
@@ -77,18 +79,48 @@ test("every vertex is a recorded fix or the crossing the line itself defines", (
   const geometry = loopGeometryForRoute({ points, session: session() })!;
   const recorded = new Set(points.map((p) => `${p.latitude}|${p.longitude}`));
   const extra = geometry.rings[0]!.vertices.filter((v) => !recorded.has(`${v.latitude}|${v.longitude}`));
-  assert.equal(extra.length, 1, "exactly one synthetic vertex: the crossing point");
+  assert.ok(extra.length <= 1, "at most one other vertex: the crossing point");
 });
 
 test("an open route has no shape", () => {
   assert.equal(loopGeometryForRoute({ points: route(OPEN), session: session() }), null);
 });
 
-test("a near return with an opening is not closed by an invented edge", () => {
-  /* Square that stops 100 m short of its start: inside the 150 m return rule,
-     but the line is open, so nothing may be filled. */
-  const nearReturn = walk([0, 0], [300, 0], [300, 300], [0, 300], [0, 100]);
-  assert.equal(loopGeometryForRoute({ points: route(nearReturn), session: session() }), null);
+test("stopping well short of the start leaves the route open", () => {
+  const stoppedShort = walk([0, 0], [300, 0], [300, 300], [0, 300], [0, 100]);
+  assert.equal(loopGeometryForRoute({ points: route(stoppedShort), session: session() }), null);
+});
+
+test("coming back near the start closes the shape, as the rule says", () => {
+  /* 40 m short of the first fix: a loop to the rule, so the map must fill it. */
+  const nearly = route(walk([0, 0], [300, 0], [300, 300], [0, 300], [0, 40]));
+  const geometry = loopGeometryForRoute({ points: nearly, session: session() });
+  assert.ok(geometry, "the words say closed, so there is a shape");
+  assert.ok(geometry.areaM2 > 80_000 && geometry.areaM2 < 95_000, `got ${geometry.areaM2}`);
+});
+
+test("the picture, the words and the rule always agree", () => {
+  const routes = {
+    lasso: LASSO,
+    open: OPEN,
+    home: walk([0, 0], [300, 0], [300, 300], [0, 300], [0, 1]),
+    nearly: walk([0, 0], [300, 0], [300, 300], [0, 300], [0, 40]),
+    thereAndBack: [...walk([0, 0], [400, 0]), ...walk([400, 3], [0, 3])],
+    smallBlock: walk([0, 0], [120, 0], [120, 60], [0, 60], [0, 5]),
+  };
+  const closed: string[] = [];
+  for (const [name, offsets] of Object.entries(routes)) {
+    const points = route(offsets);
+    const seal = sealFinishedRoute({ points, session: session() });
+    const geometry = loopGeometryForRoute({ points, session: session() });
+    assert.equal(geometry !== null, seal?.sealed, name);
+    assert.equal(geometry?.rings.length ?? 0, seal?.loops, name);
+    assert.equal(/closed/.test(finishedSealLabel(seal)), geometry !== null, name);
+    assert.deepEqual(geometry?.rings.map((r) => r.vertices) ?? [],
+      evaluateEnclosedLoop(points).loops.map((l) => l.ring.map(({ latitude, longitude }) => ({ latitude, longitude }))), name);
+    if (geometry) closed.push(name);
+  }
+  assert.deepEqual(closed, ["lasso", "home", "nearly", "smallBlock"]);
 });
 
 test("a start and finish within one step do bound a shape", () => {
@@ -138,9 +170,8 @@ test("a single fix, an empty route and a missing session are all null", () => {
   assert.equal(loopGeometryForRoute({ points: route(LASSO) }), null);
 });
 
-test("an unknown rules version and a capacity-limited route draw only the line", () => {
+test("an unknown rules version draws only the line", () => {
   assert.equal(loopGeometryForRoute({ points: route(LASSO), session: session({ rulesVersion: 42 }) }), null);
-  assert.equal(loopGeometryForRoute({ points: route(LASSO), session: session(), evidenceStatus: "capacity_limited" }), null);
 });
 
 test("the same input gives the same shape", () => {

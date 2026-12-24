@@ -28,7 +28,7 @@ clubs or multiplayer competition. A wallet is mentioned only as a sign-in option
 > • Create a route image to share with friends; your start and end points are hidden by default
 >
 > PRIVACY FIRST
-> • Location is used only while the app is open and a session is running. MovenRun never tracks you in the background
+> • Location is used only while the app is open: during a session, and to centre the map when you open Home or Map. MovenRun never tracks you in the background
 > • Play as a guest, or sign in with Google or your wallet to save verified sessions. Wallet sign-in is a message signature only: no transactions, no fees
 > • Delete your account and its data at any time, in the app or on the web
 > • No ads

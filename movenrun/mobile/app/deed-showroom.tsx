@@ -13,7 +13,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { colors, hairline, iconTile, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
 import { computePassport } from "@/lib/routePassport";
@@ -43,7 +43,7 @@ export default function DeedShowroomScreen() {
   const zones = useGameStore((s) => s.zones);
   const history = useGameStore((s) => s.history);
   const routeTrustHistory = useGameStore((s) => s.routeTrustHistory);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const timesDefended = useGameStore((s) => s.timesDefended);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const viewedRoutePassport = useGameStore((s) => s.viewedRoutePassport);

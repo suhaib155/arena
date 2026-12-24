@@ -1,10 +1,10 @@
 /**
  * The ground inside a closed loop, washed in transparent green.
  *
- * It draws rings the display adapter (`lib/loopGeometry`) has already
- * validated, and nothing else. There is no stroke here on purpose: the edge is
- * the recorded route, drawn by `RoutePolyline`, so the outline of the shape and
- * the path the player walked are the same line and cannot disagree.
+ * It draws the rings the enclosed-loop rule accepted (`lib/loopGeometry`), and
+ * nothing else. There is no stroke here on purpose: the only line on the map is
+ * the recorded route, drawn by `RoutePolyline`. Where a loop closed a short
+ * step before its own trail, the fill ends there with no line claiming a walk.
  *
  * The fill arrives over 240 ms in four steps, which is as smooth as a native
  * polygon fill can be made without a per-frame bridge call. With reduced motion

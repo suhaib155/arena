@@ -99,6 +99,11 @@ separate terms and fresh consent at that point.
 
 ## Test tokens (owner's note, 2026-12-13)
 
+Update, 2026-12-23: the app's terms no longer mention test tokens, because this
+version sends none and the store form says so. If test tokens are ever sent, the
+wording below goes back in first, with a new version number, and the website
+says the same.
+
 The owner plans to send players test tokens on a test network now, with a
 real token launch later. The terms, privacy page and in-app text now say test
 tokens may be sent on Base Sepolia, have no value, cannot be exchanged, may be

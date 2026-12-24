@@ -11,7 +11,7 @@ import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { XPBar } from "@/components/XPBar";
 import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
 import { buildWeeklyRecap } from "@/lib/weeklyRecap";
@@ -31,7 +31,7 @@ export default function SeasonObjectivesScreen() {
   const history = useGameStore((s) => s.history);
   const routeTrustHistory = useGameStore((s) => s.routeTrustHistory);
   const zones = useGameStore((s) => s.zones);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const timesDefended = useGameStore((s) => s.timesDefended);
   const selectedClubId = useGameStore((s) => s.selectedClubId);
   const viewedRoutePassport = useGameStore((s) => s.viewedRoutePassport);

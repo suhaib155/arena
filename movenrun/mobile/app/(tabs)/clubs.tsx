@@ -12,7 +12,7 @@ import { LoopMark } from "@/components/LoopMark";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { canvas, colors, hairline, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
-import { useGameStore } from "@/store/useGameStore";
+import { useGameStore, useStreak } from "@/store/useGameStore";
 import { CLUBS, getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
 import {
@@ -113,7 +113,7 @@ function ClubHome({ club }: { club: Club }) {
   const zones = useGameStore((s) => s.zones);
   const timesDefended = useGameStore((s) => s.timesDefended);
   const totalXp = useGameStore((s) => s.totalXp);
-  const streak = useGameStore((s) => s.streak);
+  const streak = useStreak();
   const history = useGameStore((s) => s.history);
 
   const ranked = useMemo(

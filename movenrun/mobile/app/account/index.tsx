@@ -86,7 +86,7 @@ export default function AccountScreen() {
             <Text style={styles.body}>
               {walletsInRelease
                 ? "You\u2019re signed in. This is your permanent MovenRun identity \u2014 your wallets and sign-in methods link to it, so switching wallets never moves your progress."
-                : "You\u2019re signed in. Your verified movement sessions are saved to this account."}
+                : "You\u2019re signed in. Your checked moves are saved to this account. Your level, streak and places stay on this phone."}
             </Text>
             {historyLabel ? <Text style={styles.caption}>{historyLabel}</Text> : null}
           </View>
@@ -127,9 +127,9 @@ export default function AccountScreen() {
         <PageHero
           title="Account"
           headline="Keep what you earn."
-          detail={backendConfigured
-            ? "Sign in to keep your verified moves. Or keep playing as a guest."
-            : "Sign-in is not available in this version. You can keep playing as a guest."}
+          detail={!backendConfigured ? "Sign-in is not available in this version. You can keep playing as a guest."
+            : status === "restoring" ? "Connecting to your account. You can keep playing meanwhile."
+            : "Sign in to save your checked moves to your account. Your level, streak and places stay on this phone."}
           art="person"
         />
         <View style={styles.content}>

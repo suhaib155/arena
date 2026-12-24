@@ -48,9 +48,9 @@ test("the loop-closed moment is gated on a closed route and holds still for redu
   assert.match(celebration, /<LoopFilm/);
 
   const summary = read("app/move/summary.tsx");
-  assert.match(summary, /\{loopClosed \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
-  assert.match(summary, /const loopClosed = moment !== null;/);
-  // The map fills only what the recorded path drew, never a near-start finish.
+  assert.match(summary, /\{loopShape \? \(\s*<FadeSlideIn>\s*<LoopClosedCelebration/);
+  // The words and the fill are one answer: the shape the loop rule returned.
+  assert.match(summary, /seal\?\.sealed \? loopGeometryForRoute\(session\) : null/);
   assert.match(summary, /loops=\{loopShape\?\.rings\}/);
 });
 
@@ -92,7 +92,7 @@ test("the title face is bundled with its licence", () => {
 test("the summary and profile show no grid cell counts or cell names", () => {
   const summary = read("app/move/summary.tsx");
   assert.doesNotMatch(summary, /Areas traversed|Common Zone|zone\{zonesTouched/);
-  assert.match(summary, /loopClosed \? "Closed loop" : "Your route"/);
+  assert.match(summary, /loopShape \? "Closed loop" : "Your route"/);
   const profile = read("app/(tabs)/profile.tsx");
   assert.doesNotMatch(profile, /zones to explore|\$\{zones\.length\} zones/);
   assert.doesNotMatch(read("app/territory/map.tsx"), /Preview zones/);
