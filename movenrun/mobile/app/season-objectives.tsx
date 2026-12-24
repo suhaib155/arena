@@ -7,6 +7,7 @@ import { CompletedSummary } from "@/components/CompletedSummary";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { IconTile } from "@/components/IconTile";
 import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { XPBar } from "@/components/XPBar";
@@ -122,7 +123,7 @@ export default function SeasonObjectivesScreen() {
   };
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Season goals"
@@ -230,6 +231,7 @@ export default function SeasonObjectivesScreen() {
             Goals are a guide kept on this phone. They do not change your XP or your places.
           </Text>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -237,7 +239,7 @@ export default function SeasonObjectivesScreen() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, ...shadows.float },
   currentHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },

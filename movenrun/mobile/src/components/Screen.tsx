@@ -10,17 +10,19 @@ interface ScreenProps {
   /** For a night hero that scrolls: keeps the strip behind the light system
    *  icons dark once the ivory page has scrolled up under them. */
   nightTop?: boolean;
+  /** False lets a full-width picture run to the bottom edge of the phone. */
+  edgeBottom?: boolean;
   style?: ViewStyle;
 }
 
 /** Full-bleed dark background with safe-area handling. */
-export function Screen({ children, edgeTop = true, nightTop = false, style }: ScreenProps) {
+export function Screen({ children, edgeTop = true, nightTop = false, edgeBottom = true, style }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
       style={[
         styles.root,
-        { paddingTop: edgeTop ? insets.top : 0, paddingBottom: insets.bottom },
+        { paddingTop: edgeTop ? insets.top : 0, paddingBottom: edgeBottom ? insets.bottom : 0 },
         style,
       ]}
     >

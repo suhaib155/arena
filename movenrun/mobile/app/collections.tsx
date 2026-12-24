@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BadgeStamp } from "@/components/BadgeStamp";
 import { NightStatusBar } from "@/components/NightStatusBar";
+import { PageFoot } from "@/components/PageFoot";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -67,7 +68,7 @@ export default function CollectionsScreen() {
   };
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.screen}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.screen}>
       <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <SkyScene time="night" style={[styles.hero, { paddingTop: insets.top }]}>
@@ -118,6 +119,7 @@ export default function CollectionsScreen() {
           Medals are in-app progress. They have no cash value and grant no
           ownership.
         </Text>
+        <PageFoot />
       </ScrollView>
 
       <BottomSheet visible={open !== null} onClose={() => setOpenId(null)}>
@@ -159,7 +161,7 @@ function Medal({ badge, size, onPress }: { badge: Badge; size: number; onPress: 
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 0 },
-  content: { paddingBottom: 48, gap: spacing.xl },
+  content: { flexGrow: 1, gap: spacing.xl },
   hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, borderBottomLeftRadius: radius.xl + 6, borderBottomRightRadius: radius.xl + 6 },
   next: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
   nextWords: { flex: 1, gap: 3 },

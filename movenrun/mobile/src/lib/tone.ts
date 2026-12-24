@@ -92,7 +92,7 @@ export const ink = {
 
 /**
  * Opaque pale fills for *shapes*. (Plural, unlike `ink`, because `tint` is
- * already a local variable name on a dozen screens and a `StatCard`/`NavRow`
+ * already a local variable name on a dozen screens and a `NavRow`
  * prop — an exported singular `tint` was silently shadowed on the first screen
  * that used both.)
  * — hexagon cells, emblems, row washes.

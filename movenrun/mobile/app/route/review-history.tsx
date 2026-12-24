@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { GameBadge } from "@/components/GameBadge";
 import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ScalePress } from "@/components/ScalePress";
@@ -78,7 +79,7 @@ export default function RouteReviewHistoryScreen() {
   ).length;
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Activity"
@@ -155,6 +156,7 @@ export default function RouteReviewHistoryScreen() {
             GPS quality shows how clear the signal was. The path itself is not saved here.
           </Text>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -195,7 +197,7 @@ function MoveRow({ rec, onPress }: { rec: RouteTrustRecord; onPress: () => void 
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   row: {
     flexDirection: "row",

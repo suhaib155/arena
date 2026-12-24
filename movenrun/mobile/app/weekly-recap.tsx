@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { IconTile } from "@/components/IconTile";
 import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { StatStrip } from "@/components/StatStrip";
@@ -63,7 +64,7 @@ export default function WeeklyRecapScreen() {
   };
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Your week"
@@ -163,6 +164,7 @@ export default function WeeklyRecapScreen() {
             A look back at the last seven days, kept on this phone. It does not change your XP or your places.
           </Text>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -170,7 +172,7 @@ export default function WeeklyRecapScreen() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   figures: { gap: spacing.lg },
   big: { ...type.number, fontSize: 64, lineHeight: 72, letterSpacing: -2, color: palette.sun },

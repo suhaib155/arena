@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { IconTile } from "@/components/IconTile";
 import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { StatStrip } from "@/components/StatStrip";
@@ -56,7 +57,7 @@ export default function RoutePassportScreen() {
   const hasRoutes = p.reviewedRouteCount > 0;
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Passport"
@@ -144,6 +145,7 @@ export default function RoutePassportScreen() {
           <Button label="Privacy Policy" variant="ghost" icon="information-circle-outline"
             onPress={() => router.push({ pathname: "/legal", params: { kind: "privacy" } })} />
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -174,7 +176,7 @@ function StampRow({ stamp }: { stamp: PassportStamp }) {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   group: { gap: spacing.md },
   section: { ...type.title, fontSize: 21, lineHeight: 26 },

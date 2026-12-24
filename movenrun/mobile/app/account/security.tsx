@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { PageFoot } from "@/components/PageFoot";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Badge } from "@/components/Badge";
@@ -213,7 +214,7 @@ export default function SecurityScreen() {
   const refreshing = sessionsStatus === "refreshing";
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -359,6 +360,7 @@ export default function SecurityScreen() {
           </Text>
         </View> : null}
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -366,7 +368,7 @@ export default function SecurityScreen() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   caption: { ...type.caption, color: colors.textDim },
   card: {

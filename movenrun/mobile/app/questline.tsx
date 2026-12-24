@@ -4,10 +4,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
+import { RowGroup } from "@/components/RowGroup";
 import { Screen } from "@/components/Screen";
+import { SectionHeader } from "@/components/SectionHeader";
+import { SkyScene } from "@/components/SkyScene";
 import { XPBar } from "@/components/XPBar";
-import { avatar, colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, radius, shadows, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import {
   buildQuestline,
@@ -89,8 +93,12 @@ export default function QuestlineScreen() {
     viewedProof,
   });
 
+  const next = q.currentStep;
+  const done = q.steps.filter((step) => step.status === "complete");
+  const ahead = q.steps.filter((step) => step.status !== "complete" && step !== next);
+
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Quest path"
@@ -105,122 +113,95 @@ export default function QuestlineScreen() {
           />
         </PageHero>
 
-        <View style={styles.path}>
-          {q.steps.map((step, i) => (
-            <FadeSlideIn key={step.id} delay={STAGGER_MS * (1 + Math.min(i, 6))}>
-              <PathStep
-                step={step}
-                offset={SWAY[i % SWAY.length]}
-                last={i === q.steps.length - 1}
-                onPress={() => nav(step.action)}
-              />
-            </FadeSlideIn>
-          ))}
-        </View>
+        {next ? (
+          <View style={styles.section}>
+            <FadeSlideIn delay={STAGGER_MS}><NextStep step={next} number={q.steps.indexOf(next) + 1} onPress={() => nav(next.action)} /></FadeSlideIn>
+          </View>
+        ) : null}
+
+        {ahead.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader title="Coming up" />
+            <RowGroup>{ahead.map((step) => <StepRow key={step.id} step={step} />)}</RowGroup>
+          </View>
+        ) : null}
+
+        {done.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader title="Done" />
+            <RowGroup>{done.map((step) => <StepRow key={step.id} step={step} />)}</RowGroup>
+          </View>
+        ) : null}
 
         <Text style={styles.note}>
           The quest path is kept on this phone. It shows you around and does not change your XP or places.
         </Text>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
 }
 
-/** How far each stone sits from the left edge, so the path winds. */
-const SWAY = [0, 26, 40, 26, 0, 14, 34, 14] as const;
-const STONE = 76;
-
-function PathStep({ step, offset, last, onPress }: {
-  step: QuestlineStep;
-  offset: number;
-  last: boolean;
-  onPress: () => void;
-}) {
-  const done = step.status === "complete";
-  const ready = step.status === "ready";
-  const art = artForIcon(step.icon) ?? "flag";
-  const copy = (
-    <>
-      <Text style={[styles.stepTitle, step.status === "locked" ? { color: colors.textDim } : null]}>{step.title}</Text>
-      <Text style={styles.stepText}>{done ? step.progressText : step.description}</Text>
-    </>
-  );
+/** The one step to do now: a wide scene, what it is, and the way there. */
+function NextStep({ step, number, onPress }: { step: QuestlineStep; number: number; onPress: () => void }) {
   return (
-    <View style={[styles.step, { paddingLeft: offset }]}>
-      <View style={styles.rail}>
-        <View style={[styles.stone, done ? styles.stoneDone : ready ? styles.stoneReady : styles.stoneLocked]}>
-          <Art name={step.status === "locked" ? "lock" : art} size={ready ? 58 : 50} style={step.status === "locked" ? styles.dim : undefined} />
-          {done ? (
-            <View style={styles.tick}>
-              <Ionicons name="checkmark" size={15} color={colors.onAction} />
-            </View>
-          ) : null}
-        </View>
-        {last ? null : (
-          <View style={styles.dots}>
-            {[0, 1, 2].map((dot) => (
-              <View key={dot} style={[styles.dot, done ? { backgroundColor: palette.progressGreen } : null]} />
-            ))}
-          </View>
-        )}
+    <View style={styles.next}>
+      <SkyScene style={styles.scene}>
+        <Art name={artForIcon(step.icon) ?? "flag"} size={168} style={styles.sceneArt} />
+      </SkyScene>
+      <View style={styles.nextBody}>
+        <Text style={styles.nextLabel}>Next step, number {number}</Text>
+        <Text style={styles.nextTitle}>{step.title}</Text>
+        <Text style={styles.nextText}>{step.description}</Text>
+        <Button label={step.ctaLabel} onPress={onPress} style={styles.cta} />
       </View>
-      {ready ? (
-        <View style={styles.card}>
-          <Text style={styles.next}>Next step</Text>
-          {copy}
-          <Button label={step.ctaLabel} onPress={onPress} style={styles.cta} />
-        </View>
-      ) : (
-        <View
-          style={styles.copy}
-          accessible
-          accessibilityLabel={`${step.title}. ${done ? `Done. ${step.progressText}` : "Locked. Finish the step before it."}`}
-        >
-          {copy}
-        </View>
-      )}
+    </View>
+  );
+}
+
+/** A step that is finished, or that waits for the one before it. */
+function StepRow({ step }: { step: QuestlineStep }) {
+  const done = step.status === "complete";
+  return (
+    <View
+      style={styles.row}
+      accessible
+      accessibilityLabel={`${step.title}. ${done ? `Done. ${step.progressText}` : "Locked. Finish the step before it."}`}
+    >
+      <View style={[styles.tile, done ? styles.tileDone : null]}>
+        <Art name={artForIcon(step.icon) ?? "flag"} size={42} style={done ? undefined : styles.dim} />
+      </View>
+      <View style={styles.rowWords}>
+        <Text style={[styles.rowTitle, done ? null : { color: colors.textDim }]}>{step.title}</Text>
+        <Text style={styles.rowText}>{done ? step.progressText : step.description}</Text>
+      </View>
+      <View style={[styles.mark, done ? styles.markDone : null]}>
+        <Ionicons name={done ? "checkmark" : "lock-closed"} size={done ? 18 : 15} color={done ? colors.onAction : colors.textFaint} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.xl },
-  path: { paddingHorizontal: spacing.lg },
-  step: { flexDirection: "row", gap: spacing.md, minHeight: STONE + 40 },
-  rail: { width: STONE, alignItems: "center" },
-  stone: {
-    ...avatar(STONE),
-    borderBottomWidth: 6,
-  },
-  stoneDone: { backgroundColor: palette.progressGreen, borderColor: colors.actionEdge },
-  stoneReady: { backgroundColor: palette.sun, borderColor: ink.gold },
-  stoneLocked: { backgroundColor: colors.surfaceAlt, borderColor: colors.edge },
-  dim: { opacity: 0.55 },
-  tick: {
-    position: "absolute",
-    right: -2,
-    bottom: -4,
-    ...avatar(26),
-    backgroundColor: palette.voltMint,
-    borderWidth: 2,
-    borderColor: colors.bg,
-  },
-  dots: { flex: 1, minHeight: 36, alignItems: "center", justifyContent: "space-evenly", paddingVertical: spacing.xs },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.edge },
-  card: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: 2,
-    marginBottom: spacing.lg,
-    ...shadows.float,
-  },
-  next: { ...type.kicker, color: ink.gold },
-  copy: { flex: 1, minHeight: STONE, justifyContent: "center", gap: 2 },
-  stepTitle: { ...type.heading },
-  stepText: { ...type.caption, fontSize: 14, lineHeight: 19 },
+  scroll: { flexGrow: 1, gap: spacing.xl },
+  section: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  next: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: "hidden", ...shadows.float },
+  scene: { height: 176, alignItems: "center", justifyContent: "flex-end" },
+  sceneArt: { marginBottom: -6 },
+  nextBody: { padding: spacing.lg, gap: spacing.xs },
+  nextLabel: { ...type.kicker, color: ink.gold },
+  nextTitle: { ...type.title },
+  nextText: { ...type.body },
   cta: { marginTop: spacing.md },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, minHeight: 80 },
+  tile: { ...iconTile(56), alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceAlt },
+  tileDone: { backgroundColor: palette.mint },
+  dim: { opacity: 0.45 },
+  rowWords: { flex: 1, gap: 1 },
+  rowTitle: { ...type.heading, fontSize: 17 },
+  rowText: { ...type.caption, fontSize: 14, lineHeight: 19 },
+  mark: { ...avatar(32), backgroundColor: colors.surfaceAlt },
+  markDone: { backgroundColor: palette.progressGreen },
   note: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.xl },
 });

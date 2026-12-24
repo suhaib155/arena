@@ -62,7 +62,7 @@ test("T8: permission copy does not offer a demo route that release builds do not
 
 test("T10: Base Sepolia technical screen is a deferred wallets route and has no entry row", () => {
   assert.equal(deferredFeatureFor("/settings/technical"), "wallets");
-  assert.match(read("app/(tabs)/profile.tsx"), /isFeatureInRelease\("wallets"\) \? <NavRow\s+icon="cube-outline"/);
+  assert.match(read("app/(tabs)/profile.tsx"), /isFeatureInRelease\("wallets"\) \? <NavRow(?: plain)?\s+icon="cube-outline"/);
 });
 
 test("T12: legal text says the ground is a personal preview, not ownership, and names no Deeds", () => {

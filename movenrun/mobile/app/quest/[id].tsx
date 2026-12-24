@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -63,6 +64,7 @@ export default function QuestDetailScreen() {
             ))}
           </View>
         </View>
+        <PageFoot />
       </ScrollView>
 
       <View style={styles.footer}>
@@ -88,7 +90,7 @@ export default function QuestDetailScreen() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: spacing.xl, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   section: { ...type.title, fontSize: 21, lineHeight: 26 },
   steps: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.lg, ...shadows.card },

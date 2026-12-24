@@ -10,7 +10,8 @@ test("Profile player identity uses persisted XP and collection counts without a 
   const source = screen("(tabs)/profile.tsx");
   assert.ok(source.includes('totalXp = useGameStore((s) => s.totalXp)'));
   assert.ok(source.includes("<LevelRing level={level.level} progress={level.progress}"));
-  assert.ok(source.includes('value={collections.unlocked} label="Medals"'));
+  assert.ok(source.includes('<CardHead title="Medals" note={`${collections.unlocked} of ${collections.total}`}'));
+  assert.ok(source.includes("<BadgeStamp key={badge.id} id={badge.id} status={badge.status}"));
   for (const forbidden of ["Locked MOVE", "lockedMovePreview", "City rank #", 'title="City War Board"', 'title="Rival Ghosts"']) assert.ok(!source.includes(forbidden), forbidden);
   assert.ok(source.includes('title="Account"'));
   assert.ok(source.includes('title="Legal"'));

@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { EmptyState } from "@/components/EmptyState";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
 import { IconTile } from "@/components/IconTile";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { ScalePress } from "@/components/ScalePress";
 import { Screen } from "@/components/Screen";
@@ -82,7 +83,7 @@ export default function TerritoryAlertsScreen() {
   const calm = summary.urgent === 0 && summary.caution === 0;
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Alerts"
@@ -125,6 +126,7 @@ export default function TerritoryAlertsScreen() {
             Alerts live inside the app. MovenRun does not send notifications.
           </Text>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -163,7 +165,7 @@ function AlertRow({ alert, onPress }: { alert: TerritoryAlert; onPress: () => vo
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   alert: {
     flexDirection: "row",

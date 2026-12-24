@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { IconTile } from "@/components/IconTile";
 import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
 import { PageHero } from "@/components/PageHero";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -200,6 +201,7 @@ export default function ZoneDetailScreen() {
             Places are kept on this phone as a preview. They are not live ownership of land.
           </Text>
         </View>
+        <PageFoot />
       </ScrollView>
 
       <View style={styles.footer}>
@@ -229,7 +231,7 @@ function TimeRow({ icon, label, when }: { icon: IoniconName; label: string; when
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: spacing.xl, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: 2, ...shadows.float },
   kicker: { ...type.kicker, color: ink.gold },

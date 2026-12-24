@@ -127,7 +127,7 @@ test("Deeds and Network never enable the JS animation driver", () => {
 test("Profile keeps Deeds and Settings technical information reachable without old Network entry", () => {
   const src = read(PROFILE);
   assert.match(src, /\/deed-showroom/);
-  assert.match(src, /isFeatureInRelease\("wallets"\) \? <NavRow\s+icon="cube-outline"\s+title="Technical info"/);
+  assert.match(src, /isFeatureInRelease\("wallets"\) \? <NavRow(?: plain)?\s+icon="cube-outline"\s+title="Technical info"/);
   assert.doesNotMatch(src, /\/network\/status/);
   assert.match(read(join(APP, "network", "status.tsx")), /<Redirect href="\/settings\/technical"/);
 });

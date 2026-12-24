@@ -14,6 +14,8 @@ interface NavRowProps {
   onPress: () => void;
   /** Accent for the leading icon tile. Defaults to forest. */
   tint?: string;
+  /** Inside a `RowGroup`, which draws the slab for all its rows. */
+  plain?: boolean;
 }
 
 /**
@@ -22,12 +24,12 @@ interface NavRowProps {
  * to hand-roll, so link lists share one rhythm, one touch target, and one
  * accessible label.
  */
-export function NavRow({ icon, title, subtitle, trailing, onPress, tint = colors.primary }: NavRowProps) {
+export function NavRow({ icon, title, subtitle, trailing, onPress, tint = colors.primary, plain = false }: NavRowProps) {
   return (
     <ScalePress
       to={0.98}
       onPress={onPress}
-      style={styles.row}
+      style={plain ? styles.plain : styles.row}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
     >
@@ -42,18 +44,18 @@ export function NavRow({ icon, title, subtitle, trailing, onPress, tint = colors
   );
 }
 
+const ROW = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: spacing.md,
+  paddingVertical: spacing.md,
+  paddingHorizontal: spacing.md,
+  minHeight: 72,
+} as const;
+
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    minHeight: 72,
-    ...shadows.card,
-  },
+  row: { ...ROW, backgroundColor: colors.surface, borderRadius: radius.lg, ...shadows.card },
+  plain: ROW,
   body: { flex: 1, gap: 1 },
   title: { ...type.heading, fontSize: 17 },
   trailing: { ...type.captionStrong, fontSize: 14, fontVariant: ["tabular-nums"], color: colors.primary },

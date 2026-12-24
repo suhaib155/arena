@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { PageFoot } from "@/components/PageFoot";
 import { Screen } from "@/components/Screen";
 import { QuestCard } from "@/components/QuestCard";
 import { PageHero } from "@/components/PageHero";
@@ -27,7 +28,7 @@ export default function QuestsScreen() {
   };
 
   return (
-    <Screen edgeTop={false} nightTop style={styles.page}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <PageHero
           title="Warmups"
@@ -61,6 +62,7 @@ export default function QuestsScreen() {
             ))}
           </View>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -68,7 +70,7 @@ export default function QuestsScreen() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 0 },
-  scroll: { paddingBottom: 48, gap: spacing.lg },
+  scroll: { flexGrow: 1, gap: spacing.lg },
   body: { paddingHorizontal: spacing.lg, gap: spacing.xl },
   group: { gap: spacing.md },
   section: { ...type.title, fontSize: 21, lineHeight: 26 },

@@ -1,6 +1,6 @@
 /**
- * The first thing a genuinely fresh user sees: the loop drawing itself, one
- * line, and one button.
+ * The first thing a genuinely fresh user sees: the opening film across the top
+ * of the phone, and one line and one button under it.
  *
  * "Start playing" enters as a guest and Google is offered beside it. Sign-in
  * is never a hard blocker, because the product still works locally and some
@@ -19,10 +19,9 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { ConsentSheet } from "@/components/ConsentSheet";
 import { LegalLinks } from "@/components/LegalAcceptance";
-import { LoopFilm, useLoopFrames } from "@/components/LoopFilm";
+import { OpeningFilm } from "@/components/OpeningFilm";
 import { NightStatusBar } from "@/components/NightStatusBar";
 import { SignInOptions } from "@/components/SignInOptions";
-import { SkyScene } from "@/components/SkyScene";
 import { LoopMark } from "@/components/LoopMark";
 import { colors, palette, radius, spacing, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -33,17 +32,9 @@ import { authErrorMessage } from "@/lib/emailAuth";
 import { isAuthBusy } from "@/lib/authLifecycle";
 import { tapFeedback, successFeedback } from "@/lib/haptics";
 
-const FILM = { frameMs: 90, restMs: 2200 } as const;
-
-/** Its own component, so a frame redraws the picture and not the screen. */
-function WelcomeFilm({ size, playing }: { size: number; playing: boolean }) {
-  const frame = useLoopFrames({ ...FILM, playing });
-  return <LoopFilm frame={frame} size={size} style={styles.film} />;
-}
-
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const status = useAuthStore((s) => s.status);
   const operation = useAuthStore((s) => s.operation);
   const restoreErrorCode = useAuthStore((s) => s.restoreErrorCode);
@@ -98,20 +89,19 @@ export default function WelcomeScreen() {
     if (await confirmStart()) chooseLocalBeta();
   };
 
-  const film = Math.min(width - spacing.lg, height * 0.46, 420);
-
   return (
-    <Screen edgeTop={false} style={styles.screen}>
+    <Screen edgeTop={false} nightTop style={styles.screen}>
       <NightStatusBar />
-      <SkyScene time="night" style={StyleSheet.absoluteFill} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]} showsVerticalScrollIndicator={false}>
-        <View style={styles.brandRow}>
-          <LoopMark size={24} color={palette.progressGreen} coreColor={palette.night} />
-          <Text style={styles.brand}>MovenRun</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} bounces={false}>
+        <View style={[styles.stage, { minHeight: Math.round(height * 0.5) }]}>
+          <OpeningFilm playing={focused && !asking} style={StyleSheet.absoluteFill} />
+          <View style={[styles.brandRow, { marginTop: insets.top + spacing.sm }]}>
+            <LoopMark size={20} color={palette.progressGreen} coreColor={palette.night} />
+            <Text style={styles.brand}>MovenRun</Text>
+          </View>
         </View>
 
-        <WelcomeFilm size={film} playing={focused && !asking} />
-
+        <View style={styles.panel}>
         <View style={styles.words}>
           <Text style={styles.h1} accessibilityRole="header">Make the city your playground.</Text>
           <Text style={styles.lede}>Walk or run a loop. Watch it fill the map.</Text>
@@ -144,6 +134,8 @@ export default function WelcomeScreen() {
           ) : null}
           <View style={styles.legal}><LegalLinks onNight /></View>
         </View>
+        <Text style={styles.credit}>Film shows a demo route. Map data © OpenStreetMap contributors</Text>
+        </View>
       </ScrollView>
       <ConsentSheet visible={asking} onClose={() => settle(false)} onAgreed={() => settle(true)} />
     </Screen>
@@ -152,15 +144,18 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 0, backgroundColor: palette.night },
-  content: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm },
-  brand: { ...type.heading, fontSize: 20, color: colors.onNight },
-  film: { alignSelf: "center", marginVertical: "auto" },
-  words: { gap: spacing.sm, marginBottom: spacing.xl },
-  h1: { ...type.display, fontSize: 41, lineHeight: 43, letterSpacing: -1.6, color: colors.onNight, textAlign: "center" },
+  content: { flexGrow: 1 },
+  /** Takes whatever height the panel leaves, so the film always reaches it. */
+  stage: { flexGrow: 1, alignItems: "center", backgroundColor: palette.skyTop, overflow: "hidden" },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: palette.night, borderRadius: radius.pill, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
+  brand: { ...type.heading, color: colors.onNight },
+  panel: { marginTop: -radius.xl, backgroundColor: palette.night, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.sm, gap: spacing.lg },
+  words: { gap: spacing.xs },
+  h1: { ...type.display, fontSize: 38, lineHeight: 41, letterSpacing: -1.4, color: colors.onNight, textAlign: "center" },
   lede: { ...type.body, fontSize: 17, lineHeight: 24, color: colors.onNightDim, textAlign: "center" },
   actions: { gap: spacing.md },
   note: { ...type.caption, color: colors.onNightDim, textAlign: "center" },
   restoreBox: { gap: spacing.md, backgroundColor: palette.nightLift, borderRadius: radius.lg, padding: spacing.lg },
-  legal: { alignItems: "center" },
+  legal: { alignItems: "center", marginVertical: -spacing.xs },
+  credit: { ...type.caption, fontSize: 11, lineHeight: 15, color: colors.onNightDim, textAlign: "center", marginTop: -spacing.md },
 });
