@@ -2,25 +2,29 @@ name: review-apk-maps
 
 # Real-map Android screenshots of the Routes redesign, for design review only.
 #
-# Runs only for a push to a maps-review/ branch (or Run workflow, once this
-# file is on the default branch), never for a pull request. Each run waits
-# for the owner's approval in the protected `maps-review` environment, whose
-# secret
+# Runs only when this file changes on the redesign branch (raise the number
+# below to start one), never for a pull request. Each run waits for the owner's
+# approval in the protected `maps-review` environment, whose secret
 # GOOGLE_MAPS_ANDROID_REVIEW_KEY is a test-only Google Maps key restricted to
 # the review APK's package and signing certificate. The production key, Play
 # signing and the backend are not used.
 #
-# The key ends up inside the APK, so the APK never leaves this job: it is
+# Run number: 1
+#
+# The key ends up inside the APK, so the APK never leaves the first job: it is
 # built, installed on the emulator and thrown away with the runner. Only the
-# screenshot PNGs are kept, as a short-lived artifact. No device log, no test
-# XML, no commit back to the repository.
+# screenshot PNGs are kept. A second job, which has no key and no access to the
+# environment, puts them on the branch so they open in a browser. No device log
+# and no test XML.
 #
 # The ordinary review-apk workflow keeps running without any key.
 on:
   workflow_dispatch:
   push:
     branches:
-      - "maps-review/**"
+      - "*/project-thread-dg39hq"
+    paths:
+      - ".github/workflows/review-apk-maps.yml"
 
 permissions:
   contents: read
@@ -84,7 +88,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk"
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/review-maps.apk"
           bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/apk/review-maps.apk" | grep "certificate SHA-1 digest" >> "$GITHUB_STEP_SUMMARY"
+          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/apk/review-maps.apk" | grep "certificate SHA-1 digest" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Enable KVM
         run: |
@@ -117,3 +121,34 @@ jobs:
           path: ${{ runner.temp }}/shots/*.png
           retention-days: 3
           if-no-files-found: warn
+
+  keep-screens:
+    name: Put the pictures on the branch (no key here)
+    needs: maps-screens
+    if: always() && needs.maps-screens.result != 'skipped' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Download the pictures
+        uses: actions/download-artifact@v4
+        with:
+          name: routes-android-screens-real-map
+          path: ${{ runner.temp }}/shots
+
+      - name: Commit the pictures
+        run: |
+          dest="movenrun/docs/design/routes-screens/android-real-map"
+          rm -rf "$dest" && mkdir -p "$dest"
+          cp "${{ runner.temp }}"/shots/*.png "$dest/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$dest"
+          if git diff --cached --quiet; then echo "No pictures to commit"; exit 0; fi
+          git commit -m "Android pictures with the real Google map (${GITHUB_SHA::7})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
