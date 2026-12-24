@@ -21,6 +21,7 @@ import { HexService } from "../../services/hex.service.js";
 import { DrizzleMovementVerificationRepository } from "../repositories/drizzle/store.js";
 import { MovementVerificationService } from "../services/movementVerification.service.js";
 import { createMovementRouter } from "./router.js";
+import { CURRENT_LEGAL_VERSION, createDrizzleLegalConsentStore } from "../../identity/legal/legalConsent.js";
 import { createWriteRateLimiter } from "../../middleware/rateLimit.js";
 import type { MovementObservation, ObservedPoint } from "../domain/types.js";
 
@@ -104,8 +105,12 @@ export function createProductionMovementRouter(
     traversedHexIds: (points: ObservedPoint[]) => hex.getHexIdsForPoints(points),
   });
 
+  const consents = createDrizzleLegalConsentStore(getDb());
+
   return createMovementRouter({
     service,
+    motionAllowed: async (userId) =>
+      (await consents.find(userId, CURRENT_LEGAL_VERSION))?.motionSensors === true,
     writeLimiter: createWriteRateLimiter(rateLimitConfig),
     // Deny-by-default: any invalid/expired/revoked token throws an
     // IdentityError from verifyAccess and never reaches a handler.
