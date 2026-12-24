@@ -7,6 +7,8 @@ interface MovementMetricProps {
   /** "hero" for the single dominant metric; "tile" for the supporting row. */
   size?: "hero" | "tile";
   tint?: string;
+  /** Light text, for the dark live screen. */
+  onNight?: boolean;
 }
 
 /**
@@ -15,36 +17,43 @@ interface MovementMetricProps {
  * hierarchy instead of a grid of equal numbers. Tabular figures keep the value
  * from jittering as it counts.
  */
-export function MovementMetric({ value, label, size = "tile", tint }: MovementMetricProps) {
+export function MovementMetric({ value, label, size = "tile", tint, onNight = false }: MovementMetricProps) {
   const hero = size === "hero";
   return (
     <View style={hero ? styles.heroWrap : styles.tile} accessibilityLabel={`${label}: ${value}`}>
-      <Text style={[hero ? styles.heroValue : styles.tileValue, tint ? { color: tint } : null]}>
+      {/* One line: a pace like 11'17" must not break across two lines when a
+          fourth tile (loop area) narrows the row. It shrinks a little instead. */}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={[hero ? styles.heroValue : styles.tileValue, onNight ? { color: colors.onNight } : null, tint ? { color: tint } : null]}
+      >
         {value}
       </Text>
-      <Text style={hero ? styles.heroLabel : styles.tileLabel}>{label}</Text>
+      <Text style={[hero ? styles.heroLabel : styles.tileLabel, onNight ? { color: colors.onNightDim } : null]}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroWrap: { alignItems: "center", gap: 2, paddingVertical: spacing.xs },
+  /* The distance is the one number read mid-stride, so it is as large as the
+     line allows, with its label tucked under it. */
+  heroWrap: { alignItems: "center" },
   heroValue: {
-    ...type.display,
-    fontSize: 52,
-    lineHeight: 66,
+    ...type.number,
+    fontSize: 76,
+    lineHeight: 92,
+    letterSpacing: -3,
     includeFontPadding: true,
-    letterSpacing: -1.5,
-    fontVariant: ["tabular-nums"],
   },
-  heroLabel: { ...type.kicker, color: colors.textDim },
-  tile: { flex: 1, alignItems: "center", gap: 2, paddingVertical: spacing.xs },
+  heroLabel: { ...type.body, marginTop: -10 },
+  tile: { flex: 1, alignItems: "center", paddingHorizontal: spacing.xs },
   tileValue: {
-    ...type.title,
-    fontSize: 22,
-    lineHeight: 30,
+    ...type.number,
+    fontSize: 30,
+    lineHeight: 37,
     includeFontPadding: true,
-    fontVariant: ["tabular-nums"],
   },
-  tileLabel: { ...type.caption, fontSize: 11 },
+  tileLabel: { ...type.caption },
 });

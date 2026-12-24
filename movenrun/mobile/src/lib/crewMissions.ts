@@ -121,7 +121,7 @@ const CATEGORY_META: Record<MissionCategory, { accent: string; icon: string; urg
   movement: { accent: PALETTE.baseBlue, icon: "navigate-outline", urgency: 30 },
   territory: { accent: PALETTE.baseBlue, icon: "flag-outline", urgency: 22 },
   defense: { accent: PALETTE.heatCoral, icon: "shield-outline", urgency: 40 },
-  district: { accent: PALETTE.baseBlue, icon: "grid-outline", urgency: 25 },
+  district: { accent: PALETTE.baseBlue, icon: "map-outline", urgency: 25 },
   rival: { accent: PALETTE.deedViolet, icon: "color-wand-outline", urgency: 35 },
   club: { accent: PALETTE.deedViolet, icon: "people-outline", urgency: 16 },
   "event-preview": { accent: PALETTE.deedViolet, icon: "sparkles-outline", urgency: 10 },

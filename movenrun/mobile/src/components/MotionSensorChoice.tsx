@@ -5,7 +5,7 @@ import { Card } from "@/components/Card";
 import { useAuthStore } from "@/store/useAuthStore";
 import { MOTION_SENSOR_EXPLAINER, consentErrorMessage } from "@/lib/legalConsent";
 import { IdentityApiError } from "@/services/identityApi";
-import { colors, pressFade, spacing, type } from "@/theme";
+import { colors, ink, pressFade, spacing, type } from "@/theme";
 
 /**
  * The optional motion sensor choice, switchable both ways at any time. Taking
@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
   row: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   label: { ...type.body, flex: 1 },
   detail: { ...type.caption, color: colors.textDim },
-  error: { ...type.caption, color: colors.danger },
+  error: { ...type.caption, color: ink.coral },
 });

@@ -40,6 +40,15 @@ interface CurrentLocationMarkerProps {
   paused?: boolean;
 }
 
+/** The mark itself, also shown by the map guide. */
+export function LocationDot({ color = palette.progressGreen }: { color?: string }) {
+  return (
+    <View style={styles.halo}>
+      <View style={[styles.core, { backgroundColor: color }]} />
+    </View>
+  );
+}
+
 function CurrentLocationMarkerView({ coordinate, paused = false }: CurrentLocationMarkerProps) {
   const [tracks, setTracks] = useState(true);
   useEffect(() => {
@@ -53,7 +62,7 @@ function CurrentLocationMarkerView({ coordinate, paused = false }: CurrentLocati
     return () => clearTimeout(timer);
   }, [paused]);
 
-  const core = paused ? palette.moveGold : palette.pulseGreen;
+  const core = paused ? palette.sun : palette.progressGreen;
 
   return (
     <Marker
@@ -63,9 +72,7 @@ function CurrentLocationMarkerView({ coordinate, paused = false }: CurrentLocati
       zIndex={4}
       accessibilityLabel={paused ? "Your position, capture paused" : "Your current position"}
     >
-      <View style={styles.halo}>
-        <View style={[styles.core, { backgroundColor: core }]} />
-      </View>
+      <LocationDot color={core} />
     </Marker>
   );
 }
@@ -75,12 +82,12 @@ export const CurrentLocationMarker = memo(CurrentLocationMarkerView);
 const styles = StyleSheet.create({
   /* A round affordance, so it goes through the shared `avatar` shape rather
      than a hand-rolled square-with-radius — see `lib/shape.ts`. */
-  halo: { ...avatar(26), backgroundColor: `${palette.pulseGreen}33` },
+  halo: { ...avatar(38), backgroundColor: `${palette.progressGreen}40` },
   core: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 3,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 4,
     borderColor: colors.surface,
   },
 });

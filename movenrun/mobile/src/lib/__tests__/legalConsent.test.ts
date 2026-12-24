@@ -120,7 +120,7 @@ test("the in-app policy describes the fair play data, motion sensors, consent re
     "Motion sensors are off unless you switch them on",
     "which version of these terms you accepted",
     "Data Protection Board of India",
-    "Accounts are for people 18 or older",
+    "MovenRun is for people 18 or older, with or without an account",
     "Our Grievance Officer is Suhaib Ashraf",
     "We reply within 90 days",
   ]) {

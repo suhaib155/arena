@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/Button";
-import { colors, radius, softTint, spacing, type } from "@/theme";
+import { colors, radius, spacing, tints, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { authErrorMessage } from "@/lib/emailAuth";
 import { buildDeviceLabel } from "@/lib/deviceLabel";
@@ -35,9 +35,17 @@ interface SignInOptionsProps {
   disabled?: boolean;
   /** Called while a request runs, so the screen can lock conflicting actions. */
   onBusyChange?: (busy: boolean) => void;
+  /** Google only, on a dark hero: the first screen. The wallet option and the
+   *  notes about it live in Account. */
+  compact?: boolean;
+  /** Asked before a sign-in starts; false stops it. */
+  confirmStart?: () => Promise<boolean>;
+  /** False until the player has agreed to the terms. The buttons still work,
+   *  because `confirmStart` asks first, but the server is left alone. */
+  agreed?: boolean;
 }
 
-export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsProps) {
+export function SignInOptions({ disabled = false, onBusyChange, compact = false, confirmStart, agreed = true }: SignInOptionsProps) {
   const operation = useAuthStore((s) => s.operation);
   const authErrorCode = useAuthStore((s) => s.authErrorCode);
   const signInWith = useAuthStore((s) => s.signInWith);
@@ -51,7 +59,7 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
   const busy = operation !== "idle";
   const locked = disabled || busy || inFlight.current;
   const googleAvailable = isSignInMethodEnabled("google") && isGoogleSignInConfigured();
-  const walletAvailable = isSignInMethodEnabled("wallet");
+  const walletAvailable = !compact && isSignInMethodEnabled("wallet");
   const errorText = authErrorMessage(localError ?? authErrorCode);
 
   /* A wallet sign-in started earlier (the app may have been closed while the
@@ -63,8 +71,8 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
      the time Google or the wallet hands back. Not before the player has agreed
      to the terms, because the request shows the server their network address. */
   useEffect(() => {
-    if (!disabled) void client?.wakeServer();
-  }, [client, disabled]);
+    if (agreed && !disabled) void client?.wakeServer();
+  }, [agreed, client, disabled]);
 
   useEffect(() => {
     checkPending();
@@ -74,6 +82,7 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
 
   const runExclusive = async (action: () => Promise<void>) => {
     if (inFlight.current || busy || disabled) return;
+    if (confirmStart && !(await confirmStart())) return;
     inFlight.current = true;
     setLocalError(null);
     onBusyChange?.(true);
@@ -122,6 +131,7 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
         <Button
           label="Continue with Google"
           icon="logo-google"
+          variant={compact ? "dark" : "primary"}
           onPress={() => { void google(); }}
           loading={operation === "signingIn" && !awaitingCode}
           disabled={locked}
@@ -184,11 +194,11 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
         </View>
       ) : null}
 
-      <Text style={styles.helper}>
+      {compact ? null : <Text style={styles.helper}>
         {walletAvailable && googleAvailable
           ? "New here? Your account is created the first time you sign in. Google and wallet sign-ins are separate accounts, so use the same one each time."
           : "New here? Your account is created the first time you sign in."}
-      </Text>
+      </Text>}
 
       {errorText ? (
         <View style={styles.errorBox} accessibilityLiveRegion="polite">
@@ -202,7 +212,7 @@ export function SignInOptions({ disabled = false, onBusyChange }: SignInOptionsP
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   panel: { gap: spacing.sm },
-  body: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.textDim },
+  body: { ...type.body },
   input: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.md,
@@ -213,11 +223,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     letterSpacing: 2,
   },
-  helper: { ...type.caption, fontSize: 12.5, color: colors.textDim },
+  helper: { ...type.caption },
   errorBox: {
-    backgroundColor: softTint(colors.danger),
+    backgroundColor: tints.coral,
     borderRadius: radius.md,
     padding: spacing.lg,
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: { ...type.captionStrong, color: colors.text },
 });

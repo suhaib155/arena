@@ -28,6 +28,15 @@ interface StartMarkerProps {
   coordinate: LatLng;
 }
 
+/** The mark itself, also shown by the map guide. */
+export function StartDot() {
+  return (
+    <View style={styles.ring}>
+      <View style={styles.core} />
+    </View>
+  );
+}
+
 function StartMarkerView({ coordinate }: StartMarkerProps) {
   const [tracks, setTracks] = useState(true);
   useEffect(() => {
@@ -43,9 +52,7 @@ function StartMarkerView({ coordinate }: StartMarkerProps) {
       zIndex={3}
       accessibilityLabel="Where this session started"
     >
-      <View style={styles.ring}>
-        <View style={styles.core} />
-      </View>
+      <StartDot />
     </Marker>
   );
 }
@@ -57,12 +64,12 @@ const styles = StyleSheet.create({
     ...avatar(20),
     backgroundColor: colors.surface,
     borderWidth: 2.5,
-    borderColor: palette.baseBlue,
+    borderColor: palette.forest,
   },
   core: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: palette.baseBlue,
+    backgroundColor: palette.forest,
   },
 });

@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("Free Run staging uses a mission identity without painted geography", () => {
+test("the start screen asks how you will move, without painted geography", () => {
   const source = read("app/move/index.tsx");
-  assert.match(source, /<GroundPanel[^>]*title="Free Run"/);
+  assert.match(source, />How will you move\?</);
   assert.doesNotMatch(source, /styles\.(?:road|roadV|mapHexA|mapHexB|mapPin)|canvas\.road/);
   assert.match(source, /onPress=\{onPrimary\}/);
 });
@@ -28,10 +28,10 @@ test("visual share keeps real route conditions and endpoint privacy intact", () 
   assert.doesNotMatch(source, /styles\.road|styles\.mapHex/);
 });
 
-test("gamified live controls retain isolated clock and cell-keyed geometry", () => {
+test("gamified live controls retain isolated clock and draw no cell geometry", () => {
   const source = read("app/move/session.tsx");
   assert.match(source, /<SessionClock readElapsed=\{readElapsed\}/);
-  assert.match(source, /contextCells\(head\), \[cellKey\]/);
+  assert.doesNotMatch(source, /contextCells|currentCellKey|cells=\{/);
   assert.match(source, /onPauseResume=\{togglePause\}/);
   assert.match(source, /onFinish=\{confirmFinish\}/);
   assert.doesNotMatch(source, /<ScrollView|<Animated\.ScrollView/);

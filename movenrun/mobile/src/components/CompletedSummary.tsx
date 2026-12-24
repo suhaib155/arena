@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   check: { ...iconTile(24), backgroundColor: strongTint(palette.pulseGreen) },
-  title: { ...type.heading, fontSize: 14.5, flex: 1, color: ink.green },
+  title: { ...type.heading, fontSize: 17, flex: 1, color: ink.green },
   body: { gap: spacing.sm },
 });

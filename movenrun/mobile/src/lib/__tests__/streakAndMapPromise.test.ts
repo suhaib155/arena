@@ -50,8 +50,8 @@ test("this version's terms promise no token", () => {
 });
 
 test("the server is not contacted before the player agrees", () => {
-  assert.match(read("src/components/SignInOptions.tsx"), /if \(!disabled\) void client\?\.wakeServer\(\)/);
-  assert.match(read("app/welcome.tsx"), /<SignInOptions disabled=\{!accepted\}/);
+  assert.match(read("src/components/SignInOptions.tsx"), /if \(agreed && !disabled\) void client\?\.wakeServer\(\)/);
+  assert.match(read("app/welcome.tsx"), /<SignInOptions compact agreed=\{accepted\} confirmStart=\{confirmStart\}/);
 });
 
 test("approximate location is named before the walk, with a way to change it", () => {

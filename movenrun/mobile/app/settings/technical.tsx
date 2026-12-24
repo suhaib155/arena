@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { ScalePress } from "@/components/ScalePress";
 import { StatusPill } from "@/components/StatusPill";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 import {
   BASE_SEPOLIA_STATUS,
   CATEGORY_META,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   deployedDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.pulseGreen },
-  deployedText: { fontSize: 10, fontWeight: "800", color: ink.green },
+  deployedText: { fontSize: 10, fontFamily: fonts.bold, color: ink.green },
   rowAddr: { ...type.mono, fontSize: 11.5, color: colors.textFaint },
   rowDetail: {
     marginTop: spacing.md,

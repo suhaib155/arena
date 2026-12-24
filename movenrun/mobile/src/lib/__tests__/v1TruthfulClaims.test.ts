@@ -19,7 +19,7 @@ const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 test("share card no longer claims ownership", () => {
   const src = read("src/components/ShareCard.tsx");
   assert.ok(!/Move → Capture → Own/.test(src));
-  assert.match(src, /Move → Explore → Progress/);
+  assert.doesNotMatch(src, /\b(own|owned|ownership|claim(ed)?)\b/i);
 });
 
 test("season objectives hero no longer claims ownership", () => {

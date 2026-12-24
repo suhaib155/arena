@@ -14,7 +14,8 @@
  * `lib/signalQuality.ts`.
  */
 
-/** Foreground-permission status, mirroring expo-location's states. */
+/** Foreground-permission status: expo-location's states, plus `approximate` for
+ *  an Android grant that only covers a rough area. */
 export type PermissionStatus = "checking" | "undetermined" | "granted" | "approximate" | "denied";
 
 export type ReadinessKind =

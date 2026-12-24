@@ -155,11 +155,11 @@ test("losable ground outranks the daily routine", () => {
   const b = board({ atRiskZoneCount: 2 });
   assert.equal(b.focus?.id, "defend");
   assert.equal(b.focus?.tone, "danger");
-  assert.match(b.focus!.title, /2 zones/);
+  assert.match(b.focus!.title, /2 places/);
 });
 
 test("a single at-risk zone reads in the singular", () => {
-  assert.equal(board({ atRiskZoneCount: 1, zonesOwned: 1 }).focus?.title, "Defend your zone");
+  assert.equal(board({ atRiskZoneCount: 1, zonesOwned: 1 }).focus?.title, "Defend your place");
 });
 
 // ---- the three flavours of task -------------------------------------------

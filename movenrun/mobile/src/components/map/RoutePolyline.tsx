@@ -13,12 +13,11 @@
  * longest and most eye-catching stroke on the map, and it is the one section
  * the player definitely did not walk.
  *
- * ## The glow
+ * ## The edge
  *
- * Two strokes per span: a wide translucent one under a narrow opaque one. The
- * halo is what makes a thin line legible against satellite imagery, road fill
- * and park green without making the line itself fat enough to hide the street
- * it follows. It is drawn from the same coordinates, so it can never imply a
+ * Two strokes per span: a white one under a forest-green one, so the line stays
+ * legible over park green, water and road fill without being fat enough to hide
+ * the street it follows. It is drawn from the same coordinates, so it can never imply a
  * different path than the route it sits under.
  */
 import { memo, useMemo } from "react";
@@ -46,8 +45,8 @@ const ISOLATED_FIX_RADIUS_M = 4;
 function RoutePolylineView({
   points,
   pauses = [],
-  color = palette.baseBlue,
-  width = 5,
+  color = palette.progressGreen,
+  width = 7,
 }: RoutePolylineProps) {
   /* Recomputed only when the route array identity changes. The session screen
      hands over a fresh slice on a stride, not on every fix, so this runs a few
@@ -61,8 +60,8 @@ function RoutePolylineView({
         <Polyline
           key={`halo-${index}`}
           coordinates={coordinates}
-          strokeColor={`${color}33`}
-          strokeWidth={width * 2.6}
+          strokeColor={palette.night}
+          strokeWidth={width + 5}
           lineCap="round"
           lineJoin="round"
           zIndex={1}

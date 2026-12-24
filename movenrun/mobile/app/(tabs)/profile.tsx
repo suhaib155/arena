@@ -1,24 +1,30 @@
 import { useMemo, useRef } from "react";
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { NightStatusBar } from "@/components/NightStatusBar";
 import { Screen } from "@/components/Screen";
-import { StatCard } from "@/components/StatCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { NavRow } from "@/components/NavRow";
-import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
-import { RoutePath } from "@/components/RoutePath";
-import { Hexagon } from "@/components/Hexagon";
+import { Land } from "@/components/Land";
+import { LevelRing } from "@/components/LevelRing";
+import { SkyScene } from "@/components/SkyScene";
+import { StatStrip } from "@/components/StatStrip";
+import { StreakWeek } from "@/components/StreakWeek";
+import { Art } from "@/components/Art";
+import { BadgeStamp } from "@/components/BadgeStamp";
+import { PageFoot } from "@/components/PageFoot";
+import { RowGroup } from "@/components/RowGroup";
+import { ScalePress } from "@/components/ScalePress";
+import { XPBar } from "@/components/XPBar";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { Button } from "@/components/Button";
-import { PlayerHud } from "@/components/PlayerHud";
-import { GameBadge } from "@/components/GameBadge";
-import { GroundPanel } from "@/components/GroundPanel";
-import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, fonts, ink, palette, pressFade, radius, shadows, spacing, type } from "@/theme";
 import { useGameStore, useStreak } from "@/store/useGameStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { landName, nextLandAddition } from "@/lib/land";
 import { getLevelInfo } from "@/lib/leveling";
 import { zoneStatus } from "@/lib/territory";
 import { getClubById, CLUBS } from "@/data/clubs";
@@ -32,6 +38,9 @@ import { buildCityDistricts } from "@/lib/cityDistricts";
 import { buildProfileIdentity } from "@/lib/profileView";
 import { tapFeedback } from "@/lib/haptics";
 import { activityTimeLabel, getLocalDateKey } from "@/lib/date";
+import { formatDistance } from "@/lib/geo";
+import { isMovementSession } from "@/lib/sessionQuest";
+import { streakWeek } from "@/lib/streakWeek";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 /** Public support inbox. Shown in Settings so help is one tap away. */
@@ -42,13 +51,14 @@ const APP_VERSION = Constants.expoConfig?.version ?? null;
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   // Rapid taps on "How MovenRun works" must push exactly one intro screen.
   // Replaying is read-only: it never changes persisted first-run state.
   const replayGuard = useRef(createTapGuard(1200)).current;
 
   const totalXp = useGameStore((s) => s.totalXp);
   const streak = useStreak();
-  const questsCompleted = useGameStore((s) => s.questsCompleted);
   const history = useGameStore((s) => s.history);
   const zones = useGameStore((s) => s.zones);
   const timesDefended = useGameStore((s) => s.timesDefended);
@@ -123,6 +133,13 @@ export default function ProfileScreen() {
   return { collections, recap, seasonObjectives, city, passport, level, myRanked };
   }, [zones, routeTrustHistory, timesDefended, selectedClubId, selectedClub, viewedRoutePassport, viewedRouteProof, history, streak, totalXp, dayKey]);
 
+  const addition = nextLandAddition(level.level);
+  const landSize = Math.min(300, width - 96);
+  /* Earned medals first, then the ones to go for, as many as fit one shelf. */
+  const badges = collections.collections.flatMap((c) => c.badges);
+  const shelf = [...badges.filter((b) => b.status === "unlocked").reverse(), ...badges.filter((b) => b.status !== "unlocked")].slice(0, 4);
+  const medalSize = Math.min(84, Math.floor((width - spacing.lg * 4 - spacing.sm * 3) / 4));
+
   const go = (path: Href) => {
     tapFeedback();
     router.navigate(path);
@@ -140,7 +157,7 @@ export default function ProfileScreen() {
     tapFeedback();
     Alert.alert(
       "Reset all progress?",
-      "This clears your moves, zones, badges and streak on this phone. It can't be undone. Your account stays signed in.",
+      "This clears your moves, loops, stamps and streak on this phone. It can't be undone. Your account stays signed in.",
       [
         { text: "Cancel", style: "cancel" },
         { text: "Reset progress", style: "destructive", onPress: () => { void runReset(); } },
@@ -156,33 +173,87 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen>
+    <Screen edgeTop={false} edgeBottom={false} nightTop="tall" style={styles.screen}>
+      <NightStatusBar />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {/* Identity header */}
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <PlayerHud name="Mover" totalXp={totalXp} streak={streak} />
-            <View style={styles.pillRow}>
-              <StatusPill icon="ribbon-outline" label={`${collections.unlocked} badges unlocked`} tone="primary" />
-              <StatusPill icon="flag-outline" label={`${zones.length} zones`} tone="success" />
+        {/* Who this is and how far they have come, on their own land. */}
+        <SkyScene time="night" style={styles.hero}>
+          <View style={[styles.heroTop, { paddingTop: insets.top + spacing.sm }]}>
+            <View style={styles.heroWords}>
+              <Text style={styles.heroTitle} accessibilityRole="header">{landName(level.level)}</Text>
+              <Text style={styles.heroNote}>{identity.signedIn ? "Your land" : "Your land, saved on this phone"}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${identity.statusLabel}, level ${level.level}. ${identity.primaryActionLabel}`}
+              onPress={() => go("/account")}
+              style={pressFade(styles.accountPill)}
+            >
+              <Ionicons name={identity.signedIn ? "person" : "person-add"} size={17} color={colors.onNight} />
+              <Text style={styles.accountText}>{identity.signedIn ? "Account" : "Sign in"}</Text>
+            </Pressable>
+          </View>
+          <Land level={level.level} size={landSize} style={styles.heroLand} />
+          <View style={styles.levelRow}>
+            <LevelRing level={level.level} progress={level.progress} size={62} track={palette.nightDeep} face={palette.night} ink={colors.onNight} />
+            <View style={styles.levelWords}>
+              <Text style={styles.levelTitle}>{(level.xpForLevel - level.xpIntoLevel).toLocaleString()} XP to level {level.level + 1}</Text>
+              <XPBar progress={level.progress} fill={palette.sun} onNight />
+              <Text style={styles.levelNote}>{addition ? `Level ${level.level + 1} adds ${addition}.` : `${totalXp.toLocaleString()} XP so far.`}</Text>
             </View>
           </View>
-        </FadeSlideIn>
+          <StatStrip
+            onNight
+            stats={[
+              { value: `${history.length}`, label: history.length === 1 ? "activity" : "activities" },
+              { value: `${streak}`, label: "day streak" },
+              { value: `${zones.length}`, label: zones.length === 1 ? "place" : "places" },
+            ]}
+          />
+        </SkyScene>
 
-        {/* Concise real stats */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <View style={styles.statsRow}>
-            <StatCard icon="flame" value={streak} label="Day streak" tint={palette.heatCoral} />
-            <StatCard icon="trophy" value={level.level} label="Level" tint={colors.primary} />
-            <StatCard icon="checkmark-done" value={questsCompleted} label="Completed" tint={palette.pulseGreen} />
-          </View>
-        </FadeSlideIn>
+        {/* The week and the medals, as pictures. Each card opens its page. */}
+        <View style={styles.cards}>
+          <ScalePress
+            to={0.98}
+            style={styles.card}
+            onPress={() => go("/weekly-recap")}
+            accessibilityRole="button"
+            accessibilityLabel={`Weekly recap. ${recap.hasActivity ? `${formatDistance(recap.distanceMeters)} in the last 7 days` : "Your week starts with a move"}`}
+          >
+            <CardHead title="Your week" note={recap.hasActivity ? formatDistance(recap.distanceMeters) : "Starts with a move"} />
+            <StreakWeek days={streakWeek(history)} />
+          </ScalePress>
 
-        {/* Only earned in-app progression belongs in the player spotlight. */}
-        <FadeSlideIn delay={STAGGER_MS * 2}>
-          <GroundPanel kicker="Your collection" title={`${collections.unlocked} / ${collections.total} badges`}
-            detail="Every route adds to your story." icon="ribbon-outline" tone="gold" />
-        </FadeSlideIn>
+          <ScalePress
+            to={0.98}
+            style={styles.card}
+            onPress={() => go("/collections")}
+            accessibilityRole="button"
+            accessibilityLabel={`Medals. ${collections.unlocked} of ${collections.total} earned`}
+          >
+            <CardHead title="Medals" note={`${collections.unlocked} of ${collections.total}`} />
+            <View style={styles.shelf}>
+              {shelf.map((badge) => <BadgeStamp key={badge.id} id={badge.id} status={badge.status} size={medalSize} />)}
+            </View>
+          </ScalePress>
+
+          <ScalePress
+            to={0.98}
+            style={styles.card}
+            onPress={() => go("/season-objectives")}
+            accessibilityRole="button"
+            accessibilityLabel={`Season goals. ${seasonObjectives.completed} of ${seasonObjectives.total} complete`}
+          >
+            <View style={styles.season}>
+              <Art name="target" size={72} />
+              <View style={styles.seasonWords}>
+                <CardHead title="Season goals" note={`${seasonObjectives.progressPct}%`} />
+                <XPBar progress={seasonObjectives.completed / Math.max(1, seasonObjectives.total)} label={`${seasonObjectives.completed} of ${seasonObjectives.total} complete`} />
+              </View>
+            </View>
+          </ScalePress>
+        </View>
 
         {/* Current club */}
         {isFeatureInRelease("clubs") ? <FadeSlideIn delay={STAGGER_MS * 2}>
@@ -199,56 +270,32 @@ export default function ProfileScreen() {
           />
         </FadeSlideIn> : null}
 
-        {/* Progress */}
-        <NavGroup title="Progress">
-          <NavRow
+        <NavGroup title="Explore">
+          <NavRow plain
             icon="flash-outline"
-            title="Warmup Quests"
-            subtitle="Short indoor sessions · keeps your streak alive"
+            title="Warmups"
+            subtitle="Short indoor sessions that keep your streak alive"
             onPress={() => go("/quests")}
           />
-          <NavRow
-            icon="ribbon-outline"
-            title="Season Objectives"
-            subtitle={`${seasonObjectives.completed}/${seasonObjectives.total} complete`}
-            trailing={`${seasonObjectives.progressPct}%`}
-            onPress={() => go("/season-objectives")}
+          <NavRow plain
+            icon="map-outline"
+            title="My map"
+            subtitle="Your routes and closed loops"
+            onPress={() => go("/territory/map")}
           />
-          <NavRow
-            icon="bar-chart-outline"
-            title="Weekly Recap"
-            subtitle={recap.hasActivity ? `${recap.weekLabel} · ${recap.momentumLabel}` : "Your week starts with a move"}
-            onPress={() => go("/weekly-recap")}
-          />
-          <NavRow
-            icon="medal-outline"
-            title="Collections"
-            subtitle={`${collections.unlocked}/${collections.total} badges unlocked`}
-            onPress={() => go("/collections")}
-          />
-          {isFeatureInRelease("competition") ? <NavRow
-            icon="trending-up-outline"
-            title="District Mastery"
-            subtitle="Build your district progress"
-            onPress={() => go("/district-mastery")}
-          /> : null}
-        </NavGroup>
-
-        {/* Signal & routes */}
-        <NavGroup title="Your journey">
-          <NavRow
-            icon="shield-half-outline"
-            title="Route Passport"
+          <NavRow plain
+            icon="shield-checkmark-outline"
+            title="Route passport"
             subtitle={
               passport.reviewedRouteCount > 0
                 ? `${passport.readinessLabel} · ${passport.reviewedRouteCount} route${passport.reviewedRouteCount === 1 ? "" : "s"}`
-                : "Your first route becomes your first stamp"
+                : "Your first route becomes your first page"
             }
             onPress={() => go("/route/passport")}
           />
-          <NavRow
-            icon="list-outline"
-            title="Route Review History"
+          <NavRow plain
+            icon="git-branch-outline"
+            title="Saved routes"
             subtitle={
               routeTrustHistory.length > 0
                 ? `${routeTrustHistory.length} route${routeTrustHistory.length === 1 ? "" : "s"} · summaries only`
@@ -256,17 +303,17 @@ export default function ProfileScreen() {
             }
             onPress={() => go("/route/review-history")}
           />
+          {isFeatureInRelease("competition") ? <NavRow plain
+            icon="trending-up-outline"
+            title="District Mastery"
+            subtitle="Build your district progress"
+            onPress={() => go("/district-mastery")}
+          /> : null}
         </NavGroup>
 
         {/* Territory & clubs */}
-        <NavGroup title={isFeatureInRelease("clubs") ? "Territory & clubs" : "Your ground"}>
-          <NavRow
-            icon="map-outline"
-            title="Territory Map"
-            subtitle={`${zones.length} zone${zones.length === 1 ? "" : "s"} to explore`}
-            onPress={() => go("/territory/map")}
-          />
-          {isFeatureInRelease("competition") ? <NavRow
+        {isFeatureInRelease("clubs") || isFeatureInRelease("competition") ? <NavGroup title="Map & clubs">
+          {isFeatureInRelease("competition") ? <NavRow plain
             icon="business-outline"
             title="City Districts"
             subtitle={
@@ -276,37 +323,40 @@ export default function ProfileScreen() {
             }
             onPress={() => go("/city-districts")}
           /> : null}
-          {isFeatureInRelease("clubs") ? <NavRow
+          {isFeatureInRelease("clubs") ? <NavRow plain
             icon="flag-outline"
             title="Club Territory"
             subtitle="Your club’s ground · Preview"
             onPress={() => go("/club-territory")}
           /> : null}
-          {isFeatureInRelease("clubs") ? <NavRow
+          {isFeatureInRelease("clubs") ? <NavRow plain
             icon="rocket-outline"
             title="Crew Missions"
             subtitle="Your weekly objectives"
             onPress={() => go("/crew-missions")}
           /> : null}
-        </NavGroup>
+        </NavGroup> : null}
 
         {/* Account & network */}
         <NavGroup title="Settings">
-          <NavRow
+          <NavRow plain
             icon="person-circle-outline"
             title="Account"
             subtitle={identity.signedIn ? "Signed in · Account security" : "Sign in when you’re ready"}
             onPress={() => go("/account")}
           />
-          {isFeatureInRelease("wallets") ? <NavRow
+          {isFeatureInRelease("wallets") ? <NavRow plain
             icon="cube-outline"
             title="Technical info"
             subtitle="App and connection details"
             onPress={() => go("/settings/technical")}
           /> : null}
-          <NavRow icon="help-circle-outline" title="Help" subtitle="Quick guides" onPress={() => go("/help")} />
-          <NavRow icon="mail-outline" title="Contact support" subtitle={SUPPORT_EMAIL} onPress={contactSupport} />
-          <NavRow icon="document-text-outline" title="Legal" subtitle="Terms of Use · Privacy Policy" onPress={() => go("/legal")} />
+          <NavRow plain icon="help-circle-outline" title="Help" subtitle="Quick guides" onPress={() => go("/help")} />
+          <NavRow plain icon="mail-outline" title="Contact support" subtitle={SUPPORT_EMAIL} onPress={contactSupport} />
+          <NavRow plain icon="document-text-outline" title="Legal" subtitle="Terms of Use · Privacy Policy" onPress={() => go("/legal")} />
+          <NavRow plain icon="walk-outline" title="How MovenRun works" subtitle="Replay the practice loop" onPress={() => {
+            if (replayGuard.tryAcquire()) go("/opening?source=replay");
+          }} />
         </NavGroup>
 
         {/* Beta & Preview — fictional/technical previews live here */}
@@ -315,6 +365,7 @@ export default function ProfileScreen() {
         </NavGroup> : null}
 
         {/* Recent activity */}
+        <View style={styles.recent}>
         <SectionHeader title="Recent activity" trailing={history.length ? `${history.length}` : undefined} />
         {history.length === 0 ? (
           <EmptyState
@@ -325,12 +376,10 @@ export default function ProfileScreen() {
             onAction={() => go("/move")}
           />
         ) : (
-          <View style={styles.list}>
-            {history.slice(0, 8).map((rec, i) => (
+          <RowGroup>
+            {history.slice(0, 5).map((rec, i) => (
               <View key={`${rec.questId}-${i}`} style={styles.row}>
-                <View style={styles.rowIcon}>
-                  <Ionicons name="checkmark" size={15} color={palette.pulseGreen} />
-                </View>
+                <Art name={isMovementSession(rec) ? "shoe" : "bolt"} size={44} />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{rec.questTitle}</Text>
                   <Text style={styles.rowTime}>{activityTimeLabel(rec.completedAt)}</Text>
@@ -338,30 +387,9 @@ export default function ProfileScreen() {
                 <Text style={styles.rowXp}>+{rec.xp} XP</Text>
               </View>
             ))}
-          </View>
+          </RowGroup>
         )}
-
-        {/* Account & security + support */}
-        <Button
-          label={identity.primaryActionLabel}
-          icon="person-circle-outline"
-          variant="secondary"
-          onPress={() => go("/account")}
-        />
-
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Replay the MovenRun introduction"
-          onPress={() => {
-            if (!replayGuard.tryAcquire()) return;
-            tapFeedback();
-            router.push("/opening?source=replay");
-          }}
-          style={pressFade(styles.replayLink)}
-        >
-          <Text style={styles.replayText}>How MovenRun works</Text>
-        </Pressable>
+        </View>
 
         {/* Destructive, so it sits last, apart, in red, and confirms first. */}
         {history.length > 0 ? (
@@ -379,6 +407,7 @@ export default function ProfileScreen() {
         ) : null}
 
         {APP_VERSION ? <Text style={styles.version}>MovenRun v{APP_VERSION}</Text> : null}
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
@@ -388,59 +417,56 @@ function NavGroup({ title, children }: { title: string; children: React.ReactNod
   return (
     <View style={styles.group}>
       <SectionHeader title={title} />
-      <View style={styles.groupList}>{children}</View>
+      <RowGroup>{children}</RowGroup>
+    </View>
+  );
+}
+
+function CardHead({ title, note }: { title: string; note: string }) {
+  return (
+    <View style={styles.cardHead}>
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.cardNote}>{note}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Extra bottom padding clears the floating tab bar.
-  content: { paddingTop: spacing.lg, paddingBottom: 120, gap: spacing.lg },
-  hero: {
-    alignItems: "stretch",
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    ...shadows.float,
-  },
-  avatarRing: { ...avatar(88), borderWidth: 3, borderColor: palette.baseBlue, marginBottom: spacing.sm },
-  avatar: { ...avatar(72), backgroundColor: colors.primaryDim },
-  name: { ...type.title, fontSize: 24 },
-  subtitle: { ...type.caption, fontSize: 14 },
-  pillRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center", marginTop: spacing.xs },
-  heroBar: { alignSelf: "stretch", marginTop: spacing.md },
-  statsRow: { flexDirection: "row", gap: spacing.md },
-  moveCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  moveIcon: { ...iconTile(40), backgroundColor: softTint(palette.moveGold) },
-  moveText: { flex: 1, gap: 2 },
-  moveValue: { ...type.heading, fontSize: 16 },
-  moveNote: { ...type.caption, fontSize: 12, lineHeight: 16 },
-  group: { gap: spacing.sm },
-  groupList: { gap: spacing.sm },
-  list: { gap: spacing.sm },
+  screen: { paddingHorizontal: 0 },
+  content: { gap: spacing.xl },
+  hero: { borderBottomLeftRadius: radius.xl + 6, borderBottomRightRadius: radius.xl + 6, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.md },
+  heroTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
+  heroWords: { flex: 1 },
+  heroTitle: { ...type.display, color: colors.onNight },
+  heroNote: { ...type.body, color: colors.onNightDim },
+  accountPill: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: palette.nightLift, borderRadius: radius.md, paddingHorizontal: spacing.md },
+  accountText: { fontFamily: fonts.bold, fontSize: 14.5, color: colors.onNight },
+  heroLand: { alignSelf: "center", marginTop: -28, marginBottom: -14 },
+  levelRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  levelWords: { flex: 1, gap: 6 },
+  levelTitle: { ...type.heading, color: colors.onNight },
+  levelNote: { ...type.caption, color: colors.onNightDim },
+  cards: { gap: spacing.md, paddingHorizontal: spacing.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md, ...shadows.card },
+  cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  cardTitle: { ...type.heading, fontSize: 19, flex: 1 },
+  cardNote: { ...type.captionStrong, fontSize: 14, color: colors.primary },
+  shelf: { flexDirection: "row", justifyContent: "space-between" },
+  season: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  seasonWords: { flex: 1, gap: spacing.sm },
+  group: { gap: spacing.md, paddingHorizontal: spacing.lg },
+  recent: { gap: spacing.md, paddingHorizontal: spacing.lg },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
     padding: spacing.md,
-    ...shadows.card,
   },
-  rowIcon: { ...iconTile(30), backgroundColor: softTint(palette.pulseGreen) },
   rowText: { flex: 1 },
-  rowTitle: { ...type.heading, fontSize: 14.5 },
-  rowTime: { ...type.caption, fontSize: 12, color: colors.textFaint },
-  rowXp: { ...type.mono, fontSize: 13, color: ink.gold, fontWeight: "700" },
+  rowTitle: { ...type.heading, fontSize: 16 },
+  rowTime: { ...type.caption },
+  rowXp: { ...type.heading, fontSize: 16, color: ink.gold },
   resetLink: {
     flexDirection: "row",
     alignItems: "center",
@@ -450,8 +476,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginTop: spacing.md,
   },
-  resetText: { ...type.caption, fontSize: 13, fontWeight: "700", color: ink.coral },
+  resetText: { ...type.captionStrong, fontSize: 13, color: ink.coral },
   version: { ...type.caption, fontSize: 11.5, color: colors.textFaint, textAlign: "center" },
-  replayLink: { marginTop: spacing.lg, alignSelf: "center", paddingVertical: spacing.xs },
-  replayText: { ...type.caption, fontSize: 12.5, fontWeight: "700", color: colors.primary },
 });

@@ -9,9 +9,9 @@
  * Saying no is always possible: "Not now" signs out and play continues as a
  * guest on this device.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -32,7 +32,7 @@ import {
   type ConsentChoices,
 } from "@/lib/legalConsent";
 import { LEGAL_VERSION } from "@/lib/education";
-import { colors, pressFade, spacing, type } from "@/theme";
+import { colors, ink, palette, pressFade, spacing, type } from "@/theme";
 
 function ConsentBox({ checked, label, onToggle, disabled }: {
   checked: boolean; label: string; onToggle: () => void; disabled?: boolean;
@@ -46,7 +46,7 @@ function ConsentBox({ checked, label, onToggle, disabled }: {
       onPress={onToggle}
       style={pressFade(styles.checkbox)}
     >
-      <Ionicons name={checked ? "checkbox" : "square-outline"} size={24} color={colors.primary} />
+      <Ionicons name={checked ? "checkbox" : "square-outline"} size={28} color={colors.primary} />
       <Text style={styles.label}>{label}</Text>
     </Pressable>
   );
@@ -62,10 +62,10 @@ export default function ConsentScreen() {
   const body = consentRequestBody(choices);
 
   // The hardware back button does not skip the question; "Not now" is the way out.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
     return () => sub.remove();
-  }, []);
+  }, []));
 
   const toggle = useCallback((key: keyof ConsentChoices) => {
     setErrorCode(null);
@@ -111,7 +111,10 @@ export default function ConsentScreen() {
         <Card>
           <View style={styles.list}>
             {CONSENT_SUMMARY.map((line) => (
-              <Text key={line} style={styles.body}>• {line}</Text>
+              <View key={line} style={styles.point}>
+                <Ionicons name="checkmark-circle" size={20} color={palette.progressGreen} />
+                <Text style={styles.pointText}>{line}</Text>
+              </View>
             ))}
           </View>
         </Card>
@@ -134,7 +137,7 @@ export default function ConsentScreen() {
         <Button label="Agree and continue" onPress={() => void accept()} disabled={!body || !client} loading={busy} />
         <Button label="Not now, sign out" variant="ghost" onPress={() => void notNow()} disabled={busy} />
         <Text style={styles.detail}>
-          Accounts are for people 18 or older. Without an account you can keep playing on this device. Version {LEGAL_VERSION}.
+          MovenRun is for people 18 or older. Without an account your progress stays on this device. Version {LEGAL_VERSION}.
         </Text>
       </ScrollView>
     </Screen>
@@ -145,10 +148,11 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
   intro: { ...type.body },
   list: { gap: spacing.sm },
-  body: { ...type.body },
+  point: { flexDirection: "row", gap: spacing.sm },
+  pointText: { ...type.body, color: colors.text, flex: 1 },
   group: { gap: spacing.xs },
   checkbox: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  label: { ...type.body, flex: 1 },
+  label: { ...type.body, color: colors.text, flex: 1 },
   detail: { ...type.caption, color: colors.textDim },
-  error: { ...type.caption, color: colors.danger },
+  error: { ...type.caption, color: ink.coral },
 });

@@ -126,9 +126,12 @@ test("the location permission rationale says the route can be sent", () => {
 
 test("account creation states upload, retention and what history does not hold", () => {
   const welcome = read(join(MOBILE, "app", "welcome.tsx"));
-  assert.match(welcome, /<LegalAcceptance onChange=\{setAccepted\}/);
+  assert.match(welcome, /<ConsentSheet/);
+  const sheet = read(join(MOBILE, "src", "components", "ConsentSheet.tsx"));
+  assert.match(sheet, /<LegalLinks/);
+  assert.match(sheet, /FIRST_NOTICE\.map/);
   const acceptance = read(join(MOBILE, "src", "components", "LegalAcceptance.tsx"));
-  assert.match(acceptance, /<LegalLinks/);
+  assert.match(acceptance, /export function LegalLinks/);
   assert.match(acceptance, /pathname: "\/legal", params: \{ kind: "privacy"/);
   const footer = read(join(MOBILE, "app", "legal.tsx"));
   assert.match(footer, /does not record background location/i);

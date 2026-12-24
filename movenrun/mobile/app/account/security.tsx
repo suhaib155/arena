@@ -8,11 +8,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { PageFoot } from "@/components/PageFoot";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { Badge } from "@/components/Badge";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { SectionHeader } from "@/components/SectionHeader";
-import { colors, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { colors, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { PublicSessionSummary } from "@/services/identityApi";
 import {
@@ -211,9 +214,9 @@ export default function SecurityScreen() {
   const refreshing = sessionsStatus === "refreshing";
 
   return (
-    <Screen>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -223,29 +226,35 @@ export default function SecurityScreen() {
           />
         }
       >
-        <Text style={styles.h1} accessibilityRole="header">
-          Account security
-        </Text>
+        <PageHero title="Account security" headline="Your account, your call." detail="See where you are signed in, and sign out any time." art="shield" />
+        <View style={styles.content}>
 
+        {!signedIn ? (
+          <EmptyState
+            icon="person-outline"
+            title="You're playing as a guest"
+            message="There is no account on this phone to manage. Everything you earn is kept here."
+            actionLabel="Go to account"
+            onAction={() => router.replace("/account")}
+          />
+        ) : null}
+        {signedIn ? <>
         <SectionHeader title="Sign-in methods" />
-        {signedIn && identities.length > 0 ? (
+        {identities.length > 0 ? (
           identities.map((i) => (
             <View key={i.id} style={styles.card}>
               <View style={styles.rowBetween}>
                 <Text style={styles.method}>{providerLabel(i.provider)}</Text>
                 <Badge label={i.verificationStatus === "verified" ? "Verified" : "Unverified"} color={colors.accent} />
               </View>
-              <Text style={styles.caption}>Assurance level {i.assuranceLevel.toUpperCase()}</Text>
             </View>
           ))
         ) : (
-          <Text style={styles.caption}>Sign in to manage your login methods.</Text>
+          <Text style={styles.caption}>Your sign-in method shows here once it has loaded.</Text>
         )}
 
         <SectionHeader title="This device" />
-        {!signedIn ? (
-          <Text style={styles.caption}>Sign in to see your active sessions.</Text>
-        ) : groups.current ? (
+        {groups.current ? (
           <SessionCard session={groups.current} revoking={false} actionsDisabled />
         ) : loading ? (
           <Text style={styles.caption}>Loading your sessions…</Text>
@@ -253,8 +262,6 @@ export default function SecurityScreen() {
           <Text style={styles.caption}>Session details unavailable. Pull to refresh.</Text>
         )}
 
-        {signedIn ? (
-          <>
             <SectionHeader title="Other devices" />
             {groups.otherActive.length > 0 ? (
               <>
@@ -300,10 +307,8 @@ export default function SecurityScreen() {
                 </Text>
               </View>
             ) : null}
-          </>
-        ) : null}
 
-        {signedIn ? <MotionSensorChoice /> : null}
+        <MotionSensorChoice />
 
         <SectionHeader title="Sign out" />
         <Button
@@ -312,14 +317,14 @@ export default function SecurityScreen() {
           variant="secondary"
           onPress={doSignOut}
           loading={busy}
-          disabled={!signedIn || anyActionInFlight}
+          disabled={anyActionInFlight}
         />
         <Button
           label="Sign out everywhere"
           icon="shield-outline"
           variant="ghost"
           onPress={confirmSignOutEverywhere}
-          disabled={!signedIn || anyActionInFlight}
+          disabled={anyActionInFlight}
           style={styles.spaced}
         />
 
@@ -340,9 +345,11 @@ export default function SecurityScreen() {
             variant="danger"
             onPress={confirmDeleteAccount}
             loading={pendingSessionAction === "delete-account"}
-            disabled={!signedIn || anyActionInFlight}
+            disabled={anyActionInFlight}
           />
         </View>
+
+        </> : null}
 
         {isFeatureInRelease("wallets") ? <View style={[styles.card, styles.noteCard]}>
           <Text style={styles.noteTitle}>MovenRun is non-custodial</Text>
@@ -352,14 +359,17 @@ export default function SecurityScreen() {
             scam you.
           </Text>
         </View> : null}
+        </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
-  h1: { ...type.title, fontSize: 26 },
+  page: { paddingHorizontal: 0 },
+  scroll: { flexGrow: 1, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   caption: { ...type.caption, color: colors.textDim },
   card: {
     backgroundColor: colors.surface,
@@ -368,10 +378,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     ...shadows.card,
   },
-  currentCard: { borderWidth: 1, borderColor: colors.primary },
-  noteCard: { backgroundColor: palette.paleSky, marginTop: spacing.md },
-  noteTitle: { ...type.heading, fontSize: 15 },
-  method: { ...type.heading, fontSize: 15 },
+  currentCard: { backgroundColor: palette.mint, borderColor: colors.primary },
+  noteCard: { backgroundColor: palette.mint, marginTop: spacing.md },
+  noteTitle: { ...type.heading, fontSize: 17 },
+  method: { ...type.heading, fontSize: 17 },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   spaced: { marginTop: spacing.sm },
   errorBox: {
@@ -379,5 +389,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.lg,
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: { ...type.caption, color: ink.coral },
 });

@@ -3,6 +3,7 @@ import {
   Animated,
   Pressable,
   StyleSheet,
+  View,
   type AccessibilityRole,
   type StyleProp,
   type ViewStyle,
@@ -51,6 +52,11 @@ interface ScalePressProps {
    * that a control below the floor declares enough of it.
    */
   hitSlop?: number;
+  /**
+   * Stand the control on a coloured edge of this depth. Pressed, the face
+   * sinks into the edge instead of shrinking: the press of a real button.
+   */
+  edge?: { color: string; depth: number };
 }
 
 /**
@@ -77,8 +83,8 @@ function accessibilityState(
 }
 
 /**
- * Pressable that springs to a slightly smaller scale while held — the soft,
- * tactile press used across Daylight Cartography (cards, buttons, chips).
+ * Pressable that answers a touch physically: cards and chips spring to a
+ * slightly smaller scale, and controls with an `edge` sink into it.
  */
 export function ScalePress({
   children,
@@ -92,6 +98,7 @@ export function ScalePress({
   busy,
   selected,
   hitSlop,
+  edge,
 }: ScalePressProps) {
   const scale = useRef(new Animated.Value(1)).current;
   const inactive = Boolean(disabled || busy);
@@ -110,9 +117,13 @@ export function ScalePress({
     else Animated.spring(scale, { toValue: value, ...motion.spring }).start();
   };
 
+  const motionStyle = edge
+    ? { translateY: scale.interpolate({ inputRange: [to, 1], outputRange: [edge.depth - 1, 0], extrapolate: "clamp" }) }
+    : { scale };
+
   return (
     <Pressable
-      style={outer}
+      style={edge ? [outer, { paddingBottom: edge.depth }] : outer}
       // The press animation is decorative and runs on the native driver — it
       // never gates or delays this handler.
       onPress={onPress}
@@ -125,7 +136,12 @@ export function ScalePress({
       onPressIn={() => !inactive && springTo(to)}
       onPressOut={() => springTo(1)}
     >
-      <Animated.View style={[inner, { transform: [...(Array.isArray(inner.transform) ? inner.transform : []), { scale }] }]}>{children}</Animated.View>
+      {edge ? <View style={[styles.edge, { top: edge.depth, backgroundColor: edge.color, borderRadius: inner.borderRadius }]} /> : null}
+      <Animated.View style={[inner, { transform: [...(Array.isArray(inner.transform) ? inner.transform : []), motionStyle] }]}>{children}</Animated.View>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  edge: { position: "absolute", left: 0, right: 0, bottom: 0 },
+});

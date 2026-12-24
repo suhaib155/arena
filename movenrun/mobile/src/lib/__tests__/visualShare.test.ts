@@ -82,7 +82,11 @@ test("the no-route card is a designed card, not a card with a hole in it", () =>
 
   /* The endpoint notice appears only when there are endpoints. It used to render
      an empty caption under a divider — a rule drawn across nothing. */
-  assert.match(screen, /\{holdsRoute \? \(\s*<View style=\{styles\.footerCard\}>/);
+  assert.match(screen, /\{holdsRoute \? \(\s*<Text style=\{styles\.cardNote\}>\{hideEnds \? "Start and finish hidden" : "Full route visible"\}/);
+
+  /* The control that hides the ends is under the card, not on it: a switch has
+     no business in the picture that gets sent. */
+  assert.ok(screen.indexOf("</SkyScene>") < screen.indexOf('accessibilityRole="switch"'));
 
   /* Nothing raw on the card: no proof id, no coordinates, no cell ids, and no
      privacy prose. */

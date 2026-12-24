@@ -278,9 +278,9 @@ export function buildTodayBoard(input: TodayBoardInput): TodayBoard {
     const many = input.atRiskZoneCount > 1;
     board.push({
       id: "defend",
-      title: many ? `Defend ${input.atRiskZoneCount} zones` : "Defend your zone",
-      detail: "Move through your territory to refresh its defence.",
-      cta: "View territory",
+      title: many ? `Defend ${input.atRiskZoneCount} places` : "Defend your place",
+      detail: many ? "Move through them again to bring their defense back up." : "Move through it again to bring its defense back up.",
+      cta: "Open my map",
       state: "todo",
       action: "territory",
       tone: "danger",
@@ -332,8 +332,8 @@ export function buildTodayBoard(input: TodayBoardInput): TodayBoard {
   if (input.zonesOwned === 0) {
     board.push({
       id: "capture",
-      title: "Capture your first zone",
-      detail: "See what territory is and how zones are captured.",
+      title: "Capture your first place",
+      detail: "See how a walk turns into a place on your map.",
       cta: "See how it works",
       state: "todo",
       action: "territory",

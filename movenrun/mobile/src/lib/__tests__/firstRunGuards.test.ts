@@ -113,12 +113,11 @@ test("no disabled Google or Base provider controls are shown", () => {
 
 test("account choice keeps the local-beta path and a way forward when the backend is absent", () => {
   const src = read(WELCOME);
-  assert.match(src, /Start exploring/, "the account-free choice is always offered");
+  assert.match(src, /Start playing/, "the account-free choice is always offered");
   assert.match(src, /chooseLocalBeta/, "and it persists the choice");
   assert.match(src, /isBackendConfigured/, "an unconfigured build says so honestly");
-  assert.match(src, /const \[accepted, setAccepted\] = useState\(false\)/);
-  assert.match(src, /const locked = busy \|\| formBusy \|\| !accepted/);
-  assert.match(src, /<LegalAcceptance onChange=\{setAccepted\}/);
+  assert.match(src, /const accepted = useLegalAcceptance\(\)/);
+  assert.match(src, /<ConsentSheet/, "agreement is asked before either way in");
   // Never a fabricated success.
   assert.ok(!/status:\s*"signedIn"|setStatus\(/.test(src), "the screen never asserts a signed-in state");
 });
@@ -406,7 +405,7 @@ test("every refresh goes through the single-flight wrapper", () => {
 test("the startup error state offers recovery and shows no raw error", () => {
   const src = read(LAYOUT);
   assert.match(src, /label="Retry"/);
-  assert.match(src, /Explore local beta/);
+  assert.match(src, /Play without signing in/);
   assert.match(src, /authErrorMessage\(/, "copy comes from the stable code map");
   assert.ok(!/errorCode\}\s*<\/Text>|\{String\(err/.test(src), "no raw code or exception rendered");
 });
@@ -481,9 +480,12 @@ function assertHomeBoard(src: string): void {
   assert.match(buttons[0], /label="Start Move"/);
   assert.match(buttons[0], /onPress=\{\(\) => go\("move"\)\}/);
   assert.ok(!/\bvariant=/.test(buttons[0]) || /variant="primary"/.test(buttons[0]), "Start Move stays primary");
-  const positions = ["<PlayerHud", "<MissionCard", "<AreaMap", '<Button label="Start Move"'].map((part) => src.indexOf(part));
-  assert.ok(positions.every((position) => position >= 0), "all four Home blocks exist");
-  assert.ok(positions.every((position, index) => index === 0 || position > positions[index - 1]), "Home orders player, mission, map, then Start Move");
+  /* Routes layout: the player's map first, then today's quest, then the one
+     primary action. The level now rides on a chip over the map. */
+  const positions = ["<AreaMap", "<MissionCard", '<Button label="Start Move"'].map((part) => src.indexOf(part));
+  assert.ok(positions.every((position) => position >= 0), "all three Home blocks exist");
+  assert.ok(positions.every((position, index) => index === 0 || position > positions[index - 1]), "Home orders map, mission, then Start Move");
+  assert.match(src, /getLevelInfo\(totalXp\)/, "the level chip is derived from real XP");
 }
 
 test("Home decides nothing — it renders one board and no second opinion", () => {

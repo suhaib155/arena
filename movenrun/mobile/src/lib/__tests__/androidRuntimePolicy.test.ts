@@ -19,7 +19,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The established light canvas (Morning White) — see the design system. */
-const MORNING_WHITE = "#F8FAF7";
+const MORNING_WHITE = "#F8F4E9";
+/** Forest: the launcher and splash ground behind the ivory mark. */
+const FOREST = "#106C4D";
+const NIGHT = "#0B3B2C";
 
 const MOBILE = process.cwd();
 
@@ -131,8 +134,11 @@ test("the light canvas survives the Android 16 theme change", () => {
   const config = appConfig();
   assert.equal(config.userInterfaceStyle, "light");
   assert.equal(config.backgroundColor, MORNING_WHITE);
-  assert.equal(config.splash?.backgroundColor, MORNING_WHITE);
-  assert.equal(config.android?.adaptiveIcon?.backgroundColor, MORNING_WHITE);
+  // The first screen a player sees is the night welcome, so the splash is the
+  // same night: no flash between the two. The icon stays on forest, and the app
+  // canvas behind every other screen stays light.
+  assert.equal(config.splash?.backgroundColor, NIGHT);
+  assert.equal(config.android?.adaptiveIcon?.backgroundColor, FOREST);
 
   const pkg = JSON.parse(readFileSync(join(MOBILE, "package.json"), "utf8"));
   assert.ok(

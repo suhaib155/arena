@@ -2,29 +2,30 @@ import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
-import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
-import { ProgressHero } from "@/components/ProgressHero";
 import { CompletedSummary } from "@/components/CompletedSummary";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { ScalePress } from "@/components/ScalePress";
-import { avatar, colors, hairline, iconTile, ink, palette, radius, shadows, softTint, spacing, type } from "@/theme";
+import { IconTile } from "@/components/IconTile";
+import { NavRow } from "@/components/NavRow";
+import { PageFoot } from "@/components/PageFoot";
+import { PageHero } from "@/components/PageHero";
+import { Screen } from "@/components/Screen";
+import { XPBar } from "@/components/XPBar";
+import { colors, ink, palette, radius, shadows, spacing, type } from "@/theme";
 import { useGameStore, useStreak } from "@/store/useGameStore";
 import { getClubById } from "@/data/clubs";
 import { zoneStatus } from "@/lib/territory";
 import { buildWeeklyRecap } from "@/lib/weeklyRecap";
 import { buildCollections } from "@/lib/zoneCollections";
 import { buildSeasonObjectives, type ObjectiveAction } from "@/lib/seasonObjectives";
-import { buildObjectivesView, type CategorySummary } from "@/lib/objectivesView";
+import { buildObjectivesView } from "@/lib/objectivesView";
 import type { IoniconName } from "@/types";
 import { tapFeedback } from "@/lib/haptics";
 
 /**
- * Season Objectives — local, read-only weekly goals. Redesigned as a focused
- * progression: one dominant progress statement, one current objective, compact
- * category summaries, and a collapsed completed set. Objectives are previews:
- * they reward nothing and gate nothing. Logic is unchanged (buildSeasonObjectives).
+ * Weekly goals, read from what is already saved on the phone. One goal is in
+ * front; the rest are grouped. Goals pay nothing and gate nothing
+ * (buildSeasonObjectives).
  */
 export default function SeasonObjectivesScreen() {
   const router = useRouter();
@@ -121,268 +122,147 @@ export default function SeasonObjectivesScreen() {
     }
   };
 
-  const heroAccent = view.progressPct === 100 ? palette.pulseGreen : palette.baseBlue;
-
   return (
-    <Screen>
-      <ScreenHeader title="Season Objectives" />
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {/* Editorial season context */}
-        <FadeSlideIn>
-          <View style={styles.hero}>
-            <Text style={styles.heroKicker}>
-              {overview.seasonLabel} · {overview.rangeLabel}
-            </Text>
-            <Text style={styles.heroTitle}>Shape your season.</Text>
-            <View style={styles.badgeRow}>
-              <View style={[styles.badge, { backgroundColor: softTint(palette.baseBlue) }]}>
-                <Ionicons name="eye-outline" size={13} color={palette.baseBlue} />
-                <Text style={[styles.badgeText, { color: palette.baseBlue }]}>Local preview</Text>
-              </View>
-              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
-                <Ionicons name="gift-outline" size={13} color={colors.textDim} />
-                <Text style={[styles.badgeText, { color: colors.textDim }]}>No rewards</Text>
-              </View>
-            </View>
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Season goals"
+          headline="Shape your season."
+          detail={overview.rangeLabel}
+          art="target"
+        >
+          <View accessible accessibilityRole="summary" accessibilityLabel={`${view.completedCount} of ${view.total} goals done. ${view.statement}`}>
+            <XPBar onNight progress={view.progressPct / 100} label={view.statement} />
           </View>
-        </FadeSlideIn>
+        </PageHero>
 
-        {/* Dominant progress statement */}
-        <FadeSlideIn delay={STAGGER_MS}>
-          <ProgressHero
-            value={view.completedCount}
-            outOf={`/ ${view.total}`}
-            label="objectives complete"
-            percent={view.progressPct}
-            statement={view.statement}
-            accent={heroAccent}
-          />
-        </FadeSlideIn>
-
-        {/* No-progress editorial nudge (single Start-Move CTA here) */}
-        {view.showStartNudge ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="trail-sign-outline" size={26} color={colors.primary} />
-              </View>
-              <Text style={styles.emptyTitle}>Your season starts with a move</Text>
-              <Text style={styles.emptyText}>
-                Start your first move to open this week's objectives — they fill in
-                as you capture, defend, and hold territory.
-              </Text>
-              <Button
-                label="Start Move"
-                icon="play"
-                onPress={() => {
-                  tapFeedback();
-                  router.push("/move");
-                }}
-                style={styles.emptyBtn}
-              />
-            </View>
-          </FadeSlideIn>
-        ) : null}
-
-        {/* One current objective */}
-        {view.current ? (
-          <FadeSlideIn delay={STAGGER_MS * 2}>
-            <View style={styles.currentCard}>
-              <View style={styles.currentHead}>
-                <View style={[styles.currentIcon, { backgroundColor: softTint(view.current.accent) }]}>
-                  <Ionicons name={view.current.icon as IoniconName} size={20} color={view.current.accent} />
-                </View>
-                <View style={styles.currentHeadText}>
-                  <Text style={styles.currentKicker}>Current objective</Text>
-                  <Text style={styles.currentTitle} numberOfLines={2}>
-                    {view.current.title}
-                  </Text>
-                </View>
-                <View style={[styles.currentChip, { backgroundColor: softTint(view.current.accent) }]}>
-                  <Text style={[styles.currentChipText, { color: view.current.accent }]}>
-                    {view.current.progressLabel}
-                  </Text>
-                </View>
-              </View>
-              <Text style={styles.currentDesc}>{view.current.description}</Text>
-              {view.currentShowsCta ? (
+        <View style={styles.body}>
+          {view.showStartNudge ? (
+            <FadeSlideIn delay={STAGGER_MS}>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Your season starts with a move</Text>
+                <Text style={styles.cardText}>
+                  Goals fill in as you capture, defend and hold places.
+                </Text>
                 <Button
-                  label={view.current.ctaLabel}
-                  variant="secondary"
-                  onPress={() => go(view.current!.action)}
-                  style={styles.currentCta}
+                  label="Start Move"
+                  icon="play"
+                  onPress={() => {
+                    tapFeedback();
+                    router.push("/move");
+                  }}
+                  style={styles.cta}
                 />
-              ) : null}
-            </View>
-          </FadeSlideIn>
-        ) : null}
+              </View>
+            </FadeSlideIn>
+          ) : null}
 
-        {/* Compact category summaries */}
-        <FadeSlideIn delay={STAGGER_MS * 3}>
-          <View style={styles.categoriesWrap}>
-            <Text style={styles.sectionLabel}>Categories</Text>
-            <View style={styles.categoryList}>
-              {view.categories.map((c) => (
-                <CategoryRow key={c.key} category={c} onPress={c.nextAction ? () => go(c.nextAction!) : undefined} />
-              ))}
-            </View>
-          </View>
-        </FadeSlideIn>
-
-        {/* Collapsed completed */}
-        {view.completedCount > 0 ? (
-          <FadeSlideIn delay={STAGGER_MS * 4}>
-            <CompletedSummary
-              count={view.completedCount}
-              expanded={completedExpanded}
-              onToggle={() => {
-                tapFeedback();
-                setCompletedExpanded((v) => !v);
-              }}
-            >
-              {view.completed.map((o) => (
-                <View key={o.id} style={styles.completedItem}>
-                  <Ionicons name="checkmark-circle" size={16} color={ink.green} />
-                  <Text style={styles.completedText} numberOfLines={1}>
-                    {o.title}
-                  </Text>
+          {view.current ? (
+            <FadeSlideIn delay={STAGGER_MS * 2}>
+              <View style={styles.card}>
+                <View style={styles.currentHead}>
+                  <IconTile icon={view.current.icon as IoniconName} tint={palette.moveGold} size={64} />
+                  <View style={styles.currentText}>
+                    <Text style={styles.kicker}>Goal in front</Text>
+                    <Text style={styles.cardTitle}>{view.current.title}</Text>
+                    <Text style={styles.count}>{view.current.progressLabel}</Text>
+                  </View>
                 </View>
-              ))}
-            </CompletedSummary>
-          </FadeSlideIn>
-        ) : null}
+                <Text style={styles.cardText}>{view.current.description}</Text>
+                {view.currentShowsCta ? (
+                  <Button
+                    label={view.current.ctaLabel}
+                    onPress={() => go(view.current!.action)}
+                    style={styles.cta}
+                  />
+                ) : null}
+              </View>
+            </FadeSlideIn>
+          ) : null}
 
-        <Text style={styles.footerNote}>
-          Objectives are local previews. They do not affect rewards, ownership, or
-          on-chain status.
-        </Text>
+          <FadeSlideIn delay={STAGGER_MS * 3}>
+            <View style={styles.group}>
+              <Text style={styles.section}>All goals</Text>
+              {view.categories.map((c) =>
+                c.nextAction ? (
+                  <NavRow
+                    key={c.key}
+                    icon={c.icon as IoniconName}
+                    title={c.label}
+                    subtitle={c.supporting}
+                    trailing={c.progressLabel}
+                    onPress={() => go(c.nextAction!)}
+                  />
+                ) : (
+                  <View key={c.key} style={styles.doneRow} accessible accessibilityLabel={`${c.label}, ${c.progressLabel}. ${c.supporting}`}>
+                    <IconTile icon={c.icon as IoniconName} />
+                    <View style={styles.currentText}>
+                      <Text style={styles.rowTitle}>{c.label}</Text>
+                      <Text style={styles.cardText}>{c.supporting}</Text>
+                    </View>
+                    <Ionicons name="checkmark-circle" size={24} color={palette.progressGreen} />
+                  </View>
+                ),
+              )}
+            </View>
+          </FadeSlideIn>
+
+          {view.completedCount > 0 ? (
+            <FadeSlideIn delay={STAGGER_MS * 4}>
+              <CompletedSummary
+                count={view.completedCount}
+                expanded={completedExpanded}
+                onToggle={() => {
+                  tapFeedback();
+                  setCompletedExpanded((v) => !v);
+                }}
+              >
+                {view.completed.map((o) => (
+                  <View key={o.id} style={styles.completedItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={ink.green} />
+                    <Text style={styles.completedText}>{o.title}</Text>
+                  </View>
+                ))}
+              </CompletedSummary>
+            </FadeSlideIn>
+          ) : null}
+
+          <Text style={styles.note}>
+            Goals are a guide kept on this phone. They do not change your XP or your places.
+          </Text>
+        </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
 }
 
-function CategoryRow({ category, onPress }: { category: CategorySummary; onPress?: () => void }) {
-  const tint = category.allComplete ? palette.pulseGreen : palette.baseBlue;
-  const body = (
-    <View style={styles.categoryRow}>
-      <View style={[styles.categoryIcon, { backgroundColor: softTint(tint) }]}>
-        <Ionicons name={category.icon as IoniconName} size={17} color={tint} />
-      </View>
-      <View style={styles.categoryBody}>
-        <Text style={styles.categoryName}>{category.label}</Text>
-        <Text style={styles.categorySupport} numberOfLines={1}>
-          {category.supporting}
-        </Text>
-      </View>
-      <Text style={styles.categoryProgress}>{category.progressLabel}</Text>
-      {onPress ? <Ionicons name="chevron-forward" size={15} color={colors.textFaint} /> : null}
-    </View>
-  );
-  if (!onPress) {
-    return (
-      <View accessibilityLabel={`${category.label}, ${category.progressLabel}. ${category.supporting}`}>
-        {body}
-      </View>
-    );
-  }
-  return (
-    <ScalePress
-      to={0.98}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${category.label}, ${category.progressLabel}. ${category.supporting}`}
-    >
-      {body}
-    </ScalePress>
-  );
-}
-
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 48, gap: spacing.lg },
-
-  hero: { gap: spacing.sm, paddingTop: spacing.sm },
-  heroKicker: { ...type.kicker, color: colors.primary },
-  heroTitle: { ...type.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
-  badgeRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-  },
-  badgeText: { fontSize: 12, fontWeight: "700" },
-
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: "center",
-    gap: spacing.sm,
-    ...shadows.card,
-  },
-  emptyIcon: { ...avatar(56), backgroundColor: colors.primaryDim, marginBottom: spacing.xs },
-  emptyTitle: { ...type.heading, fontSize: 16.5, textAlign: "center" },
-  emptyText: { ...type.body, fontSize: 13.5, lineHeight: 19, textAlign: "center" },
-  emptyBtn: { alignSelf: "stretch", marginTop: spacing.sm },
-
-  currentCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: hairline(palette.baseBlue),
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadows.card,
-  },
+  page: { paddingHorizontal: 0 },
+  scroll: { flexGrow: 1, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, ...shadows.float },
   currentHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  currentIcon: { ...iconTile(42) },
-  currentHeadText: { flex: 1, gap: 2 },
-  currentKicker: { ...type.kicker, fontSize: 10.5, color: colors.textFaint },
-  currentTitle: { ...type.heading, fontSize: 16 },
-  currentChip: { borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: spacing.sm },
-  currentChipText: { fontSize: 11, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  currentDesc: { ...type.caption, fontSize: 12.5, lineHeight: 17, color: colors.textDim },
-  currentCta: { marginTop: spacing.xs },
-
-  categoriesWrap: { gap: spacing.sm },
-  sectionLabel: { ...type.kicker, color: colors.textFaint },
-  categoryList: { gap: spacing.sm },
-  categoryRow: {
+  currentText: { flex: 1, gap: 1 },
+  kicker: { ...type.kicker, color: ink.gold },
+  cardTitle: { ...type.title, fontSize: 21, lineHeight: 26 },
+  count: { ...type.captionStrong, fontVariant: ["tabular-nums"] },
+  cardText: { ...type.caption, fontSize: 14, lineHeight: 20 },
+  cta: { marginTop: spacing.sm },
+  group: { gap: spacing.md },
+  section: { ...type.title, fontSize: 21, lineHeight: 26 },
+  doneRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.md,
-    minHeight: 56,
+    minHeight: 72,
     ...shadows.card,
   },
-  categoryIcon: { ...iconTile(34) },
-  categoryBody: { flex: 1, gap: 1 },
-  categoryName: { ...type.heading, fontSize: 14 },
-  categorySupport: { ...type.caption, fontSize: 11.5, color: colors.textFaint },
-  categoryProgress: { ...type.mono, fontSize: 12.5, color: colors.textDim },
-
-  completedItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    ...shadows.card,
-  },
-  completedText: { ...type.caption, fontSize: 12.5, color: colors.text, flex: 1 },
-
-  footerNote: {
-    ...type.mono,
-    fontSize: 11,
-    color: colors.textFaint,
-    textAlign: "center",
-    paddingTop: spacing.xs,
-  },
+  rowTitle: { ...type.heading, fontSize: 17 },
+  completedItem: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs, paddingHorizontal: spacing.md },
+  completedText: { ...type.body, color: colors.text, flex: 1 },
+  note: { ...type.caption, textAlign: "center", paddingHorizontal: spacing.md },
 });

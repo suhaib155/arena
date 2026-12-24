@@ -22,9 +22,16 @@ test("preview screens offer one-time education and intentional replay instead of
 
 test("account-free welcome requires affirmative legal acknowledgment without manufacturing sign-in", () => {
   const src = read("app/welcome.tsx");
-  assert.match(src, /useState\(false\)/);
-  assert.match(src, /const locked = busy \|\| formBusy \|\| !accepted/);
+  /* The question moved from a checkbox on the page into a sheet on the first
+     tap. Both ways in still wait for the answer. */
+  assert.match(src, /const locked = busy \|\| formBusy;/);
   assert.match(src, /if \(locked\) return/);
-  assert.match(src, /label="Start exploring"[\s\S]*?disabled=\{locked\}[\s\S]*?onPress=\{onLocalBeta\}/);
+  assert.match(src, /if \(await confirmStart\(\)\) chooseLocalBeta\(\)/);
+  assert.match(src, /confirmStart=\{confirmStart\}/);
+  assert.match(src, /label="Start playing"[\s\S]*?disabled=\{locked\}/);
+  const sheet = read("src/components/ConsentSheet.tsx");
+  assert.match(sheet, /useState<AgeAnswer \| null>\(null\)/, "no age is pre-selected");
+  assert.match(sheet, /if \(age !== "of-age" \|\| state\.busy\) return;/);
+  assert.match(sheet, /disabled=\{age !== "of-age" \|\| !state\.hydrated\}/);
   assert.match(src, /firstRunStage === "account" && accepted/);
 });

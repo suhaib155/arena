@@ -3,8 +3,7 @@
  *
  * It owns four things no screen should own for itself: whether a real basemap
  * is available at all, which provider draws it, what the camera is allowed to
- * do, and what is said when there is no map. Screens supply a route, some
- * cells, and a size.
+ * do, and what is said when there is no map. Screens supply a route and a size.
  *
  * ## Honest failure
  *
@@ -41,14 +40,14 @@
  * - `toolbarEnabled` is off: Google's Navigate / Open-in-Maps buttons appear on
  *   marker press and hand the player to another app mid-session.
  * - No traffic layer, no buildings layer, no points of interest we did not put
- *   there. The map shows ground, the route and the grid.
+ *   there. The map shows real streets, the route and, when a loop closes, the
+ *   ground inside it. It never draws cells, tiles or any other grid.
  */
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from "react";
 import { Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Constants from "expo-constants";
-import { Ionicons } from "@expo/vector-icons";
 
-import { colors, radius, spacing, type } from "@/theme";
+import { colors, palette, radius, spacing, type } from "@/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   mapAvailability,
@@ -57,14 +56,16 @@ import {
   type MapPlatform,
 } from "@/lib/mapAvailability";
 import { regionForPoints, routeHead, routeStart, toLatLng, type LatLng } from "@/lib/mapGeometry";
-import { cellCoordinates } from "@/lib/mapCells";
 import type { TrackPoint } from "@/lib/geo";
 import type { PauseSource } from "@movenrun/shared/sealing";
+import { Art } from "@/components/Art";
 import { FloatingMapControl } from "@/components/FloatingMapControl";
 
+import { MAP_STYLE } from "@/lib/mapStyle";
 import { MapView, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from "./provider";
-import { H3Overlay, type OverlayCell } from "./H3Overlay";
 import { RoutePolyline } from "./RoutePolyline";
+import { LoopOverlay } from "./LoopOverlay";
+import type { LoopRing } from "@/lib/loopGeometry";
 import { CurrentLocationMarker } from "./CurrentLocationMarker";
 import { StartMarker } from "./StartMarker";
 import { useMapCamera } from "./useMapCamera";
@@ -106,10 +107,11 @@ interface MovenMapProps {
   currentLocation?: TrackPoint | null;
   /** Session pauses, so the drawn line breaks where the measured route does. */
   pauses?: PauseSource;
-  /** H3 context. Memoise in the caller. */
-  cells?: readonly OverlayCell[];
-  /** Make the cells tappable. Omit for a purely contextual grid. */
-  onPressCell?: (cell: OverlayCell) => void;
+  /**
+   * Rings the enclosed-loop rule accepted, from `lib/loopGeometry`.
+   * Disposable review geometry: held in memory only. Omit for no fill.
+   */
+  loops?: readonly LoopRing[];
   /**
    * A session is being recorded: show the live head marker and follow it.
    * Off for a finished route, which is framed once and left alone.
@@ -120,10 +122,15 @@ interface MovenMapProps {
   paused?: boolean;
   /** Allow panning and zooming, and show the camera controls. */
   interactive?: boolean;
+  /** Lifts the camera controls clear of whatever the caller draws at the
+   *  bottom of the map. */
+  controlsInset?: number;
   style?: StyleProp<ViewStyle>;
   /** Describes the map to a screen reader. */
   accessibilityLabel?: string;
 }
+
+const NO_LOOPS: readonly LoopRing[] = [];
 
 function currentPlatform(): MapPlatform {
   if (Platform.OS === "android") return "android";
@@ -163,12 +170,12 @@ function MovenMapView(
     points = [],
     currentLocation = null,
     pauses = [],
-    cells = [],
-    onPressCell,
+    loops = NO_LOOPS,
     live = false,
     showStartMarker = true,
     paused = false,
     interactive = true,
+    controlsInset = 0,
     style,
     accessibilityLabel = "Map of your route",
   }: MovenMapProps,
@@ -221,26 +228,21 @@ function MovenMapView(
    */
   const initialRegionRef = useRef<ReturnType<typeof regionForPoints> | undefined>(undefined);
   if (initialRegionRef.current === undefined) {
-    /* A route frames the camera when there is one. When there is not — the
-       Territory map, which shows ground rather than a walk — the cells do.
-       Both empty means no viewport, and the map opens wide rather than
-       pointing somewhere the player has never been. */
+    /* A route frames the camera when there is one, otherwise the player's own
+       position. With neither there is no viewport, and the map opens wide
+       rather than pointing somewhere the player has never been. */
     const framing =
       points.length > 0
         ? points.map(toLatLng)
         : currentLocation !== null
           ? [toLatLng(currentLocation)]
-          : cellCoordinates(cells);
+          : [];
     initialRegionRef.current = regionForPoints(framing);
   }
 
   const routeCoordinates = useMemo(() => points.map(toLatLng), [points]);
-  /* What "fit" means depends on what the map is showing: the route where there
-     is one, otherwise the ground. */
-  const fitTarget = useMemo(
-    () => (points.length > 0 ? routeCoordinates : cellCoordinates(cells)),
-    [points.length, routeCoordinates, cells],
-  );
+  /* "Fit" frames the recorded route. */
+  const fitTarget = routeCoordinates;
 
   /* Stable, so React does not detach and re-attach the camera on every render.
      An inline arrow here would hand the camera a null target and then a fresh
@@ -279,7 +281,7 @@ function MovenMapView(
   if (unavailable !== null) {
     return (
       <View style={[styles.container, styles.unavailable, style]} accessibilityRole="alert">
-        <Ionicons name="map-outline" size={26} color={colors.textFaint} />
+        <Art name="map" size={96} />
         <Text style={styles.unavailableText}>{unavailable}</Text>
       </View>
     );
@@ -295,6 +297,7 @@ function MovenMapView(
         /* Google on Android is the only provider with a key configured; iOS
            uses Apple Maps, which needs none. */
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+        customMapStyle={MAP_STYLE}
         initialRegion={initialRegionRef.current ?? undefined}
         onPanDrag={interactive ? camera.onUserPan : undefined}
         scrollEnabled={interactive}
@@ -310,7 +313,7 @@ function MovenMapView(
         toolbarEnabled={false}
         accessibilityLabel={accessibilityLabel}
       >
-        <H3Overlay cells={cells} onPressCell={onPressCell} />
+        {loops.length > 0 ? <LoopOverlay rings={loops} /> : null}
         <RoutePolyline points={points} pauses={pauses} />
         {showStartMarker && start !== null ? <StartMarker coordinate={start} /> : null}
         {live && head !== null ? (
@@ -329,7 +332,7 @@ function MovenMapView(
       ) : null}
 
       {interactive ? (
-        <View style={styles.controls}>
+        <View style={[styles.controls, controlsInset ? { bottom: spacing.md + controlsInset } : null]}>
           {/* Only offered once it would do something: while the camera is
               already following, a recentre control is a button that does
               nothing, and a control that does nothing teaches the player to
@@ -344,9 +347,7 @@ function MovenMapView(
           {fitTarget.length > 1 ? (
             <FloatingMapControl
               icon="scan-outline"
-              accessibilityLabel={
-                points.length > 1 ? "Fit the whole route on screen" : "Fit all your ground on screen"
-              }
+              accessibilityLabel="Fit the whole route on screen"
               onPress={() => camera.fitRoute(fitTarget)}
             />
           ) : null}
@@ -358,13 +359,13 @@ function MovenMapView(
 
 export const MovenMap = forwardRef<MovenMapHandle, MovenMapProps>(MovenMapView);
 
-export type { OverlayCell, LatLng };
+export type { LatLng };
 
 const styles = StyleSheet.create({
   container: {
     borderRadius: radius.lg,
     overflow: "hidden",
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: palette.mint,
   },
   unavailable: {
     alignItems: "center",
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
   },
-  unavailableText: { ...type.caption, textAlign: "center" },
+  unavailableText: { ...type.caption, fontSize: 13.5, lineHeight: 19, textAlign: "center", color: colors.text, maxWidth: 300 },
   waiting: {
     position: "absolute",
     left: spacing.md,

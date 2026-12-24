@@ -51,7 +51,7 @@ export const CATEGORY_META: Record<
 > = {
   token: { label: "Token", icon: "ellipse-outline" },
   oracle: { label: "Oracle", icon: "navigate-outline" },
-  nft: { label: "NFT", icon: "grid-outline" },
+  nft: { label: "NFT", icon: "document-outline" },
   vault: { label: "Vault", icon: "lock-closed-outline" },
   challenge: { label: "Challenge", icon: "shield-outline" },
   season: { label: "Season", icon: "calendar-outline" },

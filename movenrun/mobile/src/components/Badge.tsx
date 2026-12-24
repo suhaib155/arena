@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { radius, softTint, spacing } from "@/theme";
+import { radius, softTint, spacing, fonts } from "@/theme";
 
 interface BadgeProps {
   label: string;
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: fonts.bold, 
     letterSpacing: 0.3,
   },
 });

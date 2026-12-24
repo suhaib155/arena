@@ -21,7 +21,7 @@
 import { useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/Button";
-import { colors, radius, softTint, spacing, type } from "@/theme";
+import { colors, ink, radius, softTint, spacing, type, fonts } from "@/theme";
 import {
   authErrorMessage,
   canSubmitEmail,
@@ -196,11 +196,11 @@ const styles = StyleSheet.create({
   },
   helper: { ...type.caption, fontSize: 12.5, color: colors.textDim },
   sentTo: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.textDim },
-  sentEmail: { color: colors.text, fontWeight: "700" },
+  sentEmail: { color: colors.text, fontFamily: fonts.bold },
   errorBox: {
     backgroundColor: softTint(colors.danger),
     borderRadius: radius.md,
     padding: spacing.lg,
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: { ...type.caption, color: ink.coral },
 });

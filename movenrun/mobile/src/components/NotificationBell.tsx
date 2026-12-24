@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { avatar, colors, palette, shadows } from "@/theme";
+import { colors, iconTile, palette, shadows } from "@/theme";
 import { ScalePress } from "./ScalePress";
 
 interface NotificationBellProps {
@@ -33,21 +33,21 @@ export function NotificationBell({
         (unread ? "Notifications, unread alerts" : "Notifications")
       }
     >
-      <Ionicons name="notifications-outline" size={20} color={colors.text} />
+      <Ionicons name="notifications-outline" size={22} color={colors.text} />
       {unread ? <View style={styles.dot} /> : null}
     </ScalePress>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { ...avatar(44), backgroundColor: colors.surface, ...shadows.card },
+  button: { ...iconTile(46), backgroundColor: colors.surface, ...shadows.card },
   dot: {
     position: "absolute",
-    top: 10,
-    right: 11,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    top: 7,
+    right: 8,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
     backgroundColor: palette.heatCoral,
     borderWidth: 1.5,
     borderColor: colors.surface,

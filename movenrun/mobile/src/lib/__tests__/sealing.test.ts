@@ -382,8 +382,8 @@ test("the live seal state never claims capture, and never uses a warning colour"
   assert.ok(!card.includes("danger"), "an open route is shown as a problem");
   /* State is carried by an icon as well as a colour. */
   assert.match(card, /<Ionicons/);
-  assert.match(card, /palette\.pulseGreen/);
-  assert.match(card, /palette\.baseBlue/);
+  assert.match(card, /sealed \? "checkmark-circle" : "git-branch-outline"/);
+  assert.match(card, /palette\.progressGreen/);
 });
 
 test("no screen prints a raw cell id or any geometry debug value", () => {

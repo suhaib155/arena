@@ -12,29 +12,38 @@
  * handler, no layout-width division. The fade between steps is decorative only:
  * it runs after the state has already changed and cannot advance anything.
  *
+ * The first step is a demo the player closes by holding a button. It is a
+ * drawing, labelled as a demo, and earns nothing.
+ *
  * Nothing on this screen touches permissions, the backend, or a wallet.
  */
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
-import { Hexagon } from "@/components/Hexagon";
 import { FadeSlideIn } from "@/components/FadeSlideIn";
-import { avatar, colors, palette, pressFade, radius, shadows, softTint, spacing, tints, type } from "@/theme";
-import type { IoniconName } from "@/types";
+import { Art } from "@/components/Art";
+import { ChoiceChip } from "@/components/ChoiceChip";
+import { DemoLoop } from "@/components/DemoLoop";
+import { Land } from "@/components/Land";
+import { NightStatusBar } from "@/components/NightStatusBar";
+import { SkyScene } from "@/components/SkyScene";
+import { colors, palette, pressFade, radius, spacing, type } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import { tapFeedback, successFeedback } from "@/lib/haptics";
+import { MOVE_STYLES, type MoveStyle } from "@/lib/moveStyle";
+import { useMoveStyle } from "@/hooks/useMoveStyle";
 import { createTapGuard } from "@/lib/tapGuard";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   canGoBack as canStepBack,
+  DEMO_CLOSED,
   FIRST_INTRO_STEP,
   INTRO_STEPS,
   INTRO_STEP_COUNT,
   introPositionLabel,
-  introProgress,
   introStepAnnouncement,
   isLastIntroStep,
   nextIntroStep,
@@ -45,7 +54,7 @@ import {
   type IntroStep,
 } from "@/lib/introFlow";
 
-const STEP_TINTS = [palette.pulseGreen, palette.baseBlue, palette.deedViolet];
+const STYLE_ART = { walk: "shoe", run: "bolt", both: "route" } as const satisfies Record<MoveStyle, string>;
 
 export default function IntroScreen() {
   const router = useRouter();
@@ -56,7 +65,10 @@ export default function IntroScreen() {
   const source = toIntroSource(params.source);
   const completeIntro = useGameStore((s) => s.completeIntro);
   const [step, setStep] = useState<IntroStep>(FIRST_INTRO_STEP);
+  const [demoClosed, setDemoClosed] = useState(false);
+  const [moveStyle, chooseMoveStyle] = useMoveStyle();
   const reducedMotion = useReducedMotion();
+  const insets = useSafeAreaInsets();
 
   /* One exit per play: a double tap on the final CTA (or Skip) collapses into
      a single completion and a single navigation. This lives in state, not in
@@ -68,9 +80,9 @@ export default function IntroScreen() {
     AccessibilityInfo.announceForAccessibility(introStepAnnouncement(step));
   }, [step]);
 
-  const content = INTRO_STEPS[step];
+  const isDemo = step === FIRST_INTRO_STEP;
+  const content = isDemo && demoClosed ? { ...INTRO_STEPS[step], ...DEMO_CLOSED } : INTRO_STEPS[step];
   const isLast = isLastIntroStep(step);
-  const tint = STEP_TINTS[step] ?? palette.pulseGreen;
 
   /* One exit per play, whichever control triggered it. The guard is what makes
      a double tap produce exactly one completion and one navigation. */
@@ -110,14 +122,15 @@ export default function IntroScreen() {
     setStep((s) => previousIntroStep(s));
   };
 
-  const progress = introProgress(step);
-
   return (
-    <Screen>
-      <View style={styles.top}>
-        <View style={styles.brandRow}>
-          <Hexagon size={18} color={tints.green} coreColor={palette.pulseGreen} />
-          <Text style={styles.brand}>MovenRun</Text>
+    <Screen edgeTop={false} style={styles.screen}>
+      <NightStatusBar />
+      <SkyScene time="night" style={StyleSheet.absoluteFill} />
+      <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
+        <View style={styles.segments} accessible accessibilityLabel={`Step ${introPositionLabel(step)}`}>
+          {Array.from({ length: INTRO_STEP_COUNT }, (_, i) => (
+            <View key={i} style={[styles.segment, i <= step ? styles.segmentOn : null]} />
+          ))}
         </View>
         <Pressable
           hitSlop={12}
@@ -130,18 +143,6 @@ export default function IntroScreen() {
         </Pressable>
       </View>
 
-      {/* Progress: an explicit "n of 3" plus a bar derived from the same state */}
-      <View style={styles.progressWrap}>
-        <View style={styles.progressTrack}>
-          <View
-            style={[styles.progressFill, { width: `${Math.round(progress * 100)}%`, backgroundColor: tint }]}
-          />
-        </View>
-        <Text style={styles.position} accessibilityLabel={`Step ${introPositionLabel(step)}`}>
-          {introPositionLabel(step)}
-        </Text>
-      </View>
-
       <ScrollView
         style={styles.body}
         contentContainerStyle={styles.bodyContent}
@@ -151,29 +152,39 @@ export default function IntroScreen() {
             AFTER state has changed and never drives it. Reduced motion swaps
             it for a plain view. */}
         <StepBody key={reducedMotion ? `static-${step}` : `motion-${step}`} animated={!reducedMotion}>
-          <View style={[styles.iconCircle, { backgroundColor: softTint(tint) }]}>
-            <Ionicons name={content.icon as IoniconName} size={52} color={tint} />
+          {isLast ? <Land level={1} size={260} style={styles.land} /> : null}
+          <View style={isDemo ? styles.demoWords : null}>
+            <Text style={styles.title} accessibilityRole="header">{content.title}</Text>
+            <Text style={styles.text}>{content.body}</Text>
           </View>
-          <Text style={styles.title} accessibilityRole="header">
-            {content.title}
-          </Text>
-          <Text style={styles.text}>{content.body}</Text>
+          {step === 1 ? (
+            <View style={styles.styles} accessibilityRole="radiogroup">
+              {MOVE_STYLES.map((option) => (
+                <ChoiceChip
+                  key={option.id}
+                  label={option.label}
+                  selected={moveStyle === option.id}
+                  onPress={() => { tapFeedback(); chooseMoveStyle(option.id); }}
+                  leading={<Art name={STYLE_ART[option.id]} size={84} />}
+                />
+              ))}
+            </View>
+          ) : null}
+          {isDemo ? <DemoLoop closed={demoClosed} onClosed={() => setDemoClosed(true)} /> : null}
         </StepBody>
       </ScrollView>
 
       <View style={styles.footer}>
-        <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {Array.from({ length: INTRO_STEP_COUNT }, (_, i) => (
-            <View key={i} style={[styles.dot, i === step ? { backgroundColor: tint, width: 18 } : null]} />
-          ))}
-        </View>
-        <Button
-          label={content.ctaLabel}
-          icon={isLast ? "play" : "arrow-forward"}
-          onPress={goNext}
-        />
+        {/* The demo's own button stands here until its loop is closed. */}
+        {!isDemo || demoClosed ? (
+          <Button
+            label={content.ctaLabel}
+            icon={isLast ? "walk" : "arrow-forward"}
+            onPress={goNext}
+          />
+        ) : null}
         {canStepBack(step) ? (
-          <Button label="Back" variant="ghost" icon="arrow-back" onPress={goBack} />
+          <Button label="Back" variant="dark" icon="arrow-back" onPress={goBack} />
         ) : null}
       </View>
     </Screen>
@@ -191,48 +202,23 @@ function StepBody({ animated, children }: { animated: boolean; children: React.R
 }
 
 const styles = StyleSheet.create({
-  top: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: spacing.md,
-  },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  brand: { ...type.heading, fontSize: 16 },
+  screen: { paddingHorizontal: 0, backgroundColor: palette.night },
+  top: { flexDirection: "row", alignItems: "center", gap: spacing.lg, paddingHorizontal: spacing.lg },
+  segments: { flex: 1, flexDirection: "row", gap: 6 },
+  segment: { flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: palette.nightLift },
+  segmentOn: { backgroundColor: palette.progressGreen },
   // ~44x44 minimum touch target for the text-only Skip control.
   skipBtn: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
-  skip: { ...type.caption, fontSize: 15, fontWeight: "700", color: colors.textDim },
-
-  progressWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    paddingTop: spacing.lg,
-  },
-  progressTrack: {
-    flex: 1,
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-  },
-  progressFill: { height: 6, borderRadius: radius.pill },
-  position: { ...type.mono, fontSize: 12, color: colors.textDim },
+  skip: { ...type.heading, fontSize: 17, color: colors.onNight },
 
   body: { flex: 1 },
-  bodyContent: { flexGrow: 1, justifyContent: "center", paddingVertical: spacing.lg },
-  step: { alignItems: "center", gap: spacing.lg },
-  iconCircle: { ...avatar(116), ...shadows.card },
-  title: { ...type.display, fontSize: 26, lineHeight: 32, textAlign: "center" },
-  text: {
-    ...type.body,
-    fontSize: 15.5,
-    lineHeight: 23,
-    textAlign: "center",
-    color: colors.textDim,
-  },
+  bodyContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  step: { alignItems: "center", gap: spacing.xl },
+  styles: { flexDirection: "row", alignSelf: "stretch", gap: spacing.sm },
+  land: { marginBottom: -spacing.lg },
+  demoWords: { minHeight: 96, marginBottom: -spacing.lg },
+  title: { ...type.display, fontSize: 34, lineHeight: 38, letterSpacing: -1.1, color: colors.onNight, textAlign: "center" },
+  text: { ...type.body, fontSize: 16.5, lineHeight: 24, color: colors.onNightDim, textAlign: "center", marginTop: spacing.sm },
 
-  footer: { paddingBottom: spacing.md, gap: spacing.sm },
-  dots: { flexDirection: "row", justifyContent: "center", gap: 7, paddingBottom: spacing.sm },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.border },
+  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
 });

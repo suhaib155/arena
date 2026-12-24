@@ -106,7 +106,7 @@ test("saved + captured → confirmed local capture", () => {
 test("saved + defended reports the defended count", () => {
   const s = resolveCompletion({ ...base(), saved: true, outcome: "defended", defendedCount: 3 });
   assert.equal(s.kind, "saved-defended");
-  assert.equal(s.headline, "3 local zones refreshed");
+  assert.equal(s.headline, "3 local places refreshed");
 });
 
 test("saved with zero capture is honest about no new territory", () => {
@@ -139,13 +139,12 @@ test("the summary states each fact once, in the order a reader needs them", () =
      own field, which is stored rather than shown. */
   assert.equal((screen.match(/\{trust\.explanation\}/g) ?? []).length, 1);
 
-  /* Target order: result, then the numbers, then the ground. Metrics lead the
-     map now — for a session with no route the numbers are the result, and a map
-     slot explaining its own emptiness is a poor thing to lead with. */
+  /* Order: the result and its numbers in the hero, then the route on the map,
+     then its quality. */
   /* Scoped to the main render: the no-session early return above it has its own
      Back to Today and would satisfy the last marker before the first. */
   const body = screen.slice(screen.indexOf("contentContainerStyle={styles.scroll}"));
-  const order = ["completion.headline", "styles.statsRow", "<RouteMapPanel", "styles.trustCard", "Share your route", 'label="Back to Today"'];
+  const order = ["{...statement}", "styles.heroStats", "<RouteMapPanel", "styles.trustCard", "Share your route", 'label="Back to Today"'];
   let cursor = -1;
   for (const marker of order) {
     const at = body.indexOf(marker);
@@ -176,7 +175,8 @@ test("the capture celebration makes no geographic claim", () => {
   for (const forbidden of ["canvas.road", "canvas.roadCross", "styles.road", "routeDot", "routeRow"]) {
     assert.ok(!screen.includes(forbidden), `the capture stage must not draw ${forbidden}`);
   }
-  /* What replaces it has no direction and cannot be followed. */
-  assert.match(screen, /styles\.ring/);
-  assert.match(screen, /borderColor: canvas\.ring/);
+  /* What replaces it is a drawn park, the same one for every player, and no map
+     or recorded point is anywhere near it. */
+  assert.match(screen, /<LoopFilm frame=\{frame\}/);
+  assert.doesNotMatch(screen, /MovenMap|Polyline|latitude|longitude|session\.points/);
 });

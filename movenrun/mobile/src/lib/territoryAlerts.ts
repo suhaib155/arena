@@ -71,7 +71,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
   if (zones.length === 0) {
     alerts.push({
       id: "first-capture",
-      title: "Capture your first zone",
+      title: "Capture your first place",
       description: "Start a move and close a loop: go around something and come back to your trail.",
       severity: "info",
       category: "progress",
@@ -94,7 +94,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
         description: "Low activity — move through it soon to bring it back.",
         severity: "urgent",
         category: "dormant",
-        ctaLabel: "Open zone",
+        ctaLabel: "Open place",
         action: "zone",
         priority: 90 + status.risk,
       });
@@ -108,7 +108,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
         description: `Defense ${status.defense}% — move through it to refresh.`,
         severity: urgent ? "urgent" : "caution",
         category: "defend",
-        ctaLabel: "Open zone",
+        ctaLabel: "Open place",
         action: "zone",
         priority: 70 + status.risk,
       });
@@ -120,7 +120,7 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
         description: "Healthy — fortify today to build a buffer.",
         severity: "info",
         category: "fortify",
-        ctaLabel: "Open zone",
+        ctaLabel: "Open place",
         action: "zone",
         priority: 40,
       });
@@ -131,10 +131,10 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
     alerts.push({
       id: "healthy",
       title: "Territory healthy",
-      description: "All your zones look stable. Keep moving to hold them.",
+      description: "All your places look stable. Keep moving to hold them.",
       severity: "success",
       category: "healthy",
-      ctaLabel: "View Territory Map",
+      ctaLabel: "Open my map",
       action: "map",
       priority: 30,
     });
@@ -144,10 +144,10 @@ export function buildTerritoryAlerts(input: AlertsInput): AlertsSummary {
     alerts.push({
       id: "review-map",
       title: "Review your map",
-      description: `You hold ${zones.length} zones — check the board at a glance.`,
+      description: `You hold ${zones.length} places — check the board at a glance.`,
       severity: "info",
       category: "progress",
-      ctaLabel: "View Territory Map",
+      ctaLabel: "Open my map",
       action: "map",
       priority: 20,
     });

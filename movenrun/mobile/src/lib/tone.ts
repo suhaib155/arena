@@ -70,26 +70,29 @@
 /** Text, glyphs and numerals in a brand hue. See the header for derivation. */
 export const ink = {
   /** Held, healthy, complete, verified. Core `#18C987`. */
-  green: "#097D52",
+  green: "#097950",
   /** In progress, caution, XP and reward numerals. Core `#F7B955`. */
-  gold: "#9C6307",
+  gold: "#976007",
   /** Contested, at risk, falling. Core `#FF6B4A`. */
-  coral: "#BA462C",
+  coral: "#B4442B",
   /** Informational and navigational emphasis. Core `#246BFE`. */
-  blue: "#0A59FE",
+  blue: "#0A56F6",
+  /** Information in the Routes palette: the forest action, one step deeper so
+   *  it holds the floor on a mint chip. */
+  forest: "#0E5E43",
   /** Deeds and ownership. Core `#7657FF`. */
-  violet: "#6845FF",
+  violet: "#6543F7",
   /**
    * Inert / dormant. `softGraphite` (#667085) one step down: body text already
    * clears the floor on the page, but on a chip it lands at 4.4:1, and a
    * neutral chip label should hold the same line as a coloured one.
    */
-  neutral: "#646E83",
+  neutral: "#676B73",
 } as const;
 
 /**
  * Opaque pale fills for *shapes*. (Plural, unlike `ink`, because `tint` is
- * already a local variable name on a dozen screens and a `StatCard`/`NavRow`
+ * already a local variable name on a dozen screens and a `NavRow`
  * prop — an exported singular `tint` was silently shadowed on the first screen
  * that used both.)
  * — hexagon cells, emblems, row washes.
@@ -210,7 +213,8 @@ export function buildTones(cores: Record<ToneName, string>): Record<ToneName, To
     positive: { core: cores.positive, ink: ink.green, tint: tints.green },
     caution: { core: cores.caution, ink: ink.gold, tint: tints.gold },
     urgent: { core: cores.urgent, ink: ink.coral, tint: tints.coral },
-    info: { core: cores.info, ink: ink.blue, tint: tints.blue },
+    // Routes palette: information reads in forest on a soft mint, not blue.
+    info: { core: cores.info, ink: ink.forest, tint: tints.greenSoft },
     deed: { core: cores.deed, ink: ink.violet, tint: tints.violet },
     neutral: { core: cores.neutral, ink: ink.neutral, tint: tints.neutral },
   };

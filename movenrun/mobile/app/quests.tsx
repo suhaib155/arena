@@ -1,10 +1,10 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { PageFoot } from "@/components/PageFoot";
 import { Screen } from "@/components/Screen";
 import { QuestCard } from "@/components/QuestCard";
-import { SectionHeader } from "@/components/SectionHeader";
+import { PageHero } from "@/components/PageHero";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { Button } from "@/components/Button";
 import { spacing, type } from "@/theme";
 import { useSessionStart } from "@/hooks/useSessionStart";
 import { tapFeedback } from "@/lib/haptics";
@@ -28,59 +28,50 @@ export default function QuestsScreen() {
   };
 
   return (
-    <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Button
-            label="Back"
-            icon="chevron-back"
-            variant="ghost"
-            onPress={() => {
-              tapFeedback();
-              router.back();
-            }}
-            style={styles.back}
-          />
-          <Text style={styles.title}>Warmup quests</Text>
-          <Text style={styles.subtitle}>
-            Short indoor sessions that keep your streak alive on days you can't get out.
-          </Text>
-        </View>
-
-        <FadeSlideIn>
-          <SectionHeader title="Today's quest" />
-          <View style={styles.gap} />
-          <QuestCard
-            quest={dailyQuest}
-            featured
-            completed={dailyCompletedToday}
-            onPress={() => open(dailyQuest.id)}
-          />
-        </FadeSlideIn>
-
-        <SectionHeader title="More quests" trailing={`${recommendedQuests.length}`} />
-        <View style={styles.list}>
-          {recommendedQuests.map((quest, i) => (
-            <FadeSlideIn key={quest.id} delay={STAGGER_MS * (1 + i)}>
+    <Screen edgeTop={false} edgeBottom={false} nightTop="short" style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PageHero
+          title="Warmups"
+          headline="Move at home today."
+          detail="Short sessions for the days you can't get out."
+          art="mat"
+        />
+        <View style={styles.body}>
+          <FadeSlideIn>
+            <View style={styles.group}>
+              <Text style={styles.section}>Today's pick</Text>
               <QuestCard
-                quest={quest}
-                completed={completedTodayIds.includes(quest.id)}
-                onPress={() => open(quest.id)}
+                quest={dailyQuest}
+                featured
+                completed={dailyCompletedToday}
+                onPress={() => open(dailyQuest.id)}
               />
-            </FadeSlideIn>
-          ))}
+            </View>
+          </FadeSlideIn>
+
+          <View style={styles.group}>
+            <Text style={styles.section}>More warmups</Text>
+            {recommendedQuests.map((quest, i) => (
+              <FadeSlideIn key={quest.id} delay={STAGGER_MS * (1 + Math.min(i, 6))}>
+                <QuestCard
+                  quest={quest}
+                  completed={completedTodayIds.includes(quest.id)}
+                  onPress={() => open(quest.id)}
+                />
+              </FadeSlideIn>
+            ))}
+          </View>
         </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: spacing.sm, paddingBottom: 120, gap: spacing.lg },
-  header: { gap: spacing.xs },
-  back: { alignSelf: "flex-start", paddingHorizontal: 0, paddingVertical: spacing.sm },
-  title: { ...type.title },
-  subtitle: { ...type.body, fontSize: 14 },
-  gap: { height: spacing.md },
-  list: { gap: spacing.md },
+  page: { paddingHorizontal: 0 },
+  scroll: { flexGrow: 1, gap: spacing.lg },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.xl },
+  group: { gap: spacing.md },
+  section: { ...type.title, fontSize: 21, lineHeight: 26 },
 });

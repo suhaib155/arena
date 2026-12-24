@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createEducationController, EDUCATION_STORAGE_KEY, LEGAL_VERSION, legalAccepted, readEducation, type EducationStorage } from "../education";
+import { createEducationController, EDUCATION_STORAGE_KEY, LEGAL_VERSION, legalAccepted, legalUnanswered, readEducation, type EducationStorage } from "../education";
 
 function backend(initial: string | null = null) {
   let saved = initial;
@@ -20,8 +20,20 @@ test("education parsing retains only three exact boolean topics and the current 
     seen: { territory: true, deeds: "true", clubs: false, unknown: true },
     acceptedVersion: "old-version", coordinates: [12, 77], accountId: "unexpected",
   }));
-  assert.deepEqual(parsed, { seen: { territory: true, deeds: false, clubs: false }, acceptedVersion: null });
-  assert.equal(readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION })).acceptedVersion, LEGAL_VERSION);
+  assert.deepEqual(parsed, { seen: { territory: true, deeds: false, clubs: false }, acceptedVersion: null, acceptedAt: null });
+  const acceptedAt = "2026-12-23T10:00:00.000Z";
+  assert.equal(readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION, acceptedAt })).acceptedVersion, LEGAL_VERSION);
+});
+
+test("an acceptance from before the age question is asked again, and an unread record is not an answer", () => {
+  const before = readEducation(JSON.stringify({ acceptedVersion: LEGAL_VERSION }));
+  assert.equal(before.acceptedVersion, null);
+  const read = { ...before, hydrated: true, busy: false, failed: false };
+  assert.equal(legalUnanswered(read), true);
+  assert.equal(legalUnanswered({ ...read, hydrated: false }), false);
+  assert.equal(legalUnanswered({ ...read, failed: true, unread: true }), false);
+  assert.equal(legalUnanswered({ ...read, failed: true }), true, "an answer that could not be saved is still owed");
+  assert.equal(legalUnanswered({ ...read, acceptedVersion: LEGAL_VERSION, acceptedAt: "2026-12-23T10:00:00.000Z" }), false);
 });
 
 test("automatic guide waits for hydration and is claimed once across racing mounted consumers", async () => {
@@ -47,7 +59,7 @@ test("replaying a guide does not clear seen flags or repeat automatic education"
   await controller.markSeen("clubs");
   assert.equal(controller.getSnapshot().seen.clubs, true);
   assert.equal(controller.claimAutomatic("clubs"), false);
-  assert.deepEqual(Object.keys(JSON.parse(db.saved()!)).sort(), ["acceptedVersion", "seen"]);
+  assert.deepEqual(Object.keys(JSON.parse(db.saved()!)).sort(), ["acceptedAt", "acceptedVersion", "seen"]);
 });
 
 test("legal acknowledgment is false on cold load, requires affirmation and survives relaunch", async () => {
@@ -89,7 +101,9 @@ test("hydration and concurrent writes serialize without overwriting seen topics 
   release(JSON.stringify({ seen: { clubs: true } }));
   await Promise.all([acceptance, seen]);
   assert.equal(records.length, 2);
-  assert.deepEqual(JSON.parse(records[1]), {
+  const { acceptedAt, ...rest } = JSON.parse(records[1]);
+  assert.ok(Number.isFinite(Date.parse(acceptedAt)), "the time of the agreement is kept with its version");
+  assert.deepEqual(rest, {
     acceptedVersion: LEGAL_VERSION, seen: { clubs: true, territory: true, deeds: false },
   });
   assert.equal(legalAccepted(controller.getSnapshot()), true);
@@ -130,8 +144,9 @@ test("Help replay, dismiss, Android Back, focus, reduced motion and legal routes
   const acceptance = readFileSync(resolve(mobile, "src/components/LegalAcceptance.tsx"), "utf8");
   for (const required of ["education.claimAutomatic(topic)", "!state.hydrated || !focused", "onRequestClose={close}", "setAccessibilityFocus", 'reducedMotion ? "none" : "fade"', "useSafeAreaInsets", "Close guide"]) assert.ok(guide.includes(required), required);
   assert.ok(help.includes("topic={replay} replay"));
-  assert.ok(acceptance.includes('accessibilityRole="checkbox"'));
-  assert.ok(acceptance.includes("education.acknowledge(!accepted)"));
+  const sheet = readFileSync(resolve(mobile, "src/components/ConsentSheet.tsx"), "utf8");
+  assert.ok(sheet.includes("education.acknowledge(true)"));
+  assert.ok(sheet.includes("<LegalLinks"));
   assert.ok(acceptance.includes('pathname: "/legal"'));
   for (const required of ["seven days", "account-scoped", "Locate me", "Map providers", "Endpoint redaction", "does not replace OS permissions"]) assert.ok(legal.includes(required), required);
 });

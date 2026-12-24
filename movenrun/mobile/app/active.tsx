@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef } from "react";
 import { Alert, AppState, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Art } from "@/components/Art";
+import { Button } from "@/components/Button";
+import { NightStatusBar } from "@/components/NightStatusBar";
+import { ProgressRing } from "@/components/ProgressRing";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { Button } from "@/components/Button";
-import { GameBadge } from "@/components/GameBadge";
-import { avatar, categoryColor, colors, radius, shadows, spacing, type } from "@/theme";
+import { SkyScene } from "@/components/SkyScene";
+import { colors, palette, spacing, type } from "@/theme";
+import { artForIcon } from "@/lib/art";
 import { questService } from "@/services/questService";
 import { successFeedback, tapFeedback } from "@/lib/haptics";
 import { useGameStore } from "@/store/useGameStore";
@@ -19,6 +23,7 @@ function mmss(totalSeconds: number): string {
 
 export default function ActiveQuestScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const quest = questService.getQuestById(id ?? "");
   const duration = quest?.durationSeconds ?? 0;
@@ -84,10 +89,10 @@ export default function ActiveQuestScreen() {
   }, [quest?.id, flushElapsed]);
 
   const quit = useCallback(() => {
-    Alert.alert("Quit quest?", "You won't earn XP if you leave now.", [
+    Alert.alert("Leave this warmup?", "You won't earn XP if you leave now.", [
       { text: "Keep going", style: "cancel" },
       {
-        text: "Quit",
+        text: "Leave",
         style: "destructive",
         onPress: () => {
           finishedRef.current = true;
@@ -103,43 +108,42 @@ export default function ActiveQuestScreen() {
   if (!quest) {
     return (
       <Screen>
+        <ScreenHeader title="Warmup" />
         <View style={styles.center}>
-          <Text style={styles.missing}>Quest not found.</Text>
+          <Text style={styles.missing}>That warmup isn't here.</Text>
           <Button label="Go back" variant="secondary" onPress={() => router.back()} />
         </View>
       </Screen>
     );
   }
 
-  const tint = categoryColor[quest.category] ?? colors.primary;
   const progress = duration > 0 ? 1 - remaining / duration : 0;
 
   return (
-    <Screen>
+    <SkyScene time="night" style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
+      <NightStatusBar />
       <ScreenHeader
         title={quest.title}
+        onNight
         action="dismiss"
         onAction={quit}
-        actionLabel="End this quest"
+        actionLabel="End this warmup"
       />
 
       <View style={styles.center}>
-        <View style={[styles.ring, { borderColor: tint }]}>
-          <Text maxFontSizeMultiplier={1.6} style={styles.timer}>{mmss(remaining)}</Text>
-          <View style={styles.questState}>
-            <GameBadge icon={paused ? "pause" : "flash-outline"} tone="gold" size={32} />
-            <Text style={styles.status}>{paused ? "Paused" : "Keep moving"}</Text>
-          </View>
-        </View>
-
-        <View style={styles.progressTrack}>
-          <View
-            style={[styles.progressFill, { width: `${progress * 100}%`, backgroundColor: tint }]}
-          />
-        </View>
-        <Text style={styles.reward}>
-          <Ionicons name="flash" size={14} color={colors.warning} /> +{quest.xpReward} XP on completion
-        </Text>
+        <ProgressRing
+          progress={progress}
+          size={RING}
+          stroke={18}
+          track={palette.nightLift}
+          face={palette.nightDeep}
+          fill={paused ? palette.sun : palette.progressGreen}
+        >
+          <Art name={artForIcon(quest.icon) ?? "stretch"} size={92} />
+          <Text style={styles.timer} maxFontSizeMultiplier={1.2}>{mmss(remaining)}</Text>
+          <Text style={styles.state}>{paused ? "Paused" : "Keep moving"}</Text>
+        </ProgressRing>
+        <Text style={styles.reward}>+{quest.xpReward} XP when the timer ends</Text>
       </View>
 
       <View style={styles.controls}>
@@ -154,36 +158,30 @@ export default function ActiveQuestScreen() {
             const store = useGameStore.getState();
             if (paused) store.resumeQuest(attempt.id); else store.pauseQuest(attempt.id);
           }}
-          style={styles.controlBtn}
+          style={styles.control}
         />
         <Button
           label="Finish"
           icon="checkmark"
+          variant="dark"
           onPress={finish}
           disabled={!attempt || !hydrated}
-          style={styles.controlBtn}
+          style={styles.control}
         />
       </View>
-    </Screen>
+    </SkyScene>
   );
 }
 
+const RING = 288;
+
 const styles = StyleSheet.create({
+  root: { flex: 1, paddingHorizontal: spacing.lg },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.xl },
-  ring: { width: "100%", maxWidth: 320, minHeight: 260, paddingVertical: spacing.xl, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", borderWidth: 6, backgroundColor: colors.surface, gap: spacing.sm, ...shadows.float },
-  timer: { ...type.display, fontSize: 56, lineHeight: 78, paddingVertical: spacing.xs, fontVariant: ["tabular-nums"] },
-  status: { ...type.heading },
-  questState: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  progressTrack: {
-    alignSelf: "stretch",
-    height: 10,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
-    overflow: "hidden",
-  },
-  progressFill: { height: "100%", borderRadius: radius.pill },
-  reward: { ...type.caption, fontSize: 14, fontWeight: "600" },
-  controls: { flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
-  controlBtn: { flex: 1 },
-  missing: { ...type.body, fontSize: 16 },
+  timer: { ...type.number, fontSize: 60, lineHeight: 70, letterSpacing: -2, color: colors.onNight },
+  state: { ...type.body, color: colors.onNightDim },
+  reward: { ...type.heading, color: palette.sun },
+  controls: { flexDirection: "row", gap: spacing.md },
+  control: { flex: 1 },
+  missing: { ...type.body },
 });

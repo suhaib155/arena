@@ -14,14 +14,21 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
+import { NavRow } from "@/components/NavRow";
+import { Art } from "@/components/Art";
+import { PageFoot } from "@/components/PageFoot";
+import { PageHero } from "@/components/PageHero";
+import { RowGroup } from "@/components/RowGroup";
+import { StatStrip } from "@/components/StatStrip";
 import { LegalLinks } from "@/components/LegalAcceptance";
 import { SignInOptions } from "@/components/SignInOptions";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Badge } from "@/components/Badge";
-import { colors, radius, shadows, spacing, type } from "@/theme";
+import { colors, palette, radius, shadows, spacing, type } from "@/theme";
+import type { ArtName } from "@/lib/art";
+import { countMovementSessions } from "@/lib/sessionQuest";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useGameStore } from "@/store/useGameStore";
 import { isBackendConfigured } from "@/services/identityApi";
@@ -75,14 +82,15 @@ export default function AccountScreen() {
 
   if (status === "signedIn" && user) {
     return (
-      <Screen>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Text style={styles.h1} accessibilityRole="header">
-            Your MovenRun account
-          </Text>
+      <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <PageHero title="Account" headline="You're signed in." detail="Your verified moves are safe in your account." art="person">
+            <PhoneProgress />
+          </PageHero>
+          <View style={styles.content}>
 
           <View style={styles.card}>
-            <SectionHeader title="MovenRun identity" />
+            <Text style={styles.cardTitle}>MovenRun identity</Text>
             <Text style={styles.body}>
               {walletsInRelease
                 ? "You\u2019re signed in. This is your permanent MovenRun identity \u2014 your wallets and sign-in methods link to it, so switching wallets never moves your progress."
@@ -109,33 +117,35 @@ export default function AccountScreen() {
           </View> : null}
 
           {walletsInRelease ? <Button label="Manage wallets" icon="wallet-outline" onPress={() => router.push("/account/wallets")} /> : null}
-          <Button
-            label="Account security"
+          <NavRow
             icon="shield-checkmark-outline"
-            variant="secondary"
+            title="Account security"
+            subtitle="Devices, sign out and delete account"
             onPress={() => router.push("/account/security")}
-            style={styles.spaced}
           />
+          </View>
+          <PageFoot />
         </ScrollView>
       </Screen>
     );
   }
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.h1} accessibilityRole="header">
-          Sign in to MovenRun
-        </Text>
-        <Text style={styles.caption}>
-          {!backendConfigured ? "Progress sync is unavailable. Keep exploring."
+    <Screen edgeTop={false} edgeBottom={false} nightTop style={styles.page}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <PageHero
+          title="Account"
+          headline="Keep what you earn."
+          detail={!backendConfigured ? "Sign-in is not available in this version. You can keep playing as a guest."
             : status === "restoring" ? "Connecting to your account. You can keep playing meanwhile."
-            : "Sign in with Google or your wallet to save your checked moves to your account. Your level, streak and places stay on this phone. Or keep playing as a guest."}
-        </Text>
-
+            : "Sign in to save your checked moves to your account. Your level, streak and places stay on this phone."}
+          art="person"
+        >
+          <PhoneProgress />
+        </PageHero>
+        <View style={styles.content}>
         {backendConfigured ? (
           <View style={styles.card}>
-            <SectionHeader title="Sign in" />
             <SignInOptions />
             {/* Restore Retry is scoped to a failed session RESTORE. Sign-in
                 errors stay in the form above, where the user can fix them. */}
@@ -156,23 +166,64 @@ export default function AccountScreen() {
           </View>
         ) : (
           <View style={styles.card} accessibilityLiveRegion="polite">
-            <View style={styles.statusRow}>
-              <Ionicons name="cloud-offline-outline" size={18} color={colors.textDim} />
-              <Text style={styles.statusTitle}>Explore without an account</Text>
-            </View>
+            <Text style={styles.cardTitle}>You are playing as a guest</Text>
+            {GUEST_FACTS.map((fact) => (
+              <View key={fact.title} style={styles.fact}>
+                <Art name={fact.art} size={52} />
+                <View style={styles.factWords}>
+                  <Text style={styles.factTitle}>{fact.title}</Text>
+                  <Text style={styles.caption}>{fact.text}</Text>
+                </View>
+              </View>
+            ))}
             <Button label="Start Move" icon="walk-outline" onPress={() => router.replace("/move")} />
           </View>
         )}
+        <RowGroup>
+          <NavRow plain icon="map-outline" title="How MovenRun works" subtitle="Walk a practice loop with your thumb" onPress={() => router.push("/opening?source=replay")} />
+          <NavRow plain icon="search-outline" title="Help" subtitle="Quick guides and short answers" onPress={() => router.push("/help")} />
+        </RowGroup>
         <LegalLinks />
+        </View>
+        <PageFoot />
       </ScrollView>
     </Screen>
   );
 }
 
+/** What a guest can count on. The last one is the reason an account exists. */
+const GUEST_FACTS: readonly { art: ArtName; title: string; text: string }[] = [
+  { art: "shoe", title: "Every move counts", text: "You earn XP, streaks and medals without an account." },
+  { art: "flag", title: "Your map is yours to grow", text: "Close a loop and the place goes on your map." },
+  { art: "phone", title: "Kept on this phone only", text: "Removing the app clears your progress." },
+];
+
+/** What this phone holds right now, in the hero of both account states. */
+function PhoneProgress() {
+  const xp = useGameStore((s) => s.totalXp);
+  const moves = useGameStore((s) => countMovementSessions(s.history));
+  const places = useGameStore((s) => s.zones.length);
+  return (
+    <StatStrip
+      onNight
+      stats={[
+        { value: xp.toLocaleString(), label: "XP", tint: palette.sun },
+        { value: `${moves}`, label: moves === 1 ? "move" : "moves" },
+        { value: `${places}`, label: places === 1 ? "place" : "places" },
+      ]}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
-  content: { gap: spacing.lg, paddingVertical: spacing.lg, paddingBottom: spacing.xxl },
-  h1: { ...type.title, fontSize: 26 },
-  body: { ...type.body, fontSize: 14, lineHeight: 20 },
+  page: { paddingHorizontal: 0 },
+  scroll: { flexGrow: 1, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  cardTitle: { ...type.title, fontSize: 21, lineHeight: 26 },
+  body: { ...type.body },
+  fact: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  factWords: { flex: 1, gap: 1 },
+  factTitle: { ...type.heading, fontSize: 17 },
   caption: { ...type.caption, color: colors.textDim },
   card: {
     backgroundColor: colors.surface,
@@ -181,8 +232,5 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadows.card,
   },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  statusTitle: { ...type.heading, fontSize: 15, flex: 1 },
-  spaced: { marginTop: spacing.sm },
   restoreBox: { gap: spacing.md, paddingTop: spacing.xs },
 });

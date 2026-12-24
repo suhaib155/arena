@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Button } from "@/components/Button";
 import { ScalePress } from "@/components/ScalePress";
 import { FadeSlideIn, STAGGER_MS } from "@/components/FadeSlideIn";
-import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type } from "@/theme";
+import { avatar, colors, iconTile, ink, palette, pressFade, radius, shadows, softTint, spacing, type, fonts } from "@/theme";
 import { useGameStore } from "@/store/useGameStore";
 import {
   buildRivalGhosts,
@@ -101,7 +101,7 @@ export default function RivalGhostsScreen() {
               <Ionicons name="shield-checkmark-outline" size={28} color={palette.pulseGreen} />
               <Text style={styles.calmText}>No rival pressure right now.</Text>
               <Button
-                label="View Territory Map"
+                label="Open my map"
                 variant="secondary"
                 onPress={() => {
                   tapFeedback();
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: spacing.md,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontFamily: fonts.bold },
 
   summaryCard: {
     backgroundColor: colors.surface,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.md,
   },
-  calmBannerText: { flex: 1, ...type.caption, fontSize: 12.5, color: ink.green, fontWeight: "600" },
+  calmBannerText: { flex: 1, ...type.captionStrong, fontSize: 12.5, color: ink.green },
 
   list: { gap: spacing.sm },
   ghost: {
@@ -267,11 +267,11 @@ const styles = StyleSheet.create({
   ghostTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   ghostName: { ...type.heading, fontSize: 14.5, flex: 1 },
   statusChip: { borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: spacing.sm },
-  statusText: { fontSize: 10, fontWeight: "800" },
+  statusText: { fontSize: 10, fontFamily: fonts.bold },
   ghostMeta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
   ghostRec: { ...type.caption, fontSize: 12, lineHeight: 16, color: colors.textDim },
   ctaBtn: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },
-  ctaText: { ...type.caption, fontSize: 12.5, fontWeight: "700" },
+  ctaText: { ...type.captionStrong, fontSize: 12.5 },
 
   warCta: {
     flexDirection: "row",

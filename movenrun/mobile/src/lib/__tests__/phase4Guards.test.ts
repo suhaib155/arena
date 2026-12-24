@@ -24,10 +24,10 @@ test("StatusPill states its status as a label (not colour-only)", () => {
   assert.match(src, /<Ionicons/);
 });
 
-test("Collections locked accordion exposes expanded/collapsed state", () => {
+test("Every medal, earned or not, is a labelled button that says how far along it is", () => {
   const src = read(APP, "collections.tsx");
   assert.match(src, /accessibilityRole="button"/);
-  assert.match(src, /Collapse locked|Expand locked/);
+  assert.match(src, /earned \? "earned" : `\$\{badge\.current\} of \$\{badge\.target\}`/);
 });
 
 test("no redesigned identity screen enables the JS animation driver", () => {

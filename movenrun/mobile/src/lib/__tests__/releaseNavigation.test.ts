@@ -96,13 +96,13 @@ test("movement and result screens keep the swipe-back gesture disabled", () => {
 
 test("bottom navigation stays five destinations with no sixth, and respects the safe area", () => {
   const bar = read(COMPONENTS, "MovenTabBar.tsx");
-  // Three real tab screens reached via goTab, two push destinations.
+  // Three real tab screens reached via goTab, three push destinations.
   const tabButtons = (bar.match(/goTab\("(index|clubs|profile)"\)/g) ?? []).length;
   assert.equal(tabButtons, 3, "exactly three tab-screen destinations");
   const pushTargets = new Set(
     [...bar.matchAll(/push\("([^"]+)"\)/g)].map((m) => m[1]),
   );
-  assert.deepEqual([...pushTargets].sort(), ["/move", "/territory/map"]);
+  assert.deepEqual([...pushTargets].sort(), ["/collections", "/move", "/territory/map"]);
   // No accidental extra tab-screen navigation target.
   assert.ok(!/goTab\("(?!index|clubs|profile)/.test(bar), "no sixth tab destination");
   // Floating bar clears the bottom safe-area inset.
@@ -111,6 +111,6 @@ test("bottom navigation stays five destinations with no sixth, and respects the 
 
 test("not-found screen offers a recovery action (no dead end)", () => {
   const src = read(APP, "+not-found.tsx");
-  assert.match(src, /<Button/, "not-found must render a recovery Button");
+  assert.match(src, /<EmptyState[\s\S]*actionLabel="Back to Today"[\s\S]*onAction=/, "not-found must render a recovery button");
   assert.match(src, /router\.(replace|push)\("\/"\)/, "recovery action returns to home");
 });

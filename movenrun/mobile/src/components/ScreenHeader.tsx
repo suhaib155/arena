@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, iconTile, MIN_TOUCH_TARGET, pressFade, spacing, type } from "@/theme";
+import { colors, iconTile, palette, pressFade, shadows, spacing, type } from "@/theme";
 
 /**
  * The screen header — one back/dismiss control, one title, one optional
@@ -59,6 +59,8 @@ interface ScreenHeaderProps {
   trailing?: ReactNode;
   /** A small status dot before the title (a live session's paused/moving state). */
   dotColor?: string;
+  /** The header sits on a dark hero. */
+  onNight?: boolean;
 }
 
 const GLYPH = { back: "chevron-back", dismiss: "close" } as const;
@@ -71,6 +73,7 @@ export function ScreenHeader({
   actionLabel,
   trailing,
   dotColor,
+  onNight = false,
 }: ScreenHeaderProps) {
   const router = useRouter();
   return (
@@ -79,16 +82,16 @@ export function ScreenHeader({
       <Pressable
         onPress={onAction ?? (() => router.back())}
         hitSlop={12}
-        style={pressFade(styles.control)}
+        style={pressFade([styles.control, onNight ? styles.controlNight : null])}
         accessibilityRole="button"
         accessibilityLabel={actionLabel ?? SPOKEN[action]}
       >
-        <Ionicons name={GLYPH[action]} size={22} color={colors.text} />
+        <Ionicons name={GLYPH[action]} size={22} color={onNight ? colors.onNight : colors.text} />
       </Pressable>
 
       <View style={styles.titleWrap}>
         {dotColor ? <View style={[styles.dot, { backgroundColor: dotColor }]} /> : null}
-        <Text style={styles.title}>
+        <Text style={[styles.title, onNight ? { color: colors.onNight } : null]} accessibilityRole="header">
           {title}
         </Text>
       </View>
@@ -108,10 +111,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.sm,
     gap: spacing.sm,
   },
-  control: { ...iconTile(CONTROL) },
+  control: { ...iconTile(CONTROL), backgroundColor: colors.surface, ...shadows.card },
+  controlNight: { backgroundColor: palette.nightLift, borderColor: palette.nightDeep },
   titleWrap: {
     flex: 1,
     flexDirection: "row",
@@ -119,7 +123,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  title: { ...type.heading, fontSize: 16, flexShrink: 1, textAlign: "center" },
+  title: { ...type.heading, fontSize: 19, lineHeight: 24, flexShrink: 1, textAlign: "center" },
   dot: { width: 8, height: 8, borderRadius: 4 },
   // Mirrors the control so the title is centred whether or not a chip is here.
   trailing: { minWidth: CONTROL, width: CONTROL, alignItems: "flex-end" },

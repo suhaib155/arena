@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Hexagon } from "./Hexagon";
+import { LoopMark } from "./LoopMark";
 import { palette, spacing, tints } from "@/theme";
 
 /**
@@ -11,14 +11,14 @@ import { palette, spacing, tints } from "@/theme";
  * slot where a real route goes reads as the route, and this component exists
  * precisely for the sessions that have none.
  *
- * So it is a hex and three ascending steps: the game's own shape, and a
+ * So it is a loop and three ascending steps: the game's own shape, and a
  * progression that is legible as an emblem and illegible as geography. There
  * are no streets, no polyline, no coordinates and nothing that scales.
  */
 export function RouteMotif({ size = 44 }: { size?: number }) {
   return (
     <View style={styles.root} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Hexagon size={size} color={tints.neutral} />
+      <LoopMark size={size} color={tints.neutral} />
       <View style={styles.steps}>
         {[0.4, 0.7, 1].map((step) => (
           <View key={step} style={[styles.step, { height: 6 + step * 10, opacity: 0.35 + step * 0.4 }]} />

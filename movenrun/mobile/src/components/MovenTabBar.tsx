@@ -1,27 +1,27 @@
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { avatar, colors, glow, radius, shadows, spacing, type } from "@/theme";
+import { colors, fonts, iconTile, palette, spacing } from "@/theme";
 import type { IoniconName } from "@/types";
 import { ScalePress } from "./ScalePress";
 import { tapFeedback } from "@/lib/haptics";
 import { isFeatureInRelease } from "@/lib/releaseScope";
 
 /**
- * Five-destination floating bottom navigation: Home · Territory · Move · Clubs
- * · Profile, with Move as the elevated primary center action.
+ * Bottom navigation: Play · Map · Move · Medals · Me, docked to the bottom
+ * edge, with Move as the raised centre action.
  *
- * Home / Clubs / Profile are real tab screens (their routes and deep links are
- * unchanged). Territory and Move are push destinations to the existing
- * `/territory/map` and `/move` routes — so nothing was relocated and every
- * existing route keeps working. Active state tracks the three tab screens; the
- * push destinations never claim the active state.
+ * Play / Clubs / Me are real tab screens (their routes and deep links are
+ * unchanged). Map, Move and Medals are push destinations to the existing
+ * `/territory/map`, `/move` and `/collections` routes — so nothing was
+ * relocated and every existing route keeps working. Active state tracks the
+ * tab screens; the push destinations never claim it.
  *
  * Clubs is a deferred feature in the Play v1 release scope (see
- * `lib/releaseScope.ts`), so its slot is only rendered when that feature ships;
- * until then the bar is Home · Territory · Move · Profile.
+ * `lib/releaseScope.ts`). When it ships it takes the slot Medals holds now, and
+ * Medals stays one tap away under Me, so Move is always the true centre.
  */
 
 /** Tab-screen route names, in navigator order. */
@@ -30,6 +30,9 @@ type TabName = "index" | "clubs" | "profile";
 export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  /* Map is a pushed route, so it claims the active state from the path rather
+     than from the tab state. */
+  const onMap = usePathname().startsWith("/territory");
   const activeName = state.routes[state.index]?.name as TabName | undefined;
 
   const goTab = (name: TabName) => {
@@ -46,28 +49,25 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
     }
   };
 
-  const push = (path: "/territory/map" | "/move") => {
+  const push = (path: "/territory/map" | "/move" | "/collections") => {
     tapFeedback();
     router.push(path);
   };
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}
-    >
-      <View style={styles.bar}>
+    <View pointerEvents="box-none" style={styles.wrap}>
+      <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
         <TabButton
-          label="Home"
-          icon={activeName === "index" ? "home" : "home-outline"}
-          active={activeName === "index"}
+          label="Play"
+          icon={activeName === "index" && !onMap ? "home" : "home-outline"}
+          active={activeName === "index" && !onMap}
           onPress={() => goTab("index")}
         />
         <TabButton
-          label="Territory"
+          label="Map"
           isTab={false}
-          icon="map-outline"
-          active={false}
+          icon={onMap ? "map" : "map-outline"}
+          active={onMap}
           onPress={() => push("/territory/map")}
         />
 
@@ -80,11 +80,13 @@ export function MovenTabBar({ state, navigation }: BottomTabBarProps) {
             active={activeName === "clubs"}
             onPress={() => goTab("clubs")}
           />
-        ) : null}
+        ) : (
+          <TabButton label="Medals" isTab={false} icon="ribbon-outline" active={false} onPress={() => push("/collections")} />
+        )}
         <TabButton
-          label="Profile"
-          icon={activeName === "profile" ? "person" : "person-outline"}
-          active={activeName === "profile"}
+          label="Me"
+          icon={activeName === "profile" && !onMap ? "person" : "person-outline"}
+          active={activeName === "profile" && !onMap}
           onPress={() => goTab("profile")}
         />
       </View>
@@ -115,8 +117,12 @@ function TabButton({
       selected={isTab ? active : undefined}
       accessibilityLabel={label}
     >
-      <Ionicons name={icon} size={22} color={color} />
-      <Text style={[styles.tabLabel, { color, fontWeight: active ? "700" : "600" }]}>{label}</Text>
+      {/* Remounted when it changes: Android keeps square corners on a view that
+          only gains its fill later. */}
+      <View key={active ? "on" : "off"} style={[styles.glyph, active ? styles.glyphActive : null]}>
+        <Ionicons name={icon} size={23} color={color} />
+      </View>
+      <Text style={[styles.tabLabel, { color, fontFamily: active ? fonts.bold : fonts.regular }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</Text>
     </ScalePress>
   );
 }
@@ -128,51 +134,33 @@ function MoveButton({ onPress }: { onPress: () => void }) {
         to={0.92}
         onPress={onPress}
         style={styles.moveButton}
+        edge={{ color: colors.actionEdge, depth: 6 }}
         accessibilityRole="button"
         accessibilityLabel="Move — start a movement session"
       >
-        <Ionicons name="play" size={26} color={colors.surface} />
+        <Ionicons name="walk" size={34} color={colors.onAction} />
       </ScalePress>
-      <Text style={styles.moveLabel}>Move</Text>
+      <Text style={[styles.tabLabel, styles.moveLabel]} numberOfLines={1} maxFontSizeMultiplier={1.3}>Move</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: spacing.lg,
-    backgroundColor: "transparent",
-  },
+  wrap: { position: "absolute", left: 0, right: 0, bottom: 0 },
   bar: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 64,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.xl,
+    alignItems: "flex-end",
+    paddingTop: 6,
+    paddingHorizontal: spacing.xs,
     backgroundColor: colors.surface,
-    ...shadows.float,
+    borderTopWidth: 2,
+    borderTopColor: colors.edge,
   },
-  tab: {
-    flex: 1,
-    minWidth: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-    paddingVertical: spacing.sm,
-  },
-  tabLabel: { ...type.caption, fontSize: 10.5, textAlign: "center", flexShrink: 1 },
-  moveSlot: { flex: 1, minWidth: 56, alignItems: "center", justifyContent: "center" },
-  moveButton: { ...avatar(56), marginTop: -22, backgroundColor: colors.primary, borderWidth: 4, borderColor: colors.bg, ...glow(colors.primary) },
-  moveLabel: {
-    ...type.caption,
-    fontSize: 10.5,
-    fontWeight: "700",
-    color: colors.primary,
-    marginTop: 2,
-  },
+  tab: { flex: 1, minWidth: 44, minHeight: 52, alignItems: "center", justifyContent: "center", gap: 2 },
+  glyph: { width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  glyphActive: { backgroundColor: palette.mint },
+  tabLabel: { fontSize: 12, lineHeight: 16, textAlign: "center" },
+  moveSlot: { flex: 1.15, minWidth: 72, alignItems: "center", justifyContent: "flex-end" },
+  moveButton: { ...iconTile(72), marginTop: -34, backgroundColor: colors.action },
+  moveLabel: { fontFamily: fonts.bold, color: colors.primary, marginTop: 1, marginBottom: 2 },
 });

@@ -1,0 +1,104 @@
+# Every other release screen, opened by deep link after the first-run tour.
+appId: io.movenrun.app
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
+- waitForAnimationToEnd
+- takeScreenshot: shots/20-play-returning
+# The first visit to My map opens the guide by itself: play all five games.
+- openLink: movenrun:///territory/map
+- extendedWaitUntil:
+    visible: "Drag the shoe to walk"
+    timeout: 30000
+- takeScreenshot: shots/20-guide-1-walk
+- swipe:
+    from:
+      text: "Drag the shoe to walk"
+    direction: RIGHT
+    duration: 1200
+- takeScreenshot: shots/20-guide-1-half-way
+- swipe:
+    from:
+      text: "Drag the shoe to walk"
+    direction: RIGHT
+    duration: 1200
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 15000
+- takeScreenshot: shots/20-guide-1-closed
+- tapOn: "Next"
+- tapOn: "Start. Where you set off"
+- takeScreenshot: shots/20-guide-2-read
+- tapOn: "Your trail. Every step so far"
+- tapOn: "You. Moves when you do"
+- takeScreenshot: shots/20-guide-2-found
+- tapOn: "Next"
+- tapOn: "There and back"
+- takeScreenshot: shots/20-guide-3-wrong
+- tapOn: "Round the block"
+- takeScreenshot: shots/20-guide-3-right
+- tapOn: "Next"
+- tapOn: "Skip a day"
+- tapOn: "Skip a day"
+- takeScreenshot: shots/20-guide-4-at-risk
+- tapOn: "Visit"
+- takeScreenshot: shots/20-guide-4-saved
+- tapOn: "Next"
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Add 500 XP"
+- takeScreenshot: shots/20-guide-5-grown
+- tapOn: "Close guide"
+- waitForAnimationToEnd
+- takeScreenshot: shots/21-map
+- openLink: movenrun:///collections
+- waitForAnimationToEnd
+- takeScreenshot: shots/22-collections
+- openLink: movenrun:///profile
+- waitForAnimationToEnd
+- takeScreenshot: shots/23-me
+- openLink: movenrun:///questline
+- waitForAnimationToEnd
+- takeScreenshot: shots/24-questline
+- openLink: movenrun:///season-objectives
+- waitForAnimationToEnd
+- takeScreenshot: shots/25-season
+- openLink: movenrun:///weekly-recap
+- waitForAnimationToEnd
+- takeScreenshot: shots/26-weekly-recap
+- openLink: movenrun:///route/review-history
+- waitForAnimationToEnd
+- takeScreenshot: shots/27-history
+- openLink: movenrun:///route/passport
+- waitForAnimationToEnd
+- takeScreenshot: shots/28-passport
+- openLink: movenrun:///territory/alerts
+- waitForAnimationToEnd
+- takeScreenshot: shots/29-alerts
+- openLink: movenrun:///quests
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-quests
+- openLink: movenrun:///quest/desk-reset
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-warmup
+- openLink: movenrun:///active?id=desk-reset
+- waitForAnimationToEnd
+- takeScreenshot: shots/30-warmup-running
+- openLink: movenrun:///account
+- waitForAnimationToEnd
+- takeScreenshot: shots/31-account
+- openLink: movenrun:///help
+- waitForAnimationToEnd
+- takeScreenshot: shots/32-help
+- openLink: movenrun:///legal
+- waitForAnimationToEnd
+- takeScreenshot: shots/33-legal
+- openLink: movenrun:///opening
+- waitForAnimationToEnd
+- takeScreenshot: shots/34-intro-replay

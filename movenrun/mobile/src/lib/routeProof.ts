@@ -72,9 +72,9 @@ function fmtDuration(seconds: number): string {
 
 /** Human run-title line, e.g. "Free Run · Captured". */
 export function runTitle(outcome: RouteOutcome): string {
-  if (outcome === "captured") return "Local capture preview";
-  if (outcome === "defended") return "Local defence preview";
-  return "Free Run";
+  if (outcome === "captured") return "New place added";
+  if (outcome === "defended") return "Place defended";
+  return "Free move";
 }
 
 /**

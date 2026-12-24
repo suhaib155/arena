@@ -1,5 +1,6 @@
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { Art } from "@/components/Art";
 import { Button } from "@/components/Button";
 import { useUnfinishedWalk } from "@/hooks/useUnfinishedWalk";
 import { formatDistance, formatDuration } from "@/lib/geo";
@@ -20,13 +21,18 @@ export function UnfinishedWalkCard() {
 
   return (
     <View style={styles.card} accessibilityLiveRegion="polite">
-      <Text style={styles.title} accessibilityRole="header">You have an unsaved walk</Text>
+      <View style={styles.head}>
+        <Art name="route" size={64} />
+        <View style={styles.words}>
+          <Text style={styles.title} accessibilityRole="header">You have an unsaved walk</Text>
+          <Text style={styles.stats}>{formatDistance(walk.session.distanceM)} in {formatDuration(walk.session.durationMs)}</Text>
+        </View>
+      </View>
       <Text style={styles.detail}>
-        {formatDistance(walk.session.distanceM)} in {formatDuration(walk.session.durationMs)}. MovenRun closed before
-        it was saved. It is kept on this phone for up to 24 hours. Recording a new walk, or signing in to an account
-        it was not recorded with, deletes it.
+        MovenRun closed before it was saved. It is kept on this phone for up to 24 hours. Recording a new walk, or
+        signing in to an account it was not recorded with, deletes it.
       </Text>
-      <Button label="View and save" icon="footsteps-outline" onPress={() => { if (open()) router.push("/move/summary"); }} />
+      <Button label="View and save" icon="footsteps" onPress={() => { if (open()) router.push("/move/summary"); }} />
       <Button label="Delete walk" variant="ghost" onPress={confirmDelete} />
     </View>
   );
@@ -40,6 +46,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...shadows.card,
   },
-  title: { ...type.heading, fontSize: 16 },
+  head: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  words: { flex: 1, gap: 1 },
+  title: { ...type.heading, fontSize: 19 },
+  stats: { ...type.captionStrong, fontSize: 14, color: colors.primary, fontVariant: ["tabular-nums"] },
   detail: { ...type.body, fontSize: 14, lineHeight: 20, color: colors.textDim },
 });

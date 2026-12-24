@@ -7,11 +7,11 @@
     "scheme": "movenrun",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
-    "backgroundColor": "#F8FAF7",
+    "backgroundColor": "#F8F4E9",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F8FAF7"
+      "backgroundColor": "#0B3B2C"
     },
     "ios": {
       "supportsTablet": true,
@@ -23,7 +23,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",
-        "backgroundColor": "#F8FAF7"
+        "backgroundColor": "#106C4D"
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",

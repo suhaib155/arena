@@ -87,30 +87,30 @@ const COLLECTION_META: Record<CollectionName, { accent: string; icon: string }> 
 const BADGE_DEFS: BadgeDef[] = [
   // First Steps
   { id: "first-route", title: "First Route Saved", description: "Save your first movement route.", collection: "First Steps", icon: "bookmark-outline", target: 1, current: (i) => Math.min(i.savedRoutes, 1) },
-  { id: "first-capture", title: "First Zone Captured", description: "Capture your first territory zone.", collection: "First Steps", icon: "flag-outline", target: 1, current: (i) => Math.min(i.zonesCaptured, 1) },
-  { id: "first-defend", title: "First Zone Defended", description: "Defend a zone by moving over it.", collection: "First Steps", icon: "shield-checkmark-outline", target: 1, current: (i) => Math.min(i.timesDefended, 1) },
+  { id: "first-capture", title: "First Place Captured", description: "Capture your first place.", collection: "First Steps", icon: "flag-outline", target: 1, current: (i) => Math.min(i.zonesCaptured, 1) },
+  { id: "first-defend", title: "First Place Defended", description: "Defend a place by moving over it.", collection: "First Steps", icon: "shield-checkmark-outline", target: 1, current: (i) => Math.min(i.timesDefended, 1) },
 
   // Territory Keeper
-  { id: "keep-3", title: "3 Zones Captured", description: "Hold three captured zones.", collection: "Territory Keeper", icon: "grid-outline", target: 3, current: (i) => i.zonesCaptured },
-  { id: "keep-5", title: "5 Zones Captured", description: "Hold five captured zones.", collection: "Territory Keeper", icon: "grid-outline", target: 5, current: (i) => i.zonesCaptured },
-  { id: "keep-10", title: "10 Zones Captured", description: "Hold ten captured zones.", collection: "Territory Keeper", icon: "apps-outline", target: 10, current: (i) => i.zonesCaptured },
+  { id: "keep-3", title: "3 Places Captured", description: "Hold three captured places.", collection: "Territory Keeper", icon: "ellipse-outline", target: 3, current: (i) => i.zonesCaptured },
+  { id: "keep-5", title: "5 Places Captured", description: "Hold five captured places.", collection: "Territory Keeper", icon: "ellipse-outline", target: 5, current: (i) => i.zonesCaptured },
+  { id: "keep-10", title: "10 Places Captured", description: "Hold ten captured places.", collection: "Territory Keeper", icon: "layers-outline", target: 10, current: (i) => i.zonesCaptured },
 
   // Defender
-  { id: "first-fortify", title: "First Fortify", description: "Fortify a zone for the first time.", collection: "Defender", icon: "construct-outline", target: 1, current: (i) => Math.min(i.fortifyCount, 1) },
-  { id: "defend-3", title: "3 Defends", description: "Defend zones three times.", collection: "Defender", icon: "shield-half-outline", target: 3, current: (i) => i.timesDefended },
-  { id: "all-healthy", title: "All Zones Healthy", description: "Keep every captured zone healthy.", collection: "Defender", icon: "checkmark-done-outline", target: 1, current: (i) => (i.zonesCaptured > 0 && i.atRiskOrWorse === 0 ? 1 : 0) },
+  { id: "first-fortify", title: "First Fortify", description: "Fortify a place for the first time.", collection: "Defender", icon: "construct-outline", target: 1, current: (i) => Math.min(i.fortifyCount, 1) },
+  { id: "defend-3", title: "3 Defends", description: "Defend places three times.", collection: "Defender", icon: "shield-half-outline", target: 3, current: (i) => i.timesDefended },
+  { id: "all-healthy", title: "All Places Healthy", description: "Keep every captured place healthy.", collection: "Defender", icon: "checkmark-done-outline", target: 1, current: (i) => (i.zonesCaptured > 0 && i.atRiskOrWorse === 0 ? 1 : 0) },
 
   // Signal Runner
   { id: "strong-trust", title: "First Strong Route", description: "Record a Strong route-trust result.", collection: "Signal Runner", icon: "ribbon-outline", target: 1, current: (i) => (i.hasStrongTrust ? 1 : 0) },
   { id: "clean-3", title: "3 Clean Routes", description: "Save three routes with no risk flags.", collection: "Signal Runner", icon: "sparkles-outline", target: 3, current: (i) => i.cleanRoutes },
-  { id: "passport-building", title: "Signal Passport", description: "View your Signal Passport.", collection: "Signal Runner", icon: "shield-half-outline", target: 1, current: (i) => (i.viewedPassport ? 1 : 0) },
+  { id: "passport-building", title: "Signal Passport", description: "View your Signal Passport.", collection: "Signal Runner", icon: "id-card-outline", target: 1, current: (i) => (i.viewedPassport ? 1 : 0) },
 
   // Club Starter
   { id: "join-club", title: "Join a Club", description: "Pick a local club.", collection: "Club Starter", icon: "people-outline", target: 1, current: (i) => (i.hasClub ? 1 : 0) },
   { id: "club-contribution", title: "First Club Contribution", description: "Save a route while in a club.", collection: "Club Starter", icon: "trophy-outline", target: 1, current: (i) => (i.hasClub && i.savedRoutes > 0 ? 1 : 0) },
 
   // Cartographer
-  { id: "territory-mapped", title: "Territory Mapped", description: "Build a territory of at least one zone.", collection: "Cartographer", icon: "map-outline", target: 1, current: (i) => Math.min(i.zonesCaptured, 1) },
+  { id: "territory-mapped", title: "Territory Mapped", description: "Build a territory of at least one place.", collection: "Cartographer", icon: "map-outline", target: 1, current: (i) => Math.min(i.zonesCaptured, 1) },
   { id: "routes-reviewed", title: "Routes Reviewed", description: "Build your route review history.", collection: "Cartographer", icon: "list-outline", target: 1, current: (i) => Math.min(i.savedRoutes, 1) },
   { id: "proof-shared", title: "Route Proof Viewed", description: "Open a local Route Proof preview.", collection: "Cartographer", icon: "share-social-outline", target: 1, current: (i) => (i.viewedProof ? 1 : 0) },
 ];

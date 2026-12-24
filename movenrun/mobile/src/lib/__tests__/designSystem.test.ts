@@ -224,6 +224,12 @@ test("every Pressable gives press feedback", () => {
     // springs); the test below pins that it must not also fade.
     if (file.endsWith("ScalePress.tsx")) continue;
     const src = read(file);
+    /* The practice loop's button is held for seconds. Fading it for that long
+       would look disabled, so it sinks by its own edge and stays down. */
+    if (file.endsWith("DemoLoop.tsx")) {
+      assert.match(src, /holding \? styles\.holdDown : null/);
+      continue;
+    }
     naive += src.match(/<Pressable\b/g)?.length ?? 0;
     for (const tag of pressableTags(src)) {
       parsed += 1;

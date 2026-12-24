@@ -1,26 +1,23 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
-import { Button } from "@/components/Button";
-import { colors, spacing, type } from "@/theme";
 
 export default function NotFound() {
   const router = useRouter();
   return (
     <Screen>
       <View style={styles.center}>
-        <Ionicons name="compass-outline" size={48} color={colors.textFaint} />
-        <Text style={styles.title}>Lost the trail</Text>
-        <Text style={styles.subtitle}>This screen doesn&apos;t exist.</Text>
-        <Button label="Back to quests" icon="home" onPress={() => router.replace("/")} />
+        <EmptyState
+          icon="compass-outline"
+          title="Lost the trail"
+          message="This page isn't here. The map still is."
+          actionLabel="Back to Today"
+          onAction={() => router.replace("/")}
+        />
       </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md },
-  title: { ...type.title },
-  subtitle: { ...type.body, marginBottom: spacing.md },
-});
+const styles = StyleSheet.create({ center: { flex: 1, justifyContent: "center" } });

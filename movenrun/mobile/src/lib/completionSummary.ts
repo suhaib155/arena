@@ -131,8 +131,8 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
         headline: "Local capture saved",
         detail:
           input.defendedCount > 0
-            ? `New zone captured, and ${input.defendedCount} of yours defended on the way.`
-            : "A new common zone is now on your local map.",
+            ? `New place captured, and ${input.defendedCount} of yours defended on the way.`
+            : "A new place is now on your local map.",
         progressPersisted: true,
         xpAwardedNow: banked,
         rewardStatus,
@@ -144,7 +144,7 @@ export function resolveCompletion(input: CompletionInput): CompletionSummary {
       return {
         kind: "saved-defended",
         kicker: "Session saved",
-        headline: `${input.defendedCount} local zone${input.defendedCount === 1 ? "" : "s"} refreshed`,
+        headline: `${input.defendedCount} local place${input.defendedCount === 1 ? "" : "s"} refreshed`,
         detail: "Your local territory preview has been updated.",
         progressPersisted: true,
         xpAwardedNow: banked,

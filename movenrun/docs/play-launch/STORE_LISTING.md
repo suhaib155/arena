@@ -49,7 +49,7 @@ clubs or multiplayer competition. A wallet is mentioned only as a sign-in option
 | Feature graphic | `store-assets/feature-graphic-1024x500.png` | 1024×500 PNG, no alpha, < 1 MB | Ready (validated) |
 | Phone screenshots | `store-assets/screenshots/` | 2–8, 16:9 or 9:16, 320–3840 px sides | **BLOCKED_EXTERNAL**: must be captured from the Play-bound build on a phone. Checklist below |
 
-Artwork source: `store-assets/render-artwork.mjs` (Daylight Cartography palette, Sora and Plus Jakarta Sans fonts from the app).
+Artwork source: `store-assets/source/` (SVG masters and an export table for every launcher, splash and store image).
 
 ## Screenshot capture checklist (from the production or Play internal-test build)
 

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Hexagon } from "./Hexagon";
-import { colors, ink, palette, radius, shadows, softTint, spacing, tints, type } from "@/theme";
+import { LoopMark } from "./LoopMark";
+import { colors, ink, palette, radius, shadows, softTint, spacing, tints, type, fonts } from "@/theme";
 
 export type RankTrend = "up" | "down" | "steady";
 
@@ -39,7 +39,7 @@ export function RankRow({ rank, name, meta, score, trend, accent, pastel, isMine
       accessibilityLabel={`Rank ${rank}, ${name}${isMine ? ", your club" : ""}. Score ${score}, ${t.label}. ${meta}`}
     >
       <Text style={[styles.rank, rank === 1 ? styles.rankGold : null]}>{rank}</Text>
-      <Hexagon size={30} color={pastel} coreColor={accent} />
+      <LoopMark size={30} color={pastel} coreColor={accent} />
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text style={styles.name} numberOfLines={1}>
@@ -77,22 +77,22 @@ const styles = StyleSheet.create({
     minHeight: 60,
     ...shadows.card,
   },
-  rowMine: { backgroundColor: tints.greenWash, shadowColor: palette.pulseGreen, shadowOpacity: 0.22 },
+  rowMine: { backgroundColor: tints.greenWash },
   rank: { ...type.title, fontSize: 18, width: 22, textAlign: "center", color: colors.textDim },
   rankGold: { color: ink.gold },
   body: { flex: 1, gap: 2 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  name: { ...type.heading, fontSize: 14.5, flexShrink: 1 },
-  meta: { ...type.mono, fontSize: 10.5, color: colors.textFaint },
+  name: { ...type.heading, fontSize: 17, flexShrink: 1 },
+  meta: { ...type.mono, fontSize: 13, color: colors.textFaint },
   youChip: {
     backgroundColor: softTint(palette.pulseGreen),
     borderRadius: radius.pill,
     paddingVertical: 2,
     paddingHorizontal: spacing.sm,
   },
-  youChipText: { fontSize: 10.5, fontWeight: "800", color: ink.green },
+  youChipText: { fontSize: 13, fontFamily: fonts.bold, color: ink.green },
   scoreWrap: { alignItems: "flex-end", gap: 1 },
   score: { ...type.title, fontSize: 17, fontVariant: ["tabular-nums"] },
   trendRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-  trendText: { fontSize: 10.5, fontWeight: "700" },
+  trendText: { fontSize: 13, fontFamily: fonts.bold },
 });
