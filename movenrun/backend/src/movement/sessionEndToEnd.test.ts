@@ -44,6 +44,8 @@ import { createMovementRouter } from "./http/router.js";
 import { GpsService } from "../services/gps.service.js";
 import { HexService } from "../services/hex.service.js";
 import { createDrizzleStores } from "../identity/repositories/drizzle/stores.js";
+import { ANTI_CHEAT_REJECTIONS, routeFingerprint } from "./domain/antiCheat.js";
+import { captureWalk, line, observationOf } from "./testing/syntheticWalks.js";
 import { createIdentityServices } from "../identity/http/wiring.js";
 import { resolveIdentityConfig } from "../identity/config.js";
 
@@ -584,4 +586,63 @@ test("concurrent retries of the session that reaches the limit all get its row, 
   assert.equal(results.filter((r) => r.created).length, 1);
   assert.equal(new Set(results.map((r) => r.record.id)).size, 1);
   assert.equal(await storedFor(user), MAX_NEW_VERIFICATIONS_PER_DAY);
+});
+
+/**
+ * A repository whose early cross-checks (overlap, replay) wait until `n`
+ * callers have read them, and then report nothing, as two simultaneous
+ * uploads really can: both read before either has stored. Only the recheck
+ * inside `create`, under the account and fingerprint locks, can then keep the
+ * second one from being verified.
+ */
+function crossCheckRaceRepository(database: Db, n: number) {
+  let arrived = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const wait = async () => { if (++arrived === n) release(); await gate; };
+  return new (class extends DrizzleMovementVerificationRepository {
+    override async findOverlappingVerified() { await wait(); return null; }
+    override async findVerifiedByRouteFingerprint() { await wait(); return null; }
+  })(database);
+}
+
+test("two overlapping runs from one account uploaded together: one is verified, in PostgreSQL", { skip }, async () => {
+  const user = "usr_race_overlap";
+  const service = buildService(db!, crossCheckRaceRepository(db!, 2));
+  const results = await Promise.all(["mv-overlap-0001", "mv-overlap-0002"].map((id) =>
+    service.submit({ userId: user, clientSessionId: id, observation: sessionObservation(id) })));
+  assert.deepEqual(results.map((r) => r.record.status).sort(), ["rejected", "verified"]);
+  const refused = results.find((r) => r.record.status === "rejected")!.record;
+  assert.deepEqual(refused.rejectionReasons, [ANTI_CHEAT_REJECTIONS.overlappingRun]);
+  assert.equal(refused.distanceMeters, null);
+  assert.equal(await storedFor(user), 2, "both sessions are kept, one as a refusal");
+});
+
+test("one route uploaded from two accounts together: one is verified, in PostgreSQL", { skip }, async () => {
+  const epoch = T0 - 60 * 60_000;
+  const walk = captureWalk({
+    seed: 901, epochMs: epoch, accuracyM: 8, sigmaM: 3, accuracyJitterM: 4,
+    legs: [{ kind: "still", seconds: 15 }, { kind: "move", path: line(900), speedMps: 1.4 }],
+  });
+  const observation = observationOf(walk.accepted, walk.session);
+  assert.ok(routeFingerprint(walk.accepted), "the walk is long enough to fingerprint");
+  const gps = new GpsService();
+  const hex = new HexService();
+  let n = 0;
+  const service = new MovementVerificationService({
+    repository: crossCheckRaceRepository(db!, 2),
+    generateId: () => `mv-replay-row-${++n}-${randomUUID().slice(0, 8)}`,
+    now: () => observation.endTime + 60_000,
+    detectAnomalies: () => ({ isAnomaly: false, reasons: [], confidence: 0.95 }),
+    calculateDistance: (points) => gps.calculateDistance(points as never),
+    traversedHexIds: (points) => hex.getHexIdsForPoints(points),
+  });
+  const results = await Promise.all([
+    service.submit({ userId: "usr_race_replay_a", clientSessionId: "mv-replay-0001", observation }),
+    service.submit({ userId: "usr_race_replay_b", clientSessionId: "mv-replay-0002", observation }),
+  ]);
+  assert.deepEqual(results.map((r) => r.record.status).sort(), ["rejected", "verified"]);
+  const refused = results.find((r) => r.record.status === "rejected")!.record;
+  assert.deepEqual(refused.rejectionReasons, [ANTI_CHEAT_REJECTIONS.replayedRoute]);
+  assert.deepEqual(refused.traversedHexIds, []);
 });

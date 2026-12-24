@@ -101,6 +101,28 @@ export class MovementDailyLimitError extends Error {
 
 export type CreateMovementVerificationInput = Omit<MovementVerificationRecord, "createdAt">;
 
+/**
+ * Thrown by `create` (with admission) when a row about to be stored as
+ * VERIFIED would break a cross-session rule that only stored rows can show:
+ *
+ *  - "overlap": this account already holds a verified run covering the same
+ *    minutes;
+ *  - "replay": a verified run with the same route fingerprint exists on any
+ *    account.
+ *
+ * The service checks both before the insert as a cheap early answer, but two
+ * concurrent uploads can both pass that read. `create` repeats the checks in
+ * the same atomic step as the insert, under the account lock and a lock on the
+ * fingerprint, and raises this so the service can store a rejection instead.
+ * It carries no detail about the other row.
+ */
+export class MovementCrossCheckConflictError extends Error {
+  constructor(readonly kind: "overlap" | "replay") {
+    super(`movement verification conflicts with a stored run (${kind})`);
+    this.name = "MovementCrossCheckConflictError";
+  }
+}
+
 /** Thrown when (userId, clientSessionId) already exists. */
 export class MovementSessionConflictError extends Error {
   constructor() {
@@ -127,6 +149,12 @@ export interface MovementVerificationRepository {
    * already holds `admission.max` rows since `admission.since`. An existing
    * pair wins over the limit, so a concurrent retry of an admitted session
    * still converges on its row.
+   *
+   * With `admission`, a row whose status is "verified" is also rechecked
+   * against stored verified rows (same-account overlap, any-account route
+   * fingerprint) in the same atomic step, throwing
+   * {@link MovementCrossCheckConflictError} when either already exists. A
+   * rejected row is never rechecked.
    */
   create(input: CreateMovementVerificationInput, admission?: DailyAdmission): Promise<MovementVerificationRecord>;
   /** The idempotency lookup. Scoped by userId, so one user can never read
@@ -180,6 +208,10 @@ export class InMemoryMovementVerificationRepository
     // No await between the checks and the write, so this is atomic in-process.
     if (this.byKey.has(key)) throw new MovementSessionConflictError();
     if (admission && this.countSync(input.userId, admission.since) >= admission.max) throw new MovementDailyLimitError();
+    if (admission && input.status === "verified") {
+      if (this.overlapSync(input.userId, input.startTime, input.endTime)) throw new MovementCrossCheckConflictError("overlap");
+      if (input.routeFingerprint && this.fingerprintSync(input.routeFingerprint)) throw new MovementCrossCheckConflictError("replay");
+    }
     const record: MovementVerificationRecord = { ...input, createdAt: new Date() };
     this.byKey.set(key, record);
     return record;
@@ -197,6 +229,14 @@ export class InMemoryMovementVerificationRepository
   }
 
   async findOverlappingVerified(userId: string, startTime: number, endTime: number): Promise<MovementVerificationRecord | null> {
+    return this.overlapSync(userId, startTime, endTime);
+  }
+
+  async findVerifiedByRouteFingerprint(fingerprint: string): Promise<MovementVerificationRecord | null> {
+    return this.fingerprintSync(fingerprint);
+  }
+
+  private overlapSync(userId: string, startTime: number, endTime: number): MovementVerificationRecord | null {
     for (const record of this.byKey.values()) {
       if (record.userId === userId && record.status === "verified" &&
           record.startTime < endTime && record.endTime > startTime) return record;
@@ -204,7 +244,7 @@ export class InMemoryMovementVerificationRepository
     return null;
   }
 
-  async findVerifiedByRouteFingerprint(fingerprint: string): Promise<MovementVerificationRecord | null> {
+  private fingerprintSync(fingerprint: string): MovementVerificationRecord | null {
     for (const record of this.byKey.values()) {
       if (record.status === "verified" && record.routeFingerprint === fingerprint) return record;
     }

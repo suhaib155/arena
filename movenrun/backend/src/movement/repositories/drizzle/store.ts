@@ -17,6 +17,7 @@ import { isSealMethod, type SealMethod } from "@movenrun/shared/sealing";
 import type { Db } from "../../../db/client.js";
 import { movementVerifications } from "../../../db/movement.schema.js";
 import {
+  MovementCrossCheckConflictError,
   MovementDailyLimitError,
   MovementSessionConflictError,
   type CreateMovementVerificationInput,
@@ -117,6 +118,40 @@ export class DrizzleMovementVerificationRepository
           .from(movementVerifications)
           .where(and(eq(movementVerifications.userId, input.userId), gte(movementVerifications.createdAt, admission.since)));
         if ((counted?.n ?? 0) >= admission.max) throw new MovementDailyLimitError();
+        if (input.status === "verified") {
+          /* The service already looked for an overlap and a replay, but
+             outside any lock, so two concurrent uploads can both pass that
+             read. Repeat both here. The overlap is per account, so the account
+             lock above already serialises it. A replay can come from any
+             account, so a second transaction-scoped lock keyed by the
+             fingerprint serialises every upload of the same route. Locks are
+             always taken in the same order (account, then fingerprint), and
+             nothing takes an account lock while holding a fingerprint lock,
+             so two uploads cannot deadlock. */
+          const [overlap] = await tx
+            .select({ id: movementVerifications.id })
+            .from(movementVerifications)
+            .where(and(
+              eq(movementVerifications.userId, input.userId),
+              eq(movementVerifications.status, "verified"),
+              lt(movementVerifications.startTime, input.endTime),
+              gt(movementVerifications.endTime, input.startTime),
+            ))
+            .limit(1);
+          if (overlap) throw new MovementCrossCheckConflictError("overlap");
+          if (input.routeFingerprint) {
+            await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${"movement_fingerprint:" + input.routeFingerprint}, 0))`);
+            const [replay] = await tx
+              .select({ id: movementVerifications.id })
+              .from(movementVerifications)
+              .where(and(
+                eq(movementVerifications.routeFingerprint, input.routeFingerprint),
+                eq(movementVerifications.status, "verified"),
+              ))
+              .limit(1);
+            if (replay) throw new MovementCrossCheckConflictError("replay");
+          }
+        }
         const [row] = await tx.insert(movementVerifications).values(input).returning();
         return toRecord(row);
       });

@@ -389,6 +389,52 @@ test("two runs on one account at the same time: the second is refused", async ()
   assert.equal(friend.record.status, "verified");
 });
 
+test("two overlapping runs uploaded at the same moment: only one is verified", async () => {
+  const { service: svc, repository } = service();
+  const a = capture(scenario(360, { legs: [warm, { kind: "move", path: line(900), speedMps: 1.4 }] }));
+  const b = capture(scenario(361, { legs: [warm, { kind: "move", path: [[0, 0], [0, 900]], speedMps: 1.4 }] }));
+  /* Both start together, so both pass the early overlap read before either
+     is stored. The recheck inside the store has to catch the second. */
+  const [first, second] = await Promise.all([
+    svc.submit({ userId: "runner-f", clientSessionId: "ac-race-ov-01", observation: observationOf(a.points, a.session) }),
+    svc.submit({ userId: "runner-f", clientSessionId: "ac-race-ov-02", observation: observationOf(b.points, b.session) }),
+  ]);
+  const statuses = [first.record.status, second.record.status].sort();
+  assert.deepEqual(statuses, ["rejected", "verified"]);
+  const refused = first.record.status === "rejected" ? first.record : second.record;
+  assert.deepEqual(refused.rejectionReasons, [ANTI_CHEAT_REJECTIONS.overlappingRun]);
+  assert.deepEqual(refused.traversedHexIds, []);
+  assert.equal(refused.distanceMeters, null);
+  assert.equal((await repository.listByUser("runner-f", 10)).length, 2, "both sessions are kept, one as a refusal");
+});
+
+test("one route uploaded from two accounts at the same moment: only one is verified", async () => {
+  const { service: svc } = service();
+  const { points, session } = capture(scenario(362, { legs: [warm, { kind: "move", path: line(900), speedMps: 1.4 }] }));
+  const [first, second] = await Promise.all([
+    svc.submit({ userId: "runner-g", clientSessionId: "ac-race-rp-01", observation: observationOf(points, session) }),
+    svc.submit({ userId: "runner-h", clientSessionId: "ac-race-rp-02", observation: observationOf(points, session) }),
+  ]);
+  const statuses = [first.record.status, second.record.status].sort();
+  assert.deepEqual(statuses, ["rejected", "verified"]);
+  const refused = first.record.status === "rejected" ? first.record : second.record;
+  assert.deepEqual(refused.rejectionReasons, [ANTI_CHEAT_REJECTIONS.replayedRoute]);
+  assert.ok(!refused.rejectionReasons.join(" ").includes("runner-"), "never names the other account");
+});
+
+test("a same-id retry racing its own first upload still gives one record", async () => {
+  const { service: svc, repository } = service();
+  const { points, session } = capture(scenario(363, { legs: [warm, { kind: "move", path: line(700), speedMps: 1.4 }] }));
+  const [one, two] = await Promise.all([
+    svc.submit({ userId: "runner-i", clientSessionId: "ac-race-id-01", observation: observationOf(points, session) }),
+    svc.submit({ userId: "runner-i", clientSessionId: "ac-race-id-01", observation: observationOf(points, session) }),
+  ]);
+  assert.equal(one.record.id, two.record.id);
+  assert.equal(one.record.status, "verified");
+  assert.deepEqual([one.created, two.created].sort(), [false, true]);
+  assert.equal((await repository.listByUser("runner-i", 10)).length, 1);
+});
+
 test("flags and the fingerprint are stored but never sent to the app", async () => {
   const { service: svc, repository } = service();
   const app = express();
